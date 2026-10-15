@@ -1,0 +1,84 @@
+volumes:
+  graded_readers_local_postgres_data: {}
+  graded_readers_local_postgres_data_backups: {}
+  graded_readers_local_redis_data: {}
+
+services:
+  django: &django
+    build:
+      context: .
+      dockerfile: ./compose/local/django/Dockerfile
+    image: graded_readers_local_django
+    container_name: graded_readers_local_django
+    depends_on:
+      - postgres
+      - redis
+      - mailpit
+    volumes:
+      - /app/.venv
+      - .:/app:z
+    env_file:
+      - path: ./.envs/.local/.django
+        required: false
+      - path: ./.envs/.local/.postgres
+        required: false
+    ports:
+      - '8000:8000'
+    command: /start
+
+  postgres:
+    build:
+      context: .
+      dockerfile: ./compose/production/postgres/Dockerfile
+    image: graded_readers_production_postgres
+    container_name: graded_readers_local_postgres
+    volumes:
+      - graded_readers_local_postgres_data:/var/lib/postgresql/data
+      - graded_readers_local_postgres_data_backups:/backups
+    env_file:
+      - path: ./.envs/.local/.postgres
+        required: false
+    ports:
+      - '5432:5432'
+
+  mailpit:
+    image: docker.io/axllent/mailpit:latest
+    container_name: graded_readers_local_mailpit
+    ports:
+      - "8025:8025"
+
+  redis:
+    image: docker.io/redis:7.2
+    container_name: graded_readers_local_redis
+    volumes:
+      - graded_readers_local_redis_data:/data
+
+  celeryworker:
+    <<: *django
+    image: graded_readers_local_celeryworker
+    container_name: graded_readers_local_celeryworker
+    depends_on:
+      - redis
+      - postgres
+      - mailpit
+    ports: []
+    command: /start-celeryworker
+
+  celerybeat:
+    <<: *django
+    image: graded_readers_local_celerybeat
+    container_name: graded_readers_local_celerybeat
+    depends_on:
+      - redis
+      - postgres
+      - mailpit
+    ports: []
+    command: /start-celerybeat
+
+  flower:
+    <<: *django
+    image: graded_readers_local_flower
+    container_name: graded_readers_local_flower
+    ports:
+      - '5555:5555'
+    command: /start-flower
