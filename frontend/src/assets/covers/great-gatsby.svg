@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600">
+	<defs>
+		<radialGradient id="vg2" cx="50%" cy="38%" r="75%">
+			<stop offset="55%" stop-color="#000000" stop-opacity="0" />
+			<stop offset="100%" stop-color="#000000" stop-opacity="0.10" />
+		</radialGradient>
+	</defs>
+	<rect width="400" height="600" fill="#D8C7A1" />
+	<rect width="400" height="600" fill="url(#vg2)" />
+	<rect x="24" y="24" width="352" height="552" fill="none" stroke="#2B2620" stroke-opacity="0.4" stroke-width="1.2" />
+
+	<g stroke="#2B2620" stroke-width="1.2" opacity="0.85">
+		<line x1="200" y1="200" x2="158" y2="128" />
+		<line x1="200" y1="200" x2="180" y2="118" />
+		<line x1="200" y1="200" x2="200" y2="112" />
+		<line x1="200" y1="200" x2="220" y2="118" />
+		<line x1="200" y1="200" x2="242" y2="128" />
+		<circle cx="200" cy="200" r="4" fill="#2B2620" stroke="none" />
+	</g>
+
+	<text x="200" y="308" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#2B2620">
+		<tspan x="200" dy="0">The Great</tspan>
+		<tspan x="200" dy="44">Gatsby</tspan>
+	</text>
+
+	<line x1="164" y1="384" x2="236" y2="384" stroke="#2B2620" stroke-opacity="0.5" stroke-width="1" />
+
+	<text x="200" y="412" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13" letter-spacing="2.5" fill="#2B2620" fill-opacity="0.85">F. SCOTT FITZGERALD</text>
+
+	<circle cx="200" cy="540" r="2.5" fill="#2B2620" fill-opacity="0.5" />
+</svg>

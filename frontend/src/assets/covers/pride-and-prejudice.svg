@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600">
+	<defs>
+		<radialGradient id="vg3" cx="50%" cy="38%" r="75%">
+			<stop offset="55%" stop-color="#000000" stop-opacity="0" />
+			<stop offset="100%" stop-color="#000000" stop-opacity="0.10" />
+		</radialGradient>
+	</defs>
+	<rect width="400" height="600" fill="#C9A0A0" />
+	<rect width="400" height="600" fill="url(#vg3)" />
+	<rect x="24" y="24" width="352" height="552" fill="none" stroke="#3A2530" stroke-opacity="0.4" stroke-width="1.2" />
+
+	<g stroke="#3A2530" stroke-width="1.2" fill="none" opacity="0.85">
+		<path d="M140,165 C165,138 182,192 200,165" />
+		<path d="M260,165 C235,138 218,192 200,165" />
+		<circle cx="200" cy="165" r="3" fill="#3A2530" stroke="none" />
+	</g>
+
+	<text x="200" y="308" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#3A2530">
+		<tspan x="200" dy="0">Pride and</tspan>
+		<tspan x="200" dy="44">Prejudice</tspan>
+	</text>
+
+	<line x1="164" y1="384" x2="236" y2="384" stroke="#3A2530" stroke-opacity="0.5" stroke-width="1" />
+
+	<text x="200" y="412" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13" letter-spacing="2.5" fill="#3A2530" fill-opacity="0.85">JANE AUSTEN</text>
+
+	<circle cx="200" cy="540" r="2.5" fill="#3A2530" fill-opacity="0.5" />
+</svg>

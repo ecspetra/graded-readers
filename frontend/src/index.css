@@ -1,0 +1,495 @@
+@import 'tailwindcss';
+
+/*
+ * Палитра хранится как RGB-тройки ("151, 118, 189"), чтобы компоненты могли писать
+ * rgba(var(--color-royal-lilac), 0.5). Утилиты Tailwind (bg-royal_lilac и т.д.)
+ * ссылаются на те же переменные через @theme ниже.
+ */
+@theme {
+	--font-basic: 'Manrope', sans-serif;
+	--font-headline: 'Fustat', sans-serif;
+
+	--color-clear_white: rgb(var(--color-clear-white));
+	--color-muted_yellow: rgb(var(--color-muted-yellow));
+	--color-soft_pink: rgb(var(--color-soft-pink));
+	--color-light_blue: rgb(var(--color-light-blue));
+	--color-royal_lilac: rgb(var(--color-royal-lilac));
+	--color-light_orchid: rgb(var(--color-light-orchid));
+	--color-sunset_glow: rgb(var(--color-sunset-glow));
+	--color-midnight_plum: rgb(var(--color-midnight-plum));
+	--color-dark_navy: rgb(var(--color-dark-navy));
+	--color-slate_blue: rgb(var(--color-slate-blue));
+	--color-obsidian_blue: rgb(var(--color-obsidian-blue));
+	--color-lavender_mist: rgb(var(--color-lavender-mist));
+	--color-lavender_gray: rgb(var(--color-lavender-gray));
+	--color-muted_mauve: rgb(var(--color-muted-mauve));
+	--color-blush_pink: rgb(var(--color-blush-pink));
+	--color-dusty_steel: rgb(var(--color-dusty-steel));
+	--color-pale_aqua: rgb(var(--color-pale-aqua));
+	--color-light_cyan: rgb(var(--color-light-cyan));
+	--color-light_orange: rgb(var(--color-light-orange));
+	--color-honey_gold: rgb(var(--color-honey-gold));
+	--color-light_gray: rgb(var(--color-light-gray));
+	--color-stone_taupe: rgb(var(--color-stone-taupe));
+	--color-light_stone: rgb(var(--color-light-stone));
+	--color-medium_green: rgb(var(--color-medium-green));
+	--color-emerald_green: rgb(var(--color-emerald-green));
+	--color-rich_black: rgb(var(--color-rich-black));
+	--color-soft_silver: rgb(var(--color-soft-silver));
+	--color-slate_black: rgb(var(--color-slate-black));
+	--color-cool_gray: rgb(var(--color-cool-gray));
+	--color-iron_gray: rgb(var(--color-iron-gray));
+	--color-soft_rose: rgb(var(--color-soft-rose));
+	--color-text_primary_color: rgb(var(--text-primary-color));
+	--color-text_secondary_color: rgb(var(--text-secondary-color));
+	--color-color_green: rgb(var(--color-green));
+	--color-pale_gray: rgb(var(--color-pale-gray));
+	--color-mist_gray: rgb(var(--color-mist-gray));
+	--color-gunmetal_lavender: rgb(var(--color-gunmetal-lavender));
+	/* В исходном проекте bg-white — это «белый» карточек, а не #fff */
+	--color-white: rgb(var(--color-card-white));
+}
+
+/* Tailwind v4 красит border в currentColor; в v3 был gray-200 — возвращаем, как было */
+@layer base {
+	*,
+	::after,
+	::before,
+	::backdrop,
+	::file-selector-button {
+		border-color: var(--color-gray-200, currentColor);
+	}
+}
+
+:root {
+	font-family: var(--font-basic);
+
+	color-scheme: light dark;
+	font-synthesis: none;
+	text-rendering: optimizeLegibility;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+
+	/* --color-white занят темой Tailwind, поэтому чистый белый называется pure-white */
+	--color-pure-white: 255, 255, 255;
+	--color-clear-white: 255, 255, 255;
+	--color-card-white: 248, 248, 248;
+	--color-muted-yellow: 255, 221, 72;
+	--color-soft-pink: 227, 172, 170;
+	--color-light-blue: 125, 190, 220;
+	--color-royal-lilac: 151, 118, 189;
+	--color-light-orchid: 196, 150, 218;
+	--color-sunset-glow: 255, 136, 88;
+	--color-midnight-plum: 49, 38, 65;
+	--color-dark-navy: 6, 6, 16;
+	--color-slate-blue: 143, 145, 174;
+	--color-obsidian-blue: 32, 33, 48;
+	--color-lavender-mist: 245, 248, 255;
+	--color-lavender-gray: 229, 229, 236;
+	--color-muted-mauve: 142, 105, 123;
+	--color-blush-pink: 220, 144, 171;
+	--color-dusty-steel: 127, 151, 166;
+	--color-pale-aqua: 155, 197, 203;
+	--color-light-cyan: 128, 217, 221;
+	--color-light-orange: 255, 190, 100;
+	--color-honey-gold: 220, 162, 74;
+	--color-light-gray: 242, 242, 242;
+	--color-mist-gray: 231, 231, 237;
+	--color-stone-taupe: 163, 144, 86;
+	--color-light-stone: 223, 219, 208;
+	--color-medium-green: 81, 150, 79;
+	--color-emerald-green: 50, 214, 83;
+	--color-rich-black: 16, 16, 27;
+	--color-soft-silver: 228, 228, 232;
+	--color-slate-black: 31, 29, 43;
+	--color-cool-gray: 163, 164, 175;
+	--color-iron-gray: 47, 44, 62;
+	--color-soft-rose: 255, 222, 185;
+	--color-pale-gray: 223, 223, 231;
+	--color-gunmetal-lavender: 87, 85, 110;
+
+	--text-primary-color: var(--color-dark-navy);
+	--text-secondary-color: var(--color-slate-blue);
+	--color-green: var(--color-medium-green);
+	--background-color: var(--color-pure-white);
+
+	/* --ease-out занят темой Tailwind v4 (утилита ease-out), поэтому у лендинга своё имя */
+	--landing-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+	--dur-short: 220ms;
+	--dur-long: 420ms;
+	--shadow-landing: 0 8px 24px -14px rgba(var(--color-royal-lilac), 0.28);
+
+	--z-sticky: 200;
+}
+
+#root {
+	width: 100%;
+	font-size: 15px;
+	line-height: 1.5;
+	font-weight: 400;
+}
+
+.dark {
+	--text-primary-color: var(--color-soft-silver);
+	--text-secondary-color: var(--color-cool-gray);
+	--color-green: var(--color-emerald-green);
+	--background-color: var(--color-dark-navy);
+
+	header {
+		a {
+			color: rgb(var(--color-pure-white));
+		}
+	}
+
+	h1,
+	h2,
+	h3 {
+		color: rgb(var(--color-pure-white));
+	}
+
+	.card-shadow,
+	.card {
+		box-shadow: 0 4px 14px rgba(var(--color-dark-navy), 0.1);
+	}
+
+	.card.card--top-mask {
+		box-shadow:
+			0 -16px 0 0 rgb(var(--color-slate-black)),
+			0 4px 14px rgba(var(--color-dark-navy), 0.1);
+	}
+
+	.card-bg-color,
+	.card {
+		background-color: rgb(var(--color-slate-black));
+	}
+
+	.card-border,
+	.card {
+		border: 1px solid rgba(var(--color-iron-gray), 0.5);
+	}
+
+	input {
+		color: rgb(var(--color-pure-white));
+
+		&:-webkit-autofill,
+		&:-webkit-autofill:hover,
+		&:-webkit-autofill:focus {
+			-webkit-text-fill-color: rgb(var(--color-pure-white)) !important;
+		}
+	}
+
+	.input-border {
+		border: 1px solid rgb(var(--color-iron-gray));
+	}
+}
+
+a {
+	color: rgb(var(--color-royal-lilac));
+	text-decoration: inherit;
+}
+
+html,
+body {
+	overscroll-behavior: none;
+	-webkit-overflow-scrolling: auto;
+}
+
+body {
+	color: rgb(var(--text-primary-color));
+	background-color: rgb(var(--background-color));
+	margin: 0;
+	display: flex;
+	min-width: 320px;
+	min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+header {
+	font-family: var(--font-headline);
+}
+
+header {
+	a {
+		color: rgb(var(--text-primary-color));
+		font-weight: 700;
+		transition: 0.3s;
+
+		&:hover {
+			color: rgb(var(--color-royal-lilac));
+		}
+	}
+}
+
+button {
+	font-family: inherit;
+	cursor: pointer;
+	transition: 0.3s;
+}
+
+.card-shadow {
+	box-shadow: 0 4px 8px rgba(var(--color-slate-blue), 0.15);
+}
+
+.card-bg-color {
+	background-color: rgb(var(--color-card-white));
+}
+
+.card-border {
+	border: 1px solid rgb(var(--color-mist-gray));
+}
+
+/* В исходнике .card собирался через SCSS @extend .card-bg-color, .card-shadow, .card-border */
+.card {
+	background-color: rgb(var(--color-card-white));
+	box-shadow: 0 4px 8px rgba(var(--color-slate-blue), 0.15);
+	border: 1px solid rgb(var(--color-mist-gray));
+	border-radius: 1.5rem;
+	transition: 0.3s;
+
+	&.card--top-mask {
+		box-shadow:
+			0 -16px 0 0 rgb(var(--color-light-gray)),
+			0 4px 8px rgba(var(--color-slate-blue), 0.15);
+	}
+
+	&.card--reading-settings {
+		background-image:
+			radial-gradient(at 80% -20%, rgba(var(--color-royal-lilac), 0.1), transparent 50%),
+			radial-gradient(at -20% 30%, rgba(var(--color-royal-lilac), 0.1), transparent 50%);
+	}
+}
+
+input {
+	font-family: inherit;
+	color: rgb(var(--text-primary-color));
+	caret-color: rgb(var(--text-primary-color));
+
+	&::placeholder {
+		color: rgb(var(--color-slate-blue));
+	}
+
+	&:-webkit-autofill,
+	&:-webkit-autofill:hover,
+	&:-webkit-autofill:focus {
+		-webkit-box-shadow: 0 0 0px 1000px white inset !important;
+		-webkit-text-fill-color: rgb(var(--text-primary-color)) !important;
+		caret-color: rgb(var(--text-primary-color));
+		border-color: rgb(var(--color-pale-gray));
+	}
+}
+
+.input-border {
+	border: 1px solid rgb(var(--color-pale-gray));
+}
+
+/* Анимации (бывший assets/scss/_animations.scss) */
+@property --gradient-angle {
+	syntax: '<angle>';
+	initial-value: 90deg;
+	inherits: false;
+}
+
+@keyframes rotateGradientBorder {
+	to {
+		--gradient-angle: 450deg;
+	}
+}
+
+@keyframes moveGradient {
+	0% {
+		background-position: 100% 0;
+	}
+	50% {
+		background-position: -100% 0;
+	}
+	100% {
+		background-position: 100% 0;
+	}
+}
+
+@keyframes fadeSwap {
+	0%,
+	49% {
+		opacity: 0;
+	}
+	50%,
+	100% {
+		opacity: 1;
+	}
+}
+
+@keyframes tiltUpDown {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	25% {
+		transform: rotate(5deg);
+	}
+	50% {
+		transform: rotate(-5deg);
+	}
+	75% {
+		transform: rotate(3deg);
+	}
+}
+
+@keyframes floatAndFade {
+	0% {
+		transform: translate(-50%, -50%);
+		opacity: 1;
+	}
+	50% {
+		transform: translate(-50%, -30%);
+		opacity: 0.3;
+	}
+	100% {
+		transform: translate(-50%, -50%);
+		opacity: 1;
+	}
+}
+
+@keyframes progress {
+	0% {
+		background-position: 200% 0;
+	}
+	100% {
+		background-position: -200% 0;
+	}
+}
+
+.animate-progress {
+	background-size: 200% 100%;
+	animation: progress 3s linear infinite;
+}
+
+.processing-image {
+	top: 23%;
+	left: 63.5%;
+	animation: floatAndFade 6s ease-in-out infinite;
+}
+
+.tilt-animation {
+	animation: tiltUpDown 6s ease-in-out infinite;
+	transform-style: preserve-3d;
+}
+
+.image-fade-1 {
+	animation: fadeSwap 2s infinite steps(1, end);
+}
+
+.image-fade-2 {
+	animation: fadeSwap 2s infinite steps(1, end);
+	animation-delay: 1s;
+}
+
+@keyframes badgeBump {
+	0% {
+		transform: scale(1);
+	}
+	40% {
+		transform: scale(1.35);
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+
+.animate-badge-bump {
+	animation: badgeBump 0.4s ease-out;
+}
+
+/* Градиенты (бывший assets/scss/_gradients.scss) */
+.upgrade-to-pro-border {
+	background-image: linear-gradient(
+		var(--gradient-angle),
+		rgb(var(--color-light-blue)),
+		rgb(var(--color-royal-lilac)),
+		rgb(var(--color-blush-pink)),
+		rgb(var(--color-royal-lilac))
+	);
+
+	&:hover {
+		animation: rotateGradientBorder 2.5s linear infinite;
+	}
+}
+
+.background-gradient-subscription-indicator {
+	background-color: rgb(var(--color-card-white));
+	background-image:
+		radial-gradient(circle at 60% 0%, rgba(var(--color-muted-yellow), 0.15), transparent 30%),
+		radial-gradient(circle at 60% 0%, rgba(var(--color-sunset-glow), 0.4), transparent 50%),
+		radial-gradient(circle at 60% 20%, rgba(var(--color-light-orchid), 0.5), transparent 80%),
+		radial-gradient(circle at 0% 60%, rgba(var(--color-royal-lilac), 0.3), transparent 50%),
+		radial-gradient(circle at 80% 80%, rgba(var(--color-light-blue), 0.4), transparent 80%);
+}
+
+.statistics-item-gradient-royal-lilac {
+	background-image: radial-gradient(
+		circle at 80% 90%,
+		rgba(var(--color-royal-lilac), 0.1),
+		transparent 50%
+	);
+}
+
+.statistics-item-gradient-sunset-glow {
+	background-image: radial-gradient(
+		circle at 80% 90%,
+		rgba(var(--color-sunset-glow), 0.1),
+		transparent 50%
+	);
+}
+
+.statistics-item-gradient-light-blue {
+	background-image: radial-gradient(
+		circle at 80% 90%,
+		rgba(var(--color-light-blue), 0.1),
+		transparent 50%
+	);
+}
+
+/* Landing page — orchestrated reveal + hover-lift (playful genre) */
+.landing-reveal {
+	opacity: 0;
+	transform: translateY(10px);
+	animation: landing-reveal var(--dur-long) var(--landing-ease-out) forwards;
+	animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+@keyframes landing-reveal {
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+.landing-lift {
+	transition:
+		transform var(--dur-short) var(--landing-ease-out),
+		box-shadow var(--dur-short) var(--landing-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.landing-lift:hover {
+		transform: translateY(-3px);
+		box-shadow: var(--shadow-landing);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.landing-reveal {
+		animation-duration: 150ms;
+		animation-delay: 0ms;
+		transform: none;
+	}
+
+	.landing-lift {
+		transition: none;
+	}
+
+	.landing-lift:hover {
+		transform: none;
+	}
+}

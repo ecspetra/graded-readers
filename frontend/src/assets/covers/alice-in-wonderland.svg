@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600">
+	<defs>
+		<radialGradient id="vg9" cx="50%" cy="38%" r="75%">
+			<stop offset="55%" stop-color="#000000" stop-opacity="0" />
+			<stop offset="100%" stop-color="#000000" stop-opacity="0.10" />
+		</radialGradient>
+	</defs>
+	<rect width="400" height="600" fill="#8FA888" />
+	<rect width="400" height="600" fill="url(#vg9)" />
+	<rect x="24" y="24" width="352" height="552" fill="none" stroke="#1F2E1D" stroke-opacity="0.4" stroke-width="1.2" />
+
+	<g stroke="#1F2E1D" stroke-width="1.3" fill="none" opacity="0.9">
+		<circle cx="175" cy="150" r="16" />
+		<line x1="189" y1="162" x2="230" y2="203" />
+		<line x1="215" y1="188" x2="225" y2="178" />
+		<line x1="223" y1="196" x2="233" y2="186" />
+	</g>
+
+	<text x="200" y="308" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#1F2E1D">
+		<tspan x="200" dy="0">Alice in</tspan>
+		<tspan x="200" dy="44">Wonderland</tspan>
+	</text>
+
+	<line x1="164" y1="384" x2="236" y2="384" stroke="#1F2E1D" stroke-opacity="0.5" stroke-width="1" />
+
+	<text x="200" y="412" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13" letter-spacing="2.5" fill="#1F2E1D" fill-opacity="0.85">LEWIS CARROLL</text>
+
+	<circle cx="200" cy="540" r="2.5" fill="#1F2E1D" fill-opacity="0.5" />
+</svg>

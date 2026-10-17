@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="50" height="73" viewBox="0 0 50 73" fill="none">
+<path d="M49.5 5L45.5 1L1 60.5L5.5 64.5H49.5V5Z" fill="url(#paint0_linear_361_2364)" stroke="#1C293A"/>
+<path d="M44.9541 0.5V60.1221C44.7535 60.1247 44.4942 60.1289 44.1807 60.1328C43.3624 60.1431 42.1747 60.1571 40.6973 60.1729C37.7422 60.2044 33.6275 60.2423 28.9912 60.2676C19.8965 60.3171 8.79863 60.3162 0.5 60.126V0.5H44.9541Z" fill="white" stroke="#1C293A"/>
+<path d="M5.39844 0.568359V20.3127V41.1934" stroke="#1C293A"/>
+<rect x="16" y="8" width="22" height="4" fill="#9675BC"/>
+<rect x="16" y="18" width="22" height="4" fill="#9675BC"/>
+<circle cx="25" cy="61" r="12" fill="#9675BC"/>
+<path d="M25 69L25 54" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 59L23.5918 54.7072C23.774 54.4838 23.9932 54.3056 24.2361 54.184C24.4791 54.0624 24.7406 54 25.0051 54C25.2695 54 25.5311 54.0624 25.7741 54.184C26.017 54.3056 26.2362 54.4838 26.4184 54.7072L30 59" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<defs>
+<linearGradient id="paint0_linear_361_2364" x1="25.25" y1="1" x2="25.25" y2="83" gradientUnits="userSpaceOnUse">
+<stop stop-color="#C496DA"/>
+<stop offset="1" stop-color="white"/>
+</linearGradient>
+</defs>
+</svg>

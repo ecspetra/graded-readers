@@ -1,0 +1,57 @@
+import { useNavigate, useParams } from 'react-router-dom'
+import BookCoverPanel from '../components/BookPage/components/BookCoverPanel'
+import BookDescription from '../components/BookPage/components/BookDescription'
+import BookHeading from '../components/BookPage/components/BookHeading'
+import BookInfoCards from '../components/BookPage/components/BookInfoCards'
+import BookVocabularySection from '../components/BookPage/components/BookVocabularySection'
+import ReadingOptionsCard from '../components/BookPage/components/ReadingOptionsCard/ReadingOptionsCard'
+import { BookPageContext } from '../components/BookPage/context/BookPageContext'
+import { useBookDetail } from '../components/BookPage/hooks/useBookDetail'
+import Button from '../components/Elements/Button/Button'
+import ArrowIcon from '../components/Elements/SVGElements/ArrowIcon'
+import Loader from '../components/Elements/SVGElements/Loader'
+import { getBookPageBackTarget, goTo } from '../handlers/navigationHandlers'
+import { useFromListParam } from '../hooks/useFromListParam'
+import NotFound from './NotFound'
+
+const BookPage: React.FC = () => {
+	const { bookId } = useParams<{ bookId: string }>()
+	const navigate = useNavigate()
+	const fromList = useFromListParam()
+
+	const { book, isLoading } = useBookDetail(bookId)
+
+	const getBackButtonLink = () => goTo(navigate, getBookPageBackTarget(fromList))
+
+	if (isLoading) return <Loader classNames="flex-1" />
+	if (!book) return <NotFound />
+
+	return (
+		<BookPageContext.Provider value={book}>
+			<div className="z-10 mx-auto w-full max-w-5xl">
+				<Button
+					buttonType="text"
+					buttonIcon={<ArrowIcon classNames="rotate-180" />}
+					classNames="mr-auto mb-8"
+					onClick={getBackButtonLink}
+				>
+					Back
+				</Button>
+			</div>
+			<div className="z-10 flex mx-auto w-full max-w-5xl">
+				<div className="flex justify-between items-stretch gap-12 w-full">
+					<BookCoverPanel />
+					<div className="flex flex-col justify-start w-full">
+						<BookHeading />
+						<BookDescription />
+						<BookInfoCards />
+						<ReadingOptionsCard />
+						<BookVocabularySection />
+					</div>
+				</div>
+			</div>
+		</BookPageContext.Provider>
+	)
+}
+
+export default BookPage
