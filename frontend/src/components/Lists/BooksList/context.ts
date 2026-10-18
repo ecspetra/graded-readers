@@ -20,7 +20,6 @@ export interface BooksListContextValue {
 	expand: () => void
 	hasNextPage: boolean
 	loadMore: () => void
-	updateBook: (bookId: number, patch: Partial<BookListItem>) => void
 	filters: BooksListFiltersState
 	setFilters: (next: BooksListFiltersState) => void
 }

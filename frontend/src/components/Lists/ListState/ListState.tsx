@@ -3,11 +3,13 @@ import { type EmptyListConfig } from '../../Books/model/emptyListsConfig'
 import Loader from '../../Elements/SVGElements/Loader'
 import EmptyList from '../EmptyList/EmptyList'
 
+export type ListVariant = 'fullSize' | 'card'
+
 interface ListStateProps {
 	isLoading: boolean
 	isEmpty: boolean
 	emptyConfig: EmptyListConfig
-	isCompactLayout?: boolean
+	variant?: ListVariant
 	children: React.ReactNode
 }
 
@@ -15,19 +17,16 @@ const ListState: React.FC<ListStateProps> = ({
 	isLoading,
 	isEmpty,
 	emptyConfig,
-	isCompactLayout,
+	variant = 'fullSize',
 	children,
 }) => {
+	const isCard = variant === 'card'
+
 	if (isLoading) {
-		return isCompactLayout ? (
-			<div className="p-6 card">
-				<Loader classNames="flex-1" />
-			</div>
-		) : (
-			<Loader classNames="flex-1" />
-		)
+		const loader = <Loader classNames="flex-1" />
+		return isCard ? <div className="p-6 card">{loader}</div> : loader
 	}
-	if (isEmpty) return <EmptyList layout={isCompactLayout ? 'compact' : 'large'} {...emptyConfig} />
+	if (isEmpty) return <EmptyList layout={isCard ? 'compact' : 'large'} {...emptyConfig} />
 
 	return <>{children}</>
 }

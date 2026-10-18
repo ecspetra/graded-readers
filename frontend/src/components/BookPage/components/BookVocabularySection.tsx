@@ -26,7 +26,7 @@ const BookVocabularySection: React.FC = () => {
 			isLoading={false}
 			isEmpty={isEmpty}
 			isFiltered={false}
-			isCompactLayout={true}
+			variant="card"
 			listTotal={listTotal}
 		>
 			<VocabularyGrid filtered={items} onRemove={onRemove} layout="compactGrid" />

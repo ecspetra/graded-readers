@@ -1,6 +1,5 @@
 import React from 'react'
 import { type BookListItem } from '../../../../../types/book'
-import { useBooksListContext } from '../../../../Lists/BooksList/context'
 import BookCardParts from '../compound/BookCardParts'
 
 interface BookCardInCompactGridProps {
@@ -8,18 +7,9 @@ interface BookCardInCompactGridProps {
 }
 
 const BookCardInCompactGrid: React.FC<BookCardInCompactGridProps> = ({ book }) => {
-	const { updateBook } = useBooksListContext()
-
-	const handleCardClick = () => {
-		if (book.isBookLevelsUpdated) {
-			updateBook(book.id, { isBookLevelsUpdated: false })
-		}
-	}
-
 	return (
 		<BookCardParts.Root
 			book={book}
-			onClick={handleCardClick}
 			isUseTransition
 			linkClassNames="block w-full"
 		>

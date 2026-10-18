@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useInfiniteQuery } from '@tanstack/react-query'
 import { getBooksApi } from '../api/books'
-import { sortBooksForDisplay } from '../handlers/bookHandlers'
-import { type BOOKS_LIST_TYPES, type BookListItem } from '../types/book'
+import { type BOOKS_LIST_TYPES, type BookListItem, type PaginatedResponse } from '../types/book'
 
 const PAGE_SIZE = 12
 
@@ -13,58 +12,37 @@ interface UseBooksQueryParams {
 	search: string
 }
 
-export const useBooksQuery = ({
-	listType,
-	language,
-	level,
-	genre,
-	search,
-}: UseBooksQueryParams) => {
-	const [books, setBooks] = useState<BookListItem[]>([])
-	const [page, setPage] = useState(1)
-	const [total, setTotal] = useState(0)
-	const [isLoading, setIsLoading] = useState(false)
+const fetchBooksPage = async (page: number): Promise<PaginatedResponse<BookListItem>> => {
+	const res = await getBooksApi({ page, perPage: PAGE_SIZE })
 
-	const load = async (reset = false) => {
-		setIsLoading(true)
-
-		const nextPage = reset ? 1 : page
-
-		try {
-			// listType/language/level/genre/search are not supported by the real
-			// /books endpoint yet, so they're kept in the hook's API but not sent.
-			const res = await getBooksApi({ page: nextPage, perPage: PAGE_SIZE })
-			const enriched: BookListItem[] = res.data.map((book) => ({
-				...book,
-				languages: [book.language],
-			}))
-			setBooks((prev) => sortBooksForDisplay(reset ? enriched : [...prev, ...enriched]))
-			setTotal(res.meta.total)
-			setPage(nextPage + 1)
-		} catch (err) {
-			console.error('Failed to load books', err)
-		} finally {
-			setIsLoading(false)
-		}
+	return {
+		...res,
+		data: res.data.map((book) => ({ ...book, languages: [book.language] })),
 	}
+}
 
-	useEffect(() => {
-		setBooks([])
-		load(true)
-	}, [listType, language, level, genre, search])
+export const useBooksQuery = (params: UseBooksQueryParams) => {
+	const { data, isLoading, isFetchingNextPage, isError, hasNextPage, fetchNextPage } =
+		useInfiniteQuery({
+			queryKey: ['books', 'infinite', params],
+			queryFn: ({ pageParam }) => fetchBooksPage(pageParam),
+			initialPageParam: 1,
+			getNextPageParam: ({ meta }) =>
+				meta.currentPage < meta.lastPage ? meta.currentPage + 1 : undefined,
+		})
 
-	const updateBook = (bookId: number, patch: Partial<BookListItem>) => {
-		setBooks((prev) =>
-			sortBooksForDisplay(prev.map((book) => (book.id === bookId ? { ...book, ...patch } : book))),
-		)
+	const books = data?.pages.flatMap((page) => page.data) ?? []
+
+	const loadMore = () => {
+		if (!isFetchingNextPage) fetchNextPage()
 	}
 
 	return {
 		books,
-		total,
-		isLoading,
-		hasNextPage: books.length < total,
-		loadMore: () => load(false),
-		updateBook,
+		total: data?.pages[0]?.meta.total ?? 0,
+		isLoading: isLoading || isFetchingNextPage,
+		isError,
+		hasNextPage,
+		loadMore,
 	}
 }

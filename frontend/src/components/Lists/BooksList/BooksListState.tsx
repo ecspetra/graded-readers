@@ -2,12 +2,12 @@ import { type JSX } from 'react'
 import { getBooksListEmptyConfig } from '../../Books/model/emptyListsConfig'
 import Button from '../../Elements/Button/Button'
 import Title from '../../Title/Title'
-import ListState from '../ListState/ListState'
+import ListState, { type ListVariant } from '../ListState/ListState'
 import { useBooksListContext } from './context'
 
 interface BooksListStateProps {
 	children: React.ReactNode
-	isCompactLayout?: boolean
+	variant?: ListVariant
 	listTitle?: string
 	icon?: JSX.Element
 	listTotal?: (visibleCount: number, total: number) => string
@@ -17,7 +17,7 @@ interface BooksListStateProps {
 
 const BooksListState: React.FC<BooksListStateProps> = ({
 	children,
-	isCompactLayout,
+	variant,
 	listTitle,
 	icon,
 	listTotal,
@@ -57,7 +57,7 @@ const BooksListState: React.FC<BooksListStateProps> = ({
 				isLoading={isInitialLoading}
 				isEmpty={isEmpty}
 				emptyConfig={emptyConfig}
-				isCompactLayout={isCompactLayout}
+				variant={variant}
 			>
 				{children}
 			</ListState>

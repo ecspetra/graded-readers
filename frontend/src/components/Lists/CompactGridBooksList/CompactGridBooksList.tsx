@@ -2,13 +2,13 @@ import { type JSX } from 'react'
 import { BOOKS_LISTS } from '../../../types/book'
 import BooksList from '../BooksList/BooksList'
 
-type CompactBooksListProps = {
+type CompactGridBooksListProps = {
 	listTitle: string
 	classNames?: string
 	icon?: JSX.Element
 }
 
-const CompactBooksList: React.FC<CompactBooksListProps> = ({
+const CompactGridBooksList: React.FC<CompactGridBooksListProps> = ({
 	listTitle,
 	classNames = '',
 	icon,
@@ -20,7 +20,7 @@ const CompactBooksList: React.FC<CompactBooksListProps> = ({
 		classNames={classNames}
 	>
 		<BooksList.State
-			isCompactLayout
+			variant="card"
 			listTitle={listTitle}
 			icon={icon}
 			listTotal={(count) => `${count} book${count === 1 ? '' : 's'} saved`}
@@ -31,4 +31,4 @@ const CompactBooksList: React.FC<CompactBooksListProps> = ({
 	</BooksList.Root>
 )
 
-export default CompactBooksList
+export default CompactGridBooksList

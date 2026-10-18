@@ -8,15 +8,16 @@ import VocabularyListState from '../../Vocabulary/components/VocabularyListState
 import { useVocabularyList } from '../../Vocabulary/hooks/useVocabularyList'
 import { useVocabularyListFilters } from '../../Vocabulary/hooks/useVocabularyListFilters'
 import { type VocabularyListLayout } from '../../Vocabulary/model/types'
+import { type ListVariant } from '../ListState/ListState'
 
 interface VocabularyListProps {
-	isCompactLayout?: boolean
+	variant?: ListVariant
 	isShowFilters?: boolean
 	bookId?: string
 }
 
 const VocabularyList: React.FC<VocabularyListProps> = ({
-	isCompactLayout = false,
+	variant = 'fullSize',
 	isShowFilters,
 	bookId,
 }) => {
@@ -25,7 +26,7 @@ const VocabularyList: React.FC<VocabularyListProps> = ({
 	const { filters, setFilters, isFiltered } = useVocabularyListFilters(bookId)
 
 	const [listLayout, setListLayout] = useState<VocabularyListLayout>(
-		isCompactLayout ? 'compactGrid' : 'verticalList',
+		variant === 'card' ? 'compactGrid' : 'verticalList',
 	)
 
 	const { books } = useBooks({ perPage: 100 })
@@ -55,7 +56,7 @@ const VocabularyList: React.FC<VocabularyListProps> = ({
 				isLoading={isLoading}
 				isEmpty={isEmpty}
 				isFiltered={isFiltered}
-				isCompactLayout={isCompactLayout}
+				variant={variant}
 				listTotal={listTotal}
 			>
 				<VocabularyGrid filtered={filtered} onRemove={removeWord} layout={listLayout} />

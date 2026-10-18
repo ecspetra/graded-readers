@@ -19,7 +19,7 @@ const UserProgressBooksList: React.FC<UserProgressBooksListProps> = ({
 		booksToRenderCount={2}
 		classNames={classNames}
 	>
-		<BooksList.State isCompactLayout listTitle={listTitle} icon={icon}>
+		<BooksList.State variant="card" listTitle={listTitle} icon={icon}>
 			<BooksList.Grid />
 			<BooksList.LoadMore classNames="w-fit mx-auto mt-6" />
 		</BooksList.State>

@@ -6,7 +6,6 @@ import { type BookListItem } from '../../../../../types/book'
 import Button from '../../../../Elements/Button/Button'
 import DownloadIcon from '../../../../Elements/SVGElements/DownloadIcon'
 import FavoritesIcon from '../../../../Elements/SVGElements/FavoritesIcon'
-import { useBooksListContext } from '../../../../Lists/BooksList/context'
 import BookCardParts from '../compound/BookCardParts'
 
 interface BookCardInLargeGridProps {
@@ -14,7 +13,6 @@ interface BookCardInLargeGridProps {
 }
 
 const BookCardInLargeGrid: React.FC<BookCardInLargeGridProps> = ({ book }) => {
-	const { updateBook } = useBooksListContext()
 	const openModal = useOpenModal()
 	const runGuarded = useGuardedAction()
 
@@ -38,10 +36,6 @@ const BookCardInLargeGrid: React.FC<BookCardInLargeGridProps> = ({ book }) => {
 		if (target.closest('button')) {
 			e.preventDefault()
 			return
-		}
-
-		if (book.isBookLevelsUpdated) {
-			updateBook(book.id, { isBookLevelsUpdated: false })
 		}
 	}
 

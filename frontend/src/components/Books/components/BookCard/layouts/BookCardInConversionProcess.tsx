@@ -1,10 +1,10 @@
+import { useQueryClient } from '@tanstack/react-query'
 import React from 'react'
 import emptyBookImage from '../../../../../assets/empty-book-image.svg'
 import { useThemeContext } from '../../../../../context/ThemeContext'
 import { useBookConversionProgress } from '../../../../../hooks/useBookConversionProgress'
 import { type BookListItem } from '../../../../../types/book'
 import LogoAnimatedIcon from '../../../../Elements/SVGElements/LogoAnimatedIcon/LogoAnimatedIcon'
-import { useBooksListContext } from '../../../../Lists/BooksList/context'
 import BookCardParts from '../compound/BookCardParts'
 
 interface BookCardInConversionProcessProps {
@@ -13,17 +13,10 @@ interface BookCardInConversionProcessProps {
 
 const BookCardInConversionProcess: React.FC<BookCardInConversionProcessProps> = ({ book }) => {
 	const { isLightTheme } = useThemeContext()
-	const { updateBook } = useBooksListContext()
+	const queryClient = useQueryClient()
 
 	const { displayedProgress } = useBookConversionProgress(book.id, undefined, {
-		onDone: (updatedBook) =>
-			updateBook(book.id, {
-				gradedVersions: updatedBook.gradedVersions.map(({ level, status }) => ({
-					level,
-					status,
-				})),
-				isBookLevelsUpdated: true,
-			}),
+		onDone: () => queryClient.invalidateQueries({ queryKey: ['books'] }),
 	})
 
 	return (
