@@ -1,12 +1,9 @@
-import { useThemeContext } from '../../../context/ThemeContext'
-
 const LandingIllustrationVocab = ({ classNames = '' }) => {
-	const { isLightTheme } = useThemeContext()
-	const cardFill = isLightTheme ? '#FFFFFF' : '#2C2A40'
-	const pageFill = isLightTheme ? '#FDFBFF' : '#27253A'
-	const lineFill = isLightTheme ? 'rgba(80,60,120,0.13)' : 'rgba(200,180,240,0.18)'
-	const wordFill = isLightTheme ? 'rgb(28,22,50)' : 'rgb(225,218,245)'
-	const cardBorder = isLightTheme ? 'rgba(151,118,189,0.14)' : 'rgba(151,118,189,0.2)'
+	const cardFill = '#FFFFFF'
+	const pageFill = '#FDFBFF'
+	const lineFill = 'rgba(80,60,120,0.13)'
+	const wordFill = 'rgb(28,22,50)'
+	const cardBorder = 'rgba(151,118,189,0.14)'
 
 	return (
 		<svg

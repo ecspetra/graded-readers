@@ -79,9 +79,9 @@ const DownloadBookModal: React.FC<DownloadBookModalProps> = ({ book, onClose }) 
 			}
 		>
 			{isLoading ? (
-				<div className="py-6 text-text_secondary_color text-center">Loading options…</div>
+				<div className="py-6 text-ink-muted text-center">Loading options…</div>
 			) : gradedVersions.length === 0 ? (
-				<div className="py-6 text-text_secondary_color text-center">
+				<div className="py-6 text-ink-muted text-center">
 					No downloadable versions available yet
 				</div>
 			) : (

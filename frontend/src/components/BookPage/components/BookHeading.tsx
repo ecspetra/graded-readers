@@ -39,7 +39,7 @@ const BookHeading: React.FC = () => {
 					sideOffset={6}
 				/>
 			</div>
-			<Title titleType="h5" classNames="text-text_secondary_color">
+			<Title titleType="h5" classNames="text-ink-muted">
 				by {formatAuthors(book.authors)}
 			</Title>
 		</div>

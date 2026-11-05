@@ -51,7 +51,7 @@ const ReaderModeHeader: React.FC<ReaderModeHeaderProps> = ({ bookId, sidebarWidt
 					{bookText && (
 						<>
 							<Title titleType="h5">{bookText.title}</Title>
-							<span className="block font-medium text-text_secondary_color text-xs">
+							<span className="block font-medium text-ink-muted text-xs">
 								Page {currentPage + 1} / {totalPages}
 							</span>
 						</>

@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react'
 import { BrowserRouter as Router } from 'react-router-dom'
 import AppContent from './components/AppContent/AppContent'
-import { ThemeProvider } from './context/ThemeContext'
 import { MOCK_PROGRESS_MAP, MOCK_USER_ID } from './mocks/demoData'
 import { useReaderStore } from './store/useReaderStore'
 
@@ -15,9 +14,7 @@ const App: React.FC = () => {
 
 	return (
 		<Router>
-			<ThemeProvider>
-				<AppContent />
-			</ThemeProvider>
+			<AppContent />
 		</Router>
 	)
 }

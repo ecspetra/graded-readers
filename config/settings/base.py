@@ -83,6 +83,7 @@ DJANGO_APPS = [
     "django.contrib.staticfiles",
     # "django.contrib.humanize", # Handy template tags
     "django.contrib.admin",
+    "django.contrib.postgres",
     "django.forms",
 ]
 THIRD_PARTY_APPS = [
@@ -102,6 +103,7 @@ THIRD_PARTY_APPS = [
 
 LOCAL_APPS = [
     "graded_readers.users",
+    "graded_readers.books",
     # Your stuff: custom apps go here
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps

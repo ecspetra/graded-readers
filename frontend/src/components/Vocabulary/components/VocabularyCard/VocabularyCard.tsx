@@ -8,12 +8,20 @@ interface VocabularyCardProps {
 	word: VocabularyListItem
 	onRemove: (bookId: string, word: string) => void
 	layout: VocabularyListLayout
+	showLanguage?: boolean
 }
 
-const VocabularyCard: React.FC<VocabularyCardProps> = ({ word, onRemove, layout }) => {
+const VocabularyCard: React.FC<VocabularyCardProps> = ({
+	word,
+	onRemove,
+	layout,
+	showLanguage,
+}) => {
 	switch (layout) {
 		case 'compactGrid':
-			return <VocabularyCardInCompactGrid word={word} onRemove={onRemove} />
+			return (
+				<VocabularyCardInCompactGrid word={word} onRemove={onRemove} showLanguage={showLanguage} />
+			)
 		case 'largeGrid':
 			return <VocabularyCardInLargeGrid word={word} onRemove={onRemove} />
 		case 'verticalList':

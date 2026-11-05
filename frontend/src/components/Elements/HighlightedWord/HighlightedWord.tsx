@@ -42,7 +42,7 @@ const HighlightedWord: React.FC<HighlightedWordProps> = ({ word, sentence = '' }
 							buttonType="text"
 							onClick={handleRemoveFromVocabulary}
 							buttonIcon={<DeleteIcon classNames="size-4" />}
-							classNames="font-semibold !text-blush_pink hover:!text-blush_pink"
+							classNames="font-semibold !text-danger hover:!text-danger"
 						>
 							Remove from Vocabulary
 						</Button>
@@ -60,9 +60,9 @@ const HighlightedWord: React.FC<HighlightedWordProps> = ({ word, sentence = '' }
 			}
 			trigger={
 				<span
-					className={`hover:bg-[rgba(var(--color-royal-lilac),0.2)] font-medium cursor-pointer ${
+					className={`hover:bg-accent/20 font-medium cursor-pointer ${
 						isAddedToVocabulary
-							? 'underline decoration-royal_lilac decoration-2 underline-offset-4'
+							? 'underline decoration-accent decoration-2 underline-offset-4'
 							: ''
 					}`}
 				>

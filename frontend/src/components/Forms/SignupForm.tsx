@@ -72,7 +72,7 @@ const SignupForm: React.FC<SignupFormProps> = ({
 							Sign up
 						</Title>
 					</div>
-					<p className="mb-8 text-text_secondary_color text-center">
+					<p className="mb-8 text-ink-muted text-center">
 						Please fill in this form to create an account
 					</p>
 				</>

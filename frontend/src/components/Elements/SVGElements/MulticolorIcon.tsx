@@ -9,8 +9,8 @@ interface MulticolorIconProps {
 }
 
 const MulticolorIcon: React.FC<MulticolorIconProps> = ({
-	backgroundColor = 'bg-clear_white',
-	iconColor = 'rgb(var(--color-royal-lilac))',
+	backgroundColor = 'bg-raised',
+	iconColor = 'var(--accent)',
 	icon,
 	iconSize = 'small',
 	classNames = '',

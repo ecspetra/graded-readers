@@ -27,7 +27,7 @@ const Dragger: React.FC<DraggerProps> = ({
 
 	return (
 		<div
-			className={`${disabled ? 'cursor-default' : 'cursor-pointer'} ${hasUploadedFiles ? 'p-0 border-transparent' : 'p-6 border-mist_gray hover:border-royal_lilac'} border-dashed border-2 rounded-xl duration-300 ${classNames}`}
+			className={`${disabled ? 'cursor-default' : 'cursor-pointer'} ${hasUploadedFiles ? 'p-0 border-transparent' : 'p-6 border-line hover:border-accent'} border-dashed border-2 rounded-xl duration-300 ${classNames}`}
 			onClick={() => !disabled && inputRef.current?.click()}
 			onDragOver={(e) => {
 				e.preventDefault()

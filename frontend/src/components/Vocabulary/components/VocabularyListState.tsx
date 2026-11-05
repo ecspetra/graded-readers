@@ -33,7 +33,7 @@ const VocabularyListState: React.FC<VocabularyListStateProps> = ({
 						<VocabularyIcon classNames="size-5" />
 						<Title titleType="h5">Saved Vocabulary</Title>
 					</span>
-					<span className="font-medium text-text_secondary_color text-sm">{listTotal}</span>
+					<span className="font-medium text-ink-muted text-sm">{listTotal}</span>
 				</span>
 			)}
 			<ListState

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
-import { useThemeContext } from '../../context/ThemeContext'
 import Button from '../Elements/Button/Button'
 import LogoImage from '../Elements/SVGElements/LogoImage'
 import ThemeSwitcher from '../Elements/ThemeSwitcher/ThemeSwitcher'
@@ -13,7 +12,6 @@ const CENTER_LINKS = [
 ]
 
 const HeaderLandingPage = () => {
-	const { isLightTheme } = useThemeContext()
 	const navigate = useNavigate()
 	const [isTopScrollPosition, setIsTopScrollPosition] = useState(true)
 
@@ -36,9 +34,7 @@ const HeaderLandingPage = () => {
 			className={`w-full fixed top-0 left-0 z-[var(--z-sticky)] transition-all duration-300 border-b ${
 				isTopScrollPosition
 					? 'bg-transparent border-transparent'
-					: isLightTheme
-						? 'bg-[rgba(255,255,255,0.9)] backdrop-blur-xl border-[#E8E6F0] shadow-sm'
-						: 'bg-[rgba(31,29,43,0.9)] backdrop-blur-xl border-iron_gray shadow-sm'
+					: 'bg-raised/90 backdrop-blur-xl border-line-tint shadow-sm'
 			}`}
 		>
 			<div className="items-center gap-4 grid grid-cols-[1fr_auto_1fr] mx-auto px-8 max-w-7xl h-14">
@@ -52,7 +48,7 @@ const HeaderLandingPage = () => {
 							<Link
 								key={link.label}
 								to={link.href}
-								className="font-semibold text-text_secondary_color hover:text-royal_lilac text-sm whitespace-nowrap transition-colors"
+								className="font-semibold text-ink-muted hover:text-accent text-sm whitespace-nowrap transition-colors"
 							>
 								{link.label}
 							</Link>
@@ -60,7 +56,7 @@ const HeaderLandingPage = () => {
 							<a
 								key={link.label}
 								href={link.href}
-								className="font-semibold text-text_secondary_color hover:text-royal_lilac text-sm whitespace-nowrap transition-colors"
+								className="font-semibold text-ink-muted hover:text-accent text-sm whitespace-nowrap transition-colors"
 							>
 								{link.label}
 							</a>
@@ -72,7 +68,7 @@ const HeaderLandingPage = () => {
 					<ThemeSwitcher isSimpleIcon={true} />
 					<Link
 						to={ROUTES.AUTH}
-						className="hidden sm:inline font-semibold text-text_secondary_color hover:text-royal_lilac text-sm whitespace-nowrap transition-colors"
+						className="hidden sm:inline font-semibold text-ink-muted hover:text-accent text-sm whitespace-nowrap transition-colors"
 					>
 						Log in
 					</Link>

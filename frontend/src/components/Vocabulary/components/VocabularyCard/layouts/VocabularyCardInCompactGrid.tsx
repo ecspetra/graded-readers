@@ -4,33 +4,42 @@ import { highlightWordInSentence } from '../../../../../handlers/vocabularyHandl
 import Label from '../../../../Elements/Label/Label'
 import { type VocabularyListItem } from '../../../model/types'
 import RemoveWordButton from '../shared/RemoveWordButton'
+import Title from '../../../../Title/Title.tsx'
 
 interface VocabularyCardInCompactGridProps {
 	word: VocabularyListItem
 	onRemove: (bookId: string, word: string) => void
+	showLanguage?: boolean
 }
 
 const VocabularyCardInCompactGrid: React.FC<VocabularyCardInCompactGridProps> = ({
 	word,
 	onRemove,
+	showLanguage = true,
 }) => (
-	<div className="group flex justify-between items-center gap-8 [&:not(:last-child)]:mb-3 [&:not(:last-child)]:pb-3 border-mist_gray [&:not(:last-child)]:border-b">
-		<div className="flex-1 min-w-0">
-			<div className="flex items-center gap-2 mb-1">
-				<span className="font-bold text-base">{word.word}</span>
-				<Label labelType="language">{getLanguageName(word.language, [word.language])}</Label>
-			</div>
-			{word.sentence ? (
-				<p className="text-text_secondary_color text-sm">
-					"{highlightWordInSentence(word.sentence, word.word)}"
-				</p>
-			) : null}
+	<li className="group flex flex-col bg-card shadow-card p-5 border border-line rounded-3xl">
+		<div className="flex justify-between items-center gap-4 mb-4">
+			{/* Градиент растянут на ширину заголовка, а не каждой строки: при переносе цвета совпадают по горизонтали */}
+			<Title titleType="h4" classNames="@container flex-1 min-w-0 text-ink leading-[150%]">
+				<span
+					lang={word.language}
+					className="bg-linear-90 bg-no-repeat [background-size:calc(100cqw+1.5rem)_100%] from-word-backdrop-from via-word-backdrop-via to-word-backdrop-to px-3 py-1 rounded-xl box-decoration-clone hyphens-auto break-words"
+				>
+					{word.word}
+				</span>
+			</Title>
+			<RemoveWordButton
+				word={word.word}
+				onClick={() => onRemove(word.bookId, word.word)}
+				classNames="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-300"
+			/>
 		</div>
-		<RemoveWordButton
-			onClick={() => onRemove(word.bookId, word.word)}
-			classNames="opacity-0 group-hover:opacity-100 transition-opacity"
-		/>
-	</div>
+		{word.sentence ? (
+			<p className="text-[15px] text-ink-soft leading-relaxed">
+				“{highlightWordInSentence(word.sentence, word.word)}”
+			</p>
+		) : null}
+	</li>
 )
 
 export default VocabularyCardInCompactGrid

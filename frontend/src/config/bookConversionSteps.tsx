@@ -17,7 +17,7 @@ export const BOOK_CONVERSION_SEPS: Record<ConversionStep, BookConversionSteps> =
 		title: () => (
 			<>
 				Read Public Books in{' '}
-				<span className="bg-[linear-gradient(to_right,rgb(var(--color-royal-lilac)),rgb(var(--color-blush-pink)),rgb(var(--color-sunset-glow)),rgb(var(--color-light-orchid)),rgb(var(--color-light-blue)))] bg-clip-text text-transparent">
+				<span className="bg-[linear-gradient(to_right,var(--palette-royal-lilac),var(--palette-blush-pink),var(--palette-sunset-glow),var(--palette-light-orchid),var(--palette-light-blue))] bg-clip-text text-transparent">
 					Any Level.
 				</span>
 			</>
@@ -33,7 +33,7 @@ export const BOOK_CONVERSION_SEPS: Record<ConversionStep, BookConversionSteps> =
 		title: () => (
 			<>
 				Your book is{' '}
-				<span className="bg-clip-text bg-gradient-to-r from-royal_lilac to-sunset_glow text-transparent">
+				<span className="bg-clip-text bg-gradient-to-r from-accent to-sunset-glow text-transparent">
 					ready!
 				</span>
 				<ConfettiIcon classNames="inline size-12 -mt-3 ml-2" />
@@ -47,7 +47,7 @@ export const BOOK_CONVERSION_SEPS: Record<ConversionStep, BookConversionSteps> =
 			return (
 				<>
 					A new version of{' '}
-					<span className="font-semibold text-text_primary_color">{params.name}</span> has been
+					<span className="font-semibold text-ink">{params.name}</span> has been
 					added to your Library
 				</>
 			)

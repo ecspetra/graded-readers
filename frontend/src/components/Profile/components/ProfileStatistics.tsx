@@ -7,17 +7,17 @@ const profileStatistics = [
 		title: 'Books Finished',
 		icon: <BooksFinishedIcon />,
 		backgroundColor: 'royal-lilac',
-		iconColor: 'rgb(var(--color-royal-lilac))',
+		iconColor: 'var(--accent)',
 		value: 5,
-		backgroundIcon: <BooksFinishedIcon gradientColor="rgb(var(--color-royal-lilac))" />,
+		backgroundIcon: <BooksFinishedIcon gradientColor="var(--accent)" />,
 	},
 	{
 		title: 'New Words Added',
 		icon: <NewWordsAddedIcon />,
 		backgroundColor: 'sunset-glow',
-		iconColor: 'rgb(var(--color-sunset-glow))',
+		iconColor: 'var(--palette-sunset-glow)',
 		value: 242,
-		backgroundIcon: <NewWordsAddedIcon gradientColor="rgb(var(--color-sunset-glow))" />,
+		backgroundIcon: <NewWordsAddedIcon gradientColor="var(--palette-sunset-glow)" />,
 	},
 ]
 

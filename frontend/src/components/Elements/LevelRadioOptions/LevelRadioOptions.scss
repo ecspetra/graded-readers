@@ -1,6 +1,6 @@
 .level-radio-options {
 	position: relative;
-	background: rgb(var(--color-card-white));
+	background: var(--surface-card);
 }
 
 .level-radio-options::before,
@@ -11,26 +11,26 @@
 	border-radius: inherit;
 	padding: 2px;
 	-webkit-mask:
-		linear-gradient(rgb(var(--color-card-white)) 0 0) content-box,
-		linear-gradient(rgb(var(--color-card-white)) 0 0);
+		linear-gradient(var(--surface-card) 0 0) content-box,
+		linear-gradient(var(--surface-card) 0 0);
 	mask:
-		linear-gradient(rgb(var(--color-card-white)) 0 0) content-box,
-		linear-gradient(rgb(var(--color-card-white)) 0 0);
+		linear-gradient(var(--surface-card) 0 0) content-box,
+		linear-gradient(var(--surface-card) 0 0);
 	-webkit-mask-composite: xor;
 	mask-composite: exclude;
 	transition: opacity 0.3s ease;
 }
 
 .level-radio-options::before {
-	background: rgb(var(--color-pale-gray));
+	background: var(--line-strong);
 }
 
 .level-radio-options::after {
 	background: linear-gradient(
 		45deg,
-		rgb(var(--color-light-blue)),
-		rgb(var(--color-royal-lilac)),
-		rgb(var(--color-blush-pink))
+		var(--palette-light-blue),
+		var(--palette-royal-lilac),
+		var(--palette-blush-pink)
 	);
 	background-size: 100% 150%;
 	opacity: 0;
@@ -47,7 +47,7 @@
 }
 
 .level-radio-options[data-disabled] {
-	background: rgb(var(--color-light-gray));
+	background: var(--surface-subtle);
 	pointer-events: none;
 	cursor: not-allowed;
 }

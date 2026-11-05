@@ -15,12 +15,12 @@ const VerifyEmail: React.FC = () => {
 			<Title titleType="h2" classNames="mt-8 !mb-2">
 				Check your email
 			</Title>
-			<p className="mb-6 text-text_secondary_color">
+			<p className="mb-6 text-ink-muted">
 				We’ve sent a confirmation link to <b>{email || 'your email'}</b>.<br />
 				Please follow the link in your email to activate your account.
 			</p>
 			{/* allauth сам отправляет письмо повторно, когда неподтверждённый пользователь логинится */}
-			<p className="mb-6 text-text_secondary_color text-sm">
+			<p className="mb-6 text-ink-muted text-sm">
 				Didn’t get the email? Log in again and we’ll send a new link.
 			</p>
 			<Button buttonType="primary" onClick={() => navigate(ROUTES.AUTH)}>

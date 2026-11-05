@@ -1,10 +1,8 @@
 import { Link } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
-import { useThemeContext } from '../../context/ThemeContext'
 import LogoImage from '../Elements/SVGElements/LogoImage'
 
 const LandingFooter: React.FC = () => {
-	const { isLightTheme } = useThemeContext()
 
 	const links = [
 		{ label: 'Library', to: ROUTES.LIBRARY },
@@ -14,14 +12,14 @@ const LandingFooter: React.FC = () => {
 	]
 
 	return (
-		<footer className={`w-full px-8 pt-16 pb-8 ${isLightTheme ? 'bg-white' : 'bg-slate_black'}`}>
+		<footer className={`w-full px-8 pt-16 pb-8 bg-card`}>
 			<div className="mx-auto max-w-7xl">
-				<p className="mb-10 max-w-2xl font-headline font-extrabold text-text_primary_color text-[clamp(1.75rem,5vw,3rem)] leading-[1.05] tracking-tight">
-					Every book, <span className="text-royal_lilac">at your level.</span>
+				<p className="mb-10 max-w-2xl font-headline font-extrabold text-ink text-[clamp(1.75rem,5vw,3rem)] leading-[1.05] tracking-tight">
+					Every book, <span className="text-accent">at your level.</span>
 				</p>
 
 				<div
-					className={`flex flex-wrap justify-between items-center gap-6 pt-6 border-t ${isLightTheme ? 'border-[#E8E6F0]' : 'border-iron_gray'}`}
+					className={`flex flex-wrap justify-between items-center gap-6 pt-6 border-t border-line-tint`}
 				>
 					<Link to={ROUTES.HOME} aria-label="GradedReaders home">
 						<LogoImage />
@@ -32,14 +30,14 @@ const LandingFooter: React.FC = () => {
 							<Link
 								key={l.label}
 								to={l.to}
-								className="text-text_secondary_color hover:text-royal_lilac text-sm whitespace-nowrap transition-colors"
+								className="text-ink-muted hover:text-accent text-sm whitespace-nowrap transition-colors"
 							>
 								{l.label}
 							</Link>
 						))}
 					</nav>
 
-					<p className="text-text_secondary_color text-sm whitespace-nowrap">
+					<p className="text-ink-muted text-sm whitespace-nowrap">
 						© {new Date().getFullYear()} GradedReaders
 					</p>
 				</div>

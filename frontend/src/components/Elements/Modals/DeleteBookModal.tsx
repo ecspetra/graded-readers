@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { LANGUAGE_LEVEL } from '../../../config/languageLevelFilters'
-import { useThemeContext } from '../../../context/ThemeContext'
 import { getLanguageName } from '../../../handlers/languageHandlers'
 import { type AnyBook } from '../../../types/book'
 import Button from '../Button/Button'
@@ -15,7 +14,6 @@ interface DeleteBookModalProps {
 }
 
 const DeleteBookModal: React.FC<DeleteBookModalProps> = ({ book, onConfirm, onClose }) => {
-	const { isLightTheme } = useThemeContext()
 	const [step, setStep] = useState<1 | 2>(1)
 
 	const [selectedLanguage, setSelectedLanguage] = useState<keyof NonNullable<typeof book.levels>>(
@@ -61,7 +59,7 @@ const DeleteBookModal: React.FC<DeleteBookModalProps> = ({ book, onConfirm, onCl
 						options={bookAvailableLevel}
 						defaultValue={bookAvailableLevel[0]?.value}
 						onChange={(value) => setSelectedLevel(value)}
-						classNames={`${isLightTheme ? 'border-l-pale_gray' : 'border-l-iron_gray'} pl-4 border-l`}
+						classNames={`border-l-line-strong pl-4 border-l`}
 					/>
 				</div>
 			</ModalWrap>

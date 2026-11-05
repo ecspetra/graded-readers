@@ -1,5 +1,4 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { useThemeContext } from '../../../context/ThemeContext'
 
 export type DropdownItem = {
 	key: string | number
@@ -24,7 +23,6 @@ const Dropdown: React.FC<DropdownProps> = ({
 	align = 'end',
 	dropdownClassNames = '',
 }) => {
-	const { isLightTheme } = useThemeContext()
 
 	return (
 		<DropdownMenu.Root modal={false}>
@@ -41,7 +39,7 @@ const Dropdown: React.FC<DropdownProps> = ({
 							disabled={item.disabled}
 							onSelect={item.onSelect}
 							onPointerMove={(e) => e.preventDefault()}
-							className={`${isLightTheme ? 'bg-white hover:bg-light_gray' : 'bg-slate_black hover:bg-iron_gray'} w-full font-semibold flex items-center justify-start min-h-11 rounded-lg duration-300 active:brightness-90 cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-offset-2 focus-visible:ring-[rgba(var(--color-royal-lilac),0.5)] data-[disabled]:text-text_secondary_color data-[disabled]:pointer-events-none ${item.itemClassNames}`}
+							className={`bg-card hover:bg-subtle w-full font-semibold flex items-center justify-start min-h-11 rounded-lg duration-300 active:brightness-90 cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-offset-2 focus-visible:ring-accent/50 data-[disabled]:text-ink-muted data-[disabled]:pointer-events-none ${item.itemClassNames}`}
 						>
 							{item.label}
 						</DropdownMenu.Item>

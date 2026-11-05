@@ -14,9 +14,9 @@ const FavoritesIcon = ({ classNames = '', isFilledIcon = false }) => {
 		>
 			<defs>
 				<linearGradient id={gradientId} x1="0%" y1="100%" x2="100%" y2="0">
-					<stop offset="0%" stopColor="rgb(var(--color-light-blue))" />
-					<stop offset="40%" stopColor="rgb(var(--color-royal-lilac))" />
-					<stop offset="100%" stopColor="rgb(var(--color-sunset-glow))" />
+					<stop offset="0%" stopColor="var(--palette-light-blue)" />
+					<stop offset="40%" stopColor="var(--accent)" />
+					<stop offset="100%" stopColor="var(--palette-sunset-glow)" />
 				</linearGradient>
 			</defs>
 			<path

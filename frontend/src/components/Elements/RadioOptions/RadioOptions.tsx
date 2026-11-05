@@ -29,22 +29,22 @@ const RadioOptions = <T extends string>({
 		? optionsClassNames
 		: `
                             flex justify-start items-start
-                            before:content-[''] before:size-5 before:block before:mr-2 before:bg-light_gray before:rounded-full before:duration-300 before:border before:border-pale_gray
+                            before:content-[''] before:size-5 before:block before:mr-2 before:bg-subtle before:rounded-full before:duration-300 before:border before:border-line-strong
                             duration-300 text-sm font-bold cursor-pointer select-none
 
                             focus-visible:outline-none
                             focus-visible:ring-2
-                            focus-visible:ring-[rgba(var(--color-royal-lilac),0.5)]
+                            focus-visible:ring-accent/50
                             focus-visible:ring-offset-2
 
-                            hover:before:bg-royal_lilac
-                            hover:before:border-royal_lilac
+                            hover:before:bg-accent
+                            hover:before:border-accent
 
-                            data-[state=checked]:before:bg-royal_lilac
-                            data-[state=checked]:before:border-royal_lilac
+                            data-[state=checked]:before:bg-accent
+                            data-[state=checked]:before:border-accent
 
-                            data-[disabled]:before:bg-[rgba(var(--color-slate-blue),0.4)]
-                            data-[disabled]:text-text_secondary_color
+                            data-[disabled]:before:bg-slate-blue/40
+                            data-[disabled]:text-ink-muted
                             data-[disabled]:cursor-not-allowed
                             data-[disabled]:pointer-events-none
 			`

@@ -52,7 +52,7 @@ const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
 					<Title titleType="h1" classNames="text-center !mb-1">
 						Forgot Password?
 					</Title>
-					<p className="mb-5 text-text_secondary_color text-center">
+					<p className="mb-5 text-ink-muted text-center">
 						Provide your email to receive a password reset link
 					</p>
 				</>

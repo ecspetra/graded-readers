@@ -25,21 +25,21 @@ const Label: React.FC<LabelProps> = ({
 					<MagicIcon
 						useGradient
 						isFilled
-						gradientColorOne="rgb(var(--color-light-blue))"
-						gradientColorTwo="rgb(var(--color-light-blue))"
-						gradientColorThree="rgb(var(--color-royal-lilac))"
+						gradientColorOne="var(--palette-light-blue)"
+						gradientColorTwo="var(--palette-light-blue)"
+						gradientColorThree="var(--accent)"
 						classNames="size-4 mr-1"
 					/>
 				)
 			case 'genre':
 				return null
 			case 'file':
-				return <FileIcon classNames="size-4" color="rgb(var(--color-royal-lilac))" />
+				return <FileIcon classNames="size-4" color="var(--accent)" />
 			case 'bookLevelBadge':
 				return (
 					<MagicIcon
 						isFilled
-						classNames={iconClassNames ?? 'mr-1 flex-none text-royal_lilac size-4'}
+						classNames={iconClassNames ?? 'mr-1 flex-none text-accent size-4'}
 					/>
 				)
 		}
@@ -48,13 +48,13 @@ const Label: React.FC<LabelProps> = ({
 	const getLabelClassNames = () => {
 		switch (labelType) {
 			case 'language':
-				return 'bg-light_gray text-text_secondary_color text-xs px-2 py-1 rounded-full'
+				return 'bg-subtle text-ink-muted text-xs px-2 py-1 rounded-full'
 			case 'conversionLevel':
-				return 'bg-gradient-to-tr from-[rgba(var(--color-light-blue),0.1)] via-[rgba(var(--color-royal-lilac),0.1)] to-[rgba(var(--color-sunset-glow),0.1)] font-extrabold text-sm px-3 py-1 rounded-full'
+				return 'bg-gradient-to-tr from-light-blue/10 via-accent/10 to-sunset-glow/10 font-extrabold text-sm px-3 py-1 rounded-full'
 			case 'genre':
-				return 'bg-[rgba(var(--color-royal-lilac),0.1)] text-royal_lilac text-xs px-2 py-1 rounded-full'
+				return 'bg-accent/10 text-accent text-sm px-3 py-1 rounded-full'
 			case 'file':
-				return 'bg-light_gray border border-mist_gray text-text_primary_color text-xs px-2 py-1 rounded-full'
+				return 'bg-subtle border border-line text-ink text-xs px-2 py-1 rounded-full'
 			case 'bookLevelBadge':
 				return ''
 		}
@@ -66,7 +66,7 @@ const Label: React.FC<LabelProps> = ({
 		>
 			{getLabelIcon()}
 			{labelType === 'conversionLevel' ? (
-				<span className="bg-clip-text bg-gradient-to-tr from-light_blue via-royal_lilac to-blush_pink text-transparent">
+				<span className="bg-clip-text bg-gradient-to-tr from-light-blue via-accent to-blush-pink text-transparent">
 					{children}
 				</span>
 			) : (

@@ -53,14 +53,14 @@ const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
 				{label && (
 					<label
 						htmlFor={id || name}
-						className="mb-1 w-full font-semibold text-text_secondary_color"
+						className="mb-1 w-full font-semibold text-ink-muted"
 					>
 						{label}
 					</label>
 				)}
 				<div className="relative w-full">
 					{isShowIcon && (
-						<span className="top-1/2 left-3 absolute text-text_secondary_color -translate-y-1/2">
+						<span className="top-1/2 left-3 absolute text-ink-muted -translate-y-1/2">
 							{getInputIcon()}
 						</span>
 					)}
@@ -73,9 +73,9 @@ const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
 						aria-required={required}
 						{...field}
 						{...props}
-						className={`w-full h-10 font-semibold card-bg-color border ${
-							showError ? 'border-blush_pink' : 'input-border'
-						} duration-300 hover:border-royal_lilac rounded-lg px-3 outline-none focus-visible:ring-3 focus-visible:ring-[rgba(var(--color-royal-lilac),0.2)] focus-visible:border-royal_lilac ${
+						className={`w-full h-11 font-semibold card-bg-color border ${
+							showError ? 'border-danger' : 'input-border'
+						} duration-300 hover:border-accent rounded-xl px-3 outline-none focus-visible:ring-3 focus-visible:ring-accent/20 focus-visible:border-accent ${
 							isShowIcon ? 'pl-10' : ''
 						} ${isPasswordInput ? 'pr-10' : ''}`}
 					/>
@@ -83,7 +83,7 @@ const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
 						<button
 							type="button"
 							onClick={handleTogglePassword}
-							className="top-1/2 right-3 absolute text-text_secondary_color -translate-y-1/2"
+							className="top-1/2 right-3 absolute text-ink-muted -translate-y-1/2"
 							tabIndex={-1}
 						>
 							{isPasswordVisible ? (
@@ -94,7 +94,7 @@ const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
 						</button>
 					)}
 				</div>
-				{showError && <span className="mt-1 text-blush_pink text-sm">{meta?.error}</span>}
+				{showError && <span className="mt-1 text-danger text-sm">{meta?.error}</span>}
 			</div>
 		)
 	},

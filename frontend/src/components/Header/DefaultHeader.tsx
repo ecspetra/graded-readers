@@ -68,7 +68,7 @@ const DefaultHeader: React.FC<DefaultHeaderProps> = ({ sidebarWidth }) => {
 			style={{ width: `calc(100% - ${sidebarWidth}px - 48px)`, zIndex: 30 }}
 		>
 			<span
-				className={`font-headline font-bold text-text_primary_color text-lg truncate transition-opacity duration-300 ${
+				className={`font-headline font-bold text-ink text-lg truncate transition-opacity duration-300 ${
 					isHeaderBackgroundActive && activeSectionTitle ? 'opacity-100' : 'opacity-0'
 				}`}
 			>
@@ -90,7 +90,7 @@ const DefaultHeader: React.FC<DefaultHeaderProps> = ({ sidebarWidth }) => {
 						<NotificationsPopover />
 						<Dropdown
 							trigger={
-								<UserIcon classNames="cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-offset-2 focus-visible:ring-[rgba(var(--color-royal-lilac),0.5)] duration-300" />
+								<UserIcon classNames="cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-offset-2 focus-visible:ring-accent/50 duration-300" />
 							}
 							items={menuItems}
 							sideOffset={6}

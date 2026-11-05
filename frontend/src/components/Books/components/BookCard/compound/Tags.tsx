@@ -9,7 +9,7 @@ interface BookCardTagsProps {
 const BookCardTags: React.FC<BookCardTagsProps> = ({ classNames = '' }) => {
 	const book = useBookCardContext()
 
-	return <TagsList tags={book.tags} classNames={`gap-y-1 mt-auto mb-2 ${classNames}`} />
+	return <TagsList tags={book.tags} classNames={`gap-y-1 mb-2 ${classNames}`} />
 }
 
 export default BookCardTags

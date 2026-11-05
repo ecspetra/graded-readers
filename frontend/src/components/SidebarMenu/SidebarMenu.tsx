@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
 import { useLayoutContext } from '../../context/LayoutContext'
-import { useThemeContext } from '../../context/ThemeContext'
 import Button from '../Elements/Button/Button'
 import CreditsIndicator from '../Elements/CreditsIndicator/CreditsIndicator'
 import CollapseIcon from '../Elements/SVGElements/CollapseIcon'
@@ -74,7 +73,6 @@ const SIDEBAR_GROUPS = [
 ]
 
 const SidebarMenu: React.FC = () => {
-	const { isLightTheme } = useThemeContext()
 	const [isCollapsedByUser, setIsCollapsedByUser] = useState(false)
 	const { setSidebarWidth } = useLayoutContext()
 	const location = useLocation()
@@ -118,11 +116,11 @@ const SidebarMenu: React.FC = () => {
 			style={{ width: sidebarWidth }}
 		>
 			<div
-				className={`${isLightTheme ? 'bg-white' : 'bg-rich_black'} card h-full flex flex-col items-center rounded-2xl gap-6 ${isCollapsed ? 'px-3 py-6' : 'px-6 py-6'}`}
+				className={`bg-card card h-full flex flex-col items-center rounded-2xl gap-6 ${isCollapsed ? 'px-3 py-6' : 'px-6 py-6'}`}
 			>
 				{isCollapsed ? (
 					<div
-						className={`${isLightTheme ? '' : ''} relative flex flex-col justify-between items-center px-4 pb-[14px] w-[calc(100%+1.5rem)]`}
+						className={`relative flex flex-col justify-between items-center px-4 pb-[14px] w-[calc(100%+1.5rem)]`}
 					>
 						<Link to={ROUTES.HOME} className="flex justify-center items-center mx-auto">
 							<LogoIcon classNames="w-[32px]" />
@@ -133,7 +131,7 @@ const SidebarMenu: React.FC = () => {
 					</div>
 				) : (
 					<div
-						className={`${isLightTheme ? '' : ''} relative flex justify-between items-center px-6 pb-[14px] w-[calc(100%+3rem)]`}
+						className={`relative flex justify-between items-center px-6 pb-[14px] w-[calc(100%+3rem)]`}
 					>
 						<Link to={ROUTES.HOME} className="flex-none">
 							<LogoImage />
@@ -145,13 +143,13 @@ const SidebarMenu: React.FC = () => {
 					{SIDEBAR_GROUPS.map(({ label, items }, groupIndex) => (
 						<div key={label}>
 							{!isCollapsed && (
-								<span className="block mb-4 ml-3 font-extrabold text-text_secondary_color text-xs uppercase tracking-wider">
+								<span className="block mb-4 ml-3 font-extrabold text-ink-muted text-xs uppercase tracking-wider">
 									{label}
 								</span>
 							)}
 							{groupIndex > 0 && isCollapsed && (
 								<div
-									className={`mb-3 mx-auto w-6 border-t ${isLightTheme ? 'border-mist_gray' : 'border-iron_gray'}`}
+									className={`mb-3 mx-auto w-6 border-t border-line`}
 								/>
 							)}
 							<div className="flex flex-col gap-0.5">
@@ -169,37 +167,29 @@ const SidebarMenu: React.FC = () => {
 												<Tooltip content={title} side="right">
 													<Link
 														to={href}
-														className={`relative group duration-300 flex items-center flex-none size-11 gap-3 p-0 rounded-lg justify-center ${
-															isLightTheme
-																? 'hover:bg-light_gray'
-																: 'hover:bg-[rgba(var(--color-royal-lilac),0.1)]'
-														} ${isActive && (isLightTheme ? 'bg-light_gray' : 'bg-[rgba(var(--color-royal-lilac),0.1)]')}`}
+														className={`relative group duration-300 flex items-center flex-none size-11 gap-3 p-0 rounded-lg justify-center hover:bg-subtle ${isActive && 'bg-subtle'}`}
 													>
 														<Icon
-															classNames={`size-5 ${isActive ? 'text-royal_lilac' : 'text-text_primary_color'} group-hover:text-royal_lilac duration-300`}
+															classNames={`size-5 ${isActive ? 'text-accent' : 'text-ink'} group-hover:text-accent duration-300`}
 														/>
 														{isActive && (
-															<span className="top-1/2 left-0 absolute bg-royal_lilac rounded-full w-0.5 h-4 -translate-y-1/2" />
+															<span className="top-1/2 left-0 absolute bg-accent rounded-full w-0.5 h-4 -translate-y-1/2" />
 														)}
 													</Link>
 												</Tooltip>
 											) : (
 												<Link
 													to={href}
-													className={`relative group duration-300 flex items-center flex-none h-10 gap-3 py-2 px-3 font-semibold rounded-lg justify-start overflow-hidden ${
-														isLightTheme
-															? 'hover:bg-light_gray'
-															: 'hover:bg-[rgba(var(--color-royal-lilac),0.1)]'
-													} ${isActive && (isLightTheme ? 'bg-light_gray' : 'bg-[rgba(var(--color-royal-lilac),0.1)]')}`}
+													className={`relative group duration-300 flex items-center flex-none h-10 gap-3 py-2 px-3 font-semibold rounded-lg justify-start overflow-hidden hover:bg-subtle ${isActive && 'bg-subtle'}`}
 												>
 													{isActive && (
-														<span className="top-1/2 left-0 absolute bg-royal_lilac rounded-full w-0.5 h-5 -translate-y-1/2" />
+														<span className="top-1/2 left-0 absolute bg-accent rounded-full w-0.5 h-5 -translate-y-1/2" />
 													)}
 													<Icon
-														classNames={`size-5 flex-none ${isActive ? 'text-royal_lilac' : 'text-text_primary_color'} group-hover:text-royal_lilac duration-300`}
+														classNames={`size-5 flex-none ${isActive ? 'text-accent' : 'text-ink'} group-hover:text-accent duration-300`}
 													/>
 													<span
-														className={`text-sm truncate ${isActive ? 'text-royal_lilac' : 'text-text_primary_color'} group-hover:text-royal_lilac duration-300`}
+														className={`text-sm truncate ${isActive ? 'text-accent' : 'text-ink'} group-hover:text-accent duration-300`}
 													>
 														{title}
 													</span>

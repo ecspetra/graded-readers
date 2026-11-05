@@ -1,7 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import React from 'react'
 import emptyBookImage from '../../../../../assets/empty-book-image.svg'
-import { useThemeContext } from '../../../../../context/ThemeContext'
 import { useBookConversionProgress } from '../../../../../hooks/useBookConversionProgress'
 import { type BookListItem } from '../../../../../types/book'
 import LogoAnimatedIcon from '../../../../Elements/SVGElements/LogoAnimatedIcon/LogoAnimatedIcon'
@@ -9,10 +8,13 @@ import BookCardParts from '../compound/BookCardParts'
 
 interface BookCardInConversionProcessProps {
 	book: BookListItem
+	isShowLevelBadge?: boolean
 }
 
-const BookCardInConversionProcess: React.FC<BookCardInConversionProcessProps> = ({ book }) => {
-	const { isLightTheme } = useThemeContext()
+const BookCardInConversionProcess: React.FC<BookCardInConversionProcessProps> = ({
+	book,
+	isShowLevelBadge = false,
+}) => {
 	const queryClient = useQueryClient()
 
 	const { displayedProgress } = useBookConversionProgress(book.id, undefined, {
@@ -23,7 +25,7 @@ const BookCardInConversionProcess: React.FC<BookCardInConversionProcessProps> = 
 		<BookCardParts.Root book={book} disableLink isUsePadding cardClassNames="h-full card">
 			<BookCardParts.Cover classNames="block relative rounded-2xl overflow-hidden">
 				<span
-					className={`${isLightTheme ? 'bg-mist_gray' : 'bg-[rgba(var(--color-midnight-plum),1)]'} animate-pulse block w-full h-full absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-tl-xl rounded-tr-xl`}
+					className={`bg-line animate-pulse block w-full h-full absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-tl-xl rounded-tr-xl`}
 				/>
 				<img
 					src={emptyBookImage}
@@ -39,7 +41,7 @@ const BookCardInConversionProcess: React.FC<BookCardInConversionProcessProps> = 
 						Please wait...
 					</span>
 				</span>
-				<BookCardParts.LevelBadge isAbsolutePositioned />
+				{isShowLevelBadge && <BookCardParts.LevelBadge isAbsolutePositioned />}
 			</BookCardParts.Cover>
 			<BookCardParts.Body pinFooterToBottom>
 				<span className="mb-8">

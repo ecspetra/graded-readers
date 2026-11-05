@@ -2,13 +2,13 @@ import * as Popover from '@radix-ui/react-popover'
 import React, {
 	forwardRef,
 	type JSX,
+	type ReactNode,
 	useCallback,
 	useEffect,
 	useMemo,
 	useRef,
 	useState,
 } from 'react'
-import { useThemeContext } from '../../../context/ThemeContext'
 import ChevronIcon from '../SVGElements/ChevronIcon'
 import SearchIcon from '../SVGElements/SearchIcon'
 
@@ -27,6 +27,7 @@ export interface SelectFieldProps {
 	classNames?: string
 	labelIcon?: JSX.Element
 	allowClear?: boolean
+	renderOptionLabel?: (option: SelectFieldOption) => ReactNode
 }
 
 // Below this many options a search box is more clutter than help, so it only
@@ -45,10 +46,10 @@ const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(
 			classNames = '',
 			labelIcon,
 			allowClear = true,
+			renderOptionLabel,
 		},
 		ref,
 	) => {
-		const { isLightTheme } = useThemeContext()
 		const [isOpen, setIsOpen] = useState(false)
 		const [searchQuery, setSearchQuery] = useState('')
 		const [highlightedIndex, setHighlightedIndex] = useState<number>(-1)
@@ -132,7 +133,7 @@ const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(
 		return (
 			<div className={`relative flex flex-col w-full ${classNames}`} ref={ref}>
 				{label && (
-					<span className="flex justify-start items-center gap-2 mb-1 w-full text-text_secondary_color">
+					<span className="flex justify-start items-center gap-2 mb-1 w-full text-ink-muted">
 						{labelIcon && <span>{labelIcon}</span>}
 						<label id="select-label" className="font-semibold">
 							{label}
@@ -149,14 +150,14 @@ const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(
 							aria-haspopup="listbox"
 							aria-controls="select-listbox"
 							aria-labelledby="select-label"
-							className={`card-bg-color relative cursor-pointer font-semibold flex items-center justify-between w-full h-10 bg-white border duration-300 hover:border-royal_lilac rounded-lg px-3 outline-none focus-visible:ring focus-visible:ring-[rgba(var(--color-royal-lilac),0.2)] focus-visible:border-royal_lilac ${
-								showError ? 'border-blush_pink' : 'input-border'
+							className={`card-bg-color relative cursor-pointer font-semibold flex items-center justify-between w-full h-11 bg-card border duration-300 hover:border-accent rounded-xl px-3 outline-none focus-visible:ring focus-visible:ring-accent/20 focus-visible:border-accent ${
+								showError ? 'border-danger' : 'input-border'
 							}`}
 							onKeyDown={handleKeyDown}
 						>
 							<span>{selectedOption ? selectedOption.label : placeholder}</span>
 							<ChevronIcon
-								color="rgb(var(--text-secondary-color))"
+								color="var(--ink-muted)"
 								classNames={`size-4 ${isOpen ? 'rotate-180' : ''}`}
 							/>
 						</div>
@@ -179,11 +180,9 @@ const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(
 						>
 							{isSearchable && (
 								<div
-									className={`flex items-center gap-2 mb-2 px-3 h-9 rounded-lg border flex-none ${
-										isLightTheme ? 'bg-white border-pale_gray' : 'bg-slate_black border-iron_gray'
-									}`}
+									className={`flex items-center gap-2 mb-2 px-3 h-9 rounded-lg border flex-none bg-card border-line-strong`}
 								>
-									<SearchIcon classNames="size-4 flex-none text-text_secondary_color" />
+									<SearchIcon classNames="size-4 flex-none text-ink-muted" />
 									<input
 										ref={searchInputRef}
 										type="text"
@@ -191,7 +190,7 @@ const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(
 										onChange={(e) => setSearchQuery(e.target.value)}
 										onKeyDown={handleKeyDown}
 										placeholder="Search..."
-										className="flex-1 bg-transparent outline-none placeholder:text-text_secondary_color text-sm"
+										className="flex-1 bg-transparent outline-none placeholder:text-ink-muted text-sm"
 									/>
 								</div>
 							)}
@@ -202,7 +201,7 @@ const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(
 								className="max-h-60 overflow-auto"
 							>
 								{filteredOptions.length === 0 ? (
-									<li className="flex items-center px-3 h-10 text-text_secondary_color text-sm">
+									<li className="flex items-center px-3 h-10 text-ink-muted text-sm">
 										No results found
 									</li>
 								) : (
@@ -214,12 +213,8 @@ const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(
 											aria-selected={opt.value === value}
 											className={`${
 												index === highlightedIndex
-													? isLightTheme
-														? 'bg-light_gray'
-														: 'bg-iron_gray'
-													: isLightTheme
-														? 'bg-white hover:bg-light_gray'
-														: 'bg-slate_black hover:bg-iron_gray'
+													? 'bg-subtle'
+													: 'bg-card hover:bg-subtle'
 											} flex items-center justify-start font-medium px-3 h-10 rounded-md cursor-pointer duration-300`}
 											onMouseEnter={() => setHighlightedIndex(index)}
 											onClick={() => {
@@ -227,7 +222,7 @@ const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(
 												setIsOpen(false)
 											}}
 										>
-											{opt.label}
+											{opt.value !== '' && renderOptionLabel ? renderOptionLabel(opt) : opt.label}
 										</li>
 									))
 								)}
@@ -235,7 +230,7 @@ const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(
 						</Popover.Content>
 					</Popover.Portal>
 				</Popover.Root>
-				{showError && <span className="mt-1 text-blush_pink text-sm">{showError}</span>}
+				{showError && <span className="mt-1 text-danger text-sm">{showError}</span>}
 			</div>
 		)
 	},

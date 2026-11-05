@@ -1,15 +1,12 @@
 import { useLocation } from 'react-router-dom'
 import { ROUTES } from '../../../constants/routes'
-import { useThemeContext } from '../../../context/ThemeContext'
 
 const PageBackground = () => {
-	const { isLightTheme } = useThemeContext()
 	const location = useLocation()
 
-	const backgroundTypeOne = isLightTheme ? 'bg-light_gray' : 'bg-rich_black'
-	// const backgroundTypeTwo = isLightTheme
-	// 	? 'bg-[radial-gradient(circle_at_40%_0%,rgba(var(--color-light-blue),0.1),transparent_50%),radial-gradient(circle_at_30%_90%,rgba(var(--color-sunset-glow),0.1),transparent_60%),radial-gradient(circle_at_80%_100%,rgba(var(--color-royal-lilac),0.1),transparent_70%)]'
-	// 	: 'bg-rich_black'
+	const backgroundTypeOne = 'bg-subtle'
+	// const backgroundTypeTwo =
+	// 	'bg-[radial-gradient(circle_at_40%_0%,color-mix(in_oklab,var(--palette-light-blue)_10%,transparent),transparent_50%),radial-gradient(circle_at_30%_90%,color-mix(in_oklab,var(--palette-sunset-glow)_10%,transparent),transparent_60%),radial-gradient(circle_at_80%_100%,color-mix(in_oklab,var(--palette-royal-lilac)_10%,transparent),transparent_70%)]'
 
 	const getBackgroundType = () => {
 		const path = location.pathname

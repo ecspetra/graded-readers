@@ -38,13 +38,13 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
 	const getToastIcon = (variant: ToastType) => {
 		switch (variant) {
 			case 'success':
-				return <SuccessIcon color="rgb(var(--color-green))" classNames="flex-none size-5 mr-2" />
+				return <SuccessIcon color="var(--success)" classNames="flex-none size-5 mr-2" />
 			case 'info':
-				return <InfoIcon color="rgb(var(--color-royal-lilac))" classNames="flex-none size-5 mr-2" />
+				return <InfoIcon color="var(--accent)" classNames="flex-none size-5 mr-2" />
 			case 'warning':
-				return <InfoIcon color="rgb(var(--color-sunset-glow))" classNames="flex-none size-5 mr-2" />
+				return <InfoIcon color="var(--palette-sunset-glow)" classNames="flex-none size-5 mr-2" />
 			case 'error':
-				return <ErrorIcon color="rgb(var(--color-blush-pink))" classNames="flex-none size-5 mr-2" />
+				return <ErrorIcon color="var(--danger)" classNames="flex-none size-5 mr-2" />
 			default:
 				return ''
 		}
@@ -53,13 +53,13 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
 	const getToastClassNames = (type: ToastType) => {
 		switch (type) {
 			case 'success':
-				return 'text-color_green border-[rgba(var(--color-green),0.15)]'
+				return 'text-success border-success/15'
 			case 'info':
-				return 'border-[rgba(var(--color-lavender-gray),1)]'
+				return 'border-hover'
 			case 'warning':
-				return 'text-sunset_glow border-[rgba(var(--color-sunset-glow),0.15)]'
+				return 'text-sunset-glow border-sunset-glow/15'
 			case 'error':
-				return 'text-blush_pink border-[rgba(var(--color-blush-pink),0.15)]'
+				return 'text-danger border-danger/15'
 		}
 	}
 
@@ -75,7 +75,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
 						onOpenChange={(open) => {
 							if (!open) remove(id)
 						}}
-						className={`flex items-start bg-white p-2 rounded-xl border ${getToastClassNames(type ?? 'info')} card-shadow`}
+						className={`flex items-start bg-card p-2 rounded-xl border ${getToastClassNames(type ?? 'info')} card-shadow`}
 					>
 						<div className="flex justify-start items-start p-2">
 							{getToastIcon(type ?? 'info')}
@@ -88,7 +88,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
 						<Button
 							buttonType="transparent"
 							buttonSize="small"
-							buttonIcon={<CloseIcon color="rgb(var(--color-slate-blue))" classNames="size-5" />}
+							buttonIcon={<CloseIcon color="var(--ink-muted)" classNames="size-5" />}
 							classNames="flex-none"
 							onClick={() => remove(id)}
 						/>

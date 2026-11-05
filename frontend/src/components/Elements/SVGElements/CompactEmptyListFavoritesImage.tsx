@@ -1,7 +1,5 @@
 import React from 'react'
-import compactEmptyListFavoritesImageDark from '../../../assets/compact-empty-list-favorites-image-dark.svg'
 import compactEmptyListFavoritesImageLight from '../../../assets/compact-empty-list-favorites-image-light.svg'
-import { useThemeContext } from '../../../context/ThemeContext'
 
 type CompactEmptyListFavoritesImageProps = {
 	classNames?: string
@@ -10,11 +8,10 @@ type CompactEmptyListFavoritesImageProps = {
 const CompactEmptyListFavoritesImage: React.FC<CompactEmptyListFavoritesImageProps> = ({
 	classNames = '',
 }) => {
-	const { isLightTheme } = useThemeContext()
 
 	return (
 		<img
-			src={isLightTheme ? compactEmptyListFavoritesImageLight : compactEmptyListFavoritesImageDark}
+			src={compactEmptyListFavoritesImageLight}
 			alt="compact-empty-list-favorites-image"
 			className={`block ${classNames}`}
 		/>

@@ -11,7 +11,7 @@ const BookCardAuthors: React.FC<BookCardAuthorsProps> = ({ classNames = '' }) =>
 
 	return (
 		<span
-			className={`block text-text_secondary_color text-sm truncate font-semibold ${classNames}`}
+			className={`block text-ink-muted text-sm truncate font-semibold ${classNames}`}
 		>
 			{formatAuthors(book.authors)}
 		</span>

@@ -1,20 +1,15 @@
 import React from 'react'
-import {
-	default as emptyNotificationsImageDark,
-	default as emptyNotificationsImageLight,
-} from '../../../assets/empty-notifications-image.svg'
-import { useThemeContext } from '../../../context/ThemeContext'
+import emptyNotificationsImageLight from '../../../assets/empty-notifications-image.svg'
 
 type EmptyNotificationsImageProps = {
 	classNames?: string
 }
 
 const EmptyNotificationsImage: React.FC<EmptyNotificationsImageProps> = ({ classNames = '' }) => {
-	const { isLightTheme } = useThemeContext()
 
 	return (
 		<img
-			src={isLightTheme ? emptyNotificationsImageLight : emptyNotificationsImageDark}
+			src={emptyNotificationsImageLight}
 			alt="empty-notifications-image"
 			className={`block ${classNames}`}
 		/>

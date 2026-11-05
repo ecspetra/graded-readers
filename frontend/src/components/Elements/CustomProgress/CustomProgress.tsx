@@ -1,4 +1,3 @@
-import { useThemeContext } from '../../../context/ThemeContext'
 import ReadingProgressImage from '../SVGElements/ReadingProgressImage'
 import { getProgressLabel } from './CustomProgress.utils'
 
@@ -22,14 +21,13 @@ const CustomProgress: React.FC<CustomProgressProps> = ({
 	isStaticStyle = false,
 	variant = 'bookConversionPageForm',
 }) => {
-	const { isLightTheme } = useThemeContext()
 
 	const isPrecomputedPercent =
 		variant === 'bookConversionProgressInForm' || variant === 'bookConversionProgressInCard'
 	const progressPercent = isPrecomputedPercent ? Math.round(progress) : Math.round(progress * 100)
 
-	const progressBarBackgroundClassNames = `${isLightTheme ? 'bg-pale_gray' : 'bg-iron_gray'} w-full block relative h-1 rounded-[4px]`
-	const progressBarFilledPartClassNames = `${isStaticStyle ? 'to-[rgb(var(--color-royal-lilac))]' : 'via-[rgb(var(--color-blush-pink))] to-[rgb(var(--color-royal-lilac))] animate-progress'} absolute left-0 top-0 h-full rounded-[4px] transition-all duration-300 bg-gradient-to-r from-[rgb(var(--color-royal-lilac))] shadow-[0_6px_20px_rgba(var(--color-royal-lilac),0.3)]`
+	const progressBarBackgroundClassNames = `bg-line-strong w-full block relative h-1 rounded-[4px]`
+	const progressBarFilledPartClassNames = `${isStaticStyle ? 'to-accent' : 'via-blush-pink to-accent animate-progress'} absolute left-0 top-0 h-full rounded-[4px] transition-all duration-300 bg-gradient-to-r from-accent shadow-[0_6px_20px_color-mix(in_oklab,var(--accent)_30%,transparent)]`
 
 	const progressBar = (
 		<span className={progressBarBackgroundClassNames}>
@@ -42,8 +40,8 @@ const CustomProgress: React.FC<CustomProgressProps> = ({
 			return (
 				<span className={`w-full block ${classNames}`}>
 					<span className="flex justify-between items-center mb-2">
-						<span className="font-semibold text-text_secondary_color">Conversion Progress</span>
-						<span className="font-extrabold text-royal_lilac text-lg">{progressPercent}%</span>
+						<span className="font-semibold text-ink-muted">Conversion Progress</span>
+						<span className="font-extrabold text-accent text-lg">{progressPercent}%</span>
 					</span>
 					{progressBar}
 				</span>
@@ -53,7 +51,7 @@ const CustomProgress: React.FC<CustomProgressProps> = ({
 			return (
 				<span className={`block ${classNames}`}>
 					<span className="flex justify-between items-center gap-4 mb-2 w-full text-xs">
-						<span className="block font-semibold text-text_secondary_color">
+						<span className="block font-semibold text-ink-muted">
 							Conversion progress
 						</span>
 						<span className="block font-bold">{progressPercent}%</span>
@@ -66,7 +64,7 @@ const CustomProgress: React.FC<CustomProgressProps> = ({
 			return (
 				<span className={`block ${classNames}`}>
 					<span className="flex justify-between items-center gap-4 mb-2 w-full text-xs">
-						<span className="block font-semibold text-text_secondary_color">Progress</span>
+						<span className="block font-semibold text-ink-muted">Progress</span>
 						<span className="block font-bold">{progressPercent}% completed</span>
 					</span>
 					{progressBar}
@@ -79,14 +77,14 @@ const CustomProgress: React.FC<CustomProgressProps> = ({
 		case 'readingProgressOnBookPage':
 			return (
 				<span
-					className={`block rounded-2xl bg-white border border-mist_gray p-4 mb-6 ${classNames}`}
+					className={`block rounded-2xl bg-card border border-line p-4 mb-6 ${classNames}`}
 				>
 					<span className="flex justify-between items-center gap-4 w-full">
 						<ReadingProgressImage />
 						{progress === 0 ? (
 							<span className="w-full">
 								<span className="block font-bold text-lg leading-normal">No progress yet</span>
-								<span className="font-semibold text-royal_lilac">
+								<span className="font-semibold text-accent">
 									Your progress will show up here once you start reading
 								</span>
 							</span>
@@ -96,13 +94,13 @@ const CustomProgress: React.FC<CustomProgressProps> = ({
 									<span className="font-bold text-lg leading-normal">
 										{getProgressLabel(progressPercent)}
 									</span>
-									<span className="font-extrabold text-royal_lilac">
+									<span className="font-extrabold text-accent">
 										{progressPercent}% completed
 									</span>
 								</span>
 								{progressBar}
 								<span className="flex justify-between items-center gap-4 mt-3 w-full text-xs">
-									<span className="block font-semibold text-text_secondary_color">
+									<span className="block font-semibold text-ink-muted">
 										Page 124 of 376
 									</span>
 								</span>

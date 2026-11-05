@@ -5,7 +5,7 @@
 		--color-royal-lilac: 151, 118, 189;
 		}
 		circle, path {
-		fill: rgb(var(--color-royal-lilac));
+		fill: var(--accent);
 		}
 	</style>
 	<g>

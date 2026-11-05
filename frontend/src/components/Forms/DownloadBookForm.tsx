@@ -95,8 +95,8 @@ const DownloadBookForm: React.FC<DownloadBookFormProps> = ({ book, gradedVersion
 
 	return (
 		<div className="w-full max-w-2xl">
-			<div className="bg-white shadow-[0px_14px_30px_rgba(var(--color-slate-blue),0.1)] mb-10 card-border rounded-3xl w-full">
-				<div className="flex justify-start items-center gap-4 bg-[rgba(var(--color-light-gray),0.5)] p-6 border-mist_gray border-b rounded-t-3xl">
+			<div className="bg-card shadow-panel mb-10 card-border rounded-3xl w-full">
+				<div className="flex justify-start items-center gap-4 bg-subtle/50 p-6 border-line border-b rounded-t-3xl">
 					<MonocolorIcon icon={<ThinTickIcon />} />
 					<Title titleType="h5">Conversion Details</Title>
 				</div>
@@ -112,16 +112,16 @@ const DownloadBookForm: React.FC<DownloadBookFormProps> = ({ book, gradedVersion
 							isShowBackground={true}
 						/>
 					</span>
-					<div className="mb-6 px-4 border rounded-xl boorder-pale_gray">
+					<div className="mb-6 px-4 border rounded-xl">
 						{CONVERSION_DETAILS_FIELDS.map((field) => {
 							const Icon = CONVERSION_DETAILS_ICON_TYPES[field.iconType]
 
 							return (
 								<div
 									key={field.label}
-									className="flex justify-between items-center py-4 border-mist_gray [&:not(:last-child)]:border-b font-bold"
+									className="flex justify-between items-center py-4 border-line [&:not(:last-child)]:border-b font-bold"
 								>
-									<span className="block flex justify-start items-center gap-2 text-text_secondary_color">
+									<span className="block flex justify-start items-center gap-2 text-ink-muted">
 										{Icon && <Icon classNames="size-5" />}
 										<span className="block text-sm">{field.label}</span>
 									</span>
@@ -153,7 +153,7 @@ const DownloadBookForm: React.FC<DownloadBookFormProps> = ({ book, gradedVersion
 			<div className="flex justify-between items-center gap-4 w-full">
 				<Button
 					buttonType="text"
-					classNames="text-text_secondary_color"
+					classNames="text-ink-muted"
 					buttonIcon={<ShareIcon classNames="size-5" />}
 					onClick={handleShare}
 				>
@@ -161,7 +161,7 @@ const DownloadBookForm: React.FC<DownloadBookFormProps> = ({ book, gradedVersion
 				</Button>
 				<Button
 					buttonType="text"
-					classNames="text-text_secondary_color"
+					classNames="text-ink-muted"
 					buttonIcon={<ExpandIcon classNames="size-5" />}
 					onClick={handleGoToBookPage}
 				>

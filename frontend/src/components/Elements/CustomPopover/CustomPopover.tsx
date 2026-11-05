@@ -27,14 +27,14 @@ const CustomPopover: React.FC<PopoverProps> = ({
 					side={side}
 					align={align}
 					sideOffset={sideOffset}
-					className={`z-30 rounded-lg bg-white p-3 card-shadow 
+					className={`z-30 rounded-lg bg-card p-3 card-shadow 
             focus:outline-none 
             data-[state=open]:animate-fadeIn
             ${contentClassName}`}
 				>
 					{content}
 
-					<Popover.Arrow className="fill-white" />
+					<Popover.Arrow className="fill-card" />
 				</Popover.Content>
 			</Popover.Portal>
 		</Popover.Root>

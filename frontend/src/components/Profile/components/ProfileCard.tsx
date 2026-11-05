@@ -36,7 +36,7 @@ const ProfileCard: React.FC = () => {
 						{isProSubscribed && <ProLabel />}
 					</div>
 				</div>
-				<p className="font-medium text-text_secondary_color">{email}</p>
+				<p className="font-medium text-ink-muted">{email}</p>
 				<CreditsIndicator isShowInProfile />
 				<ProfileAccountActions
 					onChangePassword={() => openModal('changePassword', { onSubmit: changePassword })}

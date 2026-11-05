@@ -1,6 +1,5 @@
 import * as RovingFocus from '@radix-ui/react-roving-focus'
 import { useState } from 'react'
-import { useThemeContext } from '../../../context/ThemeContext'
 import Button from '../Button/Button'
 import CustomPopover from '../CustomPopover/CustomPopover'
 import ChevronIcon from '../SVGElements/ChevronIcon'
@@ -12,7 +11,6 @@ type PaginationProps = {
 }
 
 const Pagination = ({ current, total, onChange }: PaginationProps) => {
-	const { isLightTheme } = useThemeContext()
 	const isFirst = current === 1
 	const isLast = current === total
 	const [jumpValue, setJumpValue] = useState(String(current))
@@ -46,14 +44,14 @@ const Pagination = ({ current, total, onChange }: PaginationProps) => {
 					<button
 						type="button"
 						onClick={() => setJumpValue(String(current))}
-						className="text-text_secondary_color hover:text-royal_lilac text-sm transition-colors"
+						className="text-ink-muted hover:text-accent text-sm transition-colors"
 					>
 						{current} / {total}
 					</button>
 				}
 				content={
 					<form onSubmit={handleJumpSubmit} className="flex items-center gap-2">
-						<span className="text-text_secondary_color text-xs">Go to page</span>
+						<span className="text-ink-muted text-xs">Go to page</span>
 						<input
 							type="number"
 							min={1}
@@ -61,9 +59,7 @@ const Pagination = ({ current, total, onChange }: PaginationProps) => {
 							value={jumpValue}
 							onChange={(e) => setJumpValue(e.target.value)}
 							autoFocus
-							className={`w-14 h-9 px-2 rounded-lg border text-sm text-center outline-none focus:border-royal_lilac ${
-								isLightTheme ? 'bg-white border-pale_gray' : 'bg-slate_black border-iron_gray'
-							}`}
+							className={`w-14 h-9 px-2 rounded-lg border text-sm text-center outline-none focus:border-accent bg-card border-line-strong`}
 						/>
 					</form>
 				}

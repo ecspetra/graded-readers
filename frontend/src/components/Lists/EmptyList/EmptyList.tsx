@@ -25,7 +25,7 @@ const EmptyList: React.FC<EmptyListConfig> = ({
 			<Title titleType="h5" classNames="mb-1">
 				{title}
 			</Title>
-			{text && <p className="font-medium text-text_secondary_color text-base">{text}</p>}
+			{text && <p className="font-medium text-ink-muted text-base">{text}</p>}
 			{isShowButton && (
 				<Button buttonType="primary" onClick={onButtonClick} buttonSize="small" classNames="mt-4">
 					{buttonText}

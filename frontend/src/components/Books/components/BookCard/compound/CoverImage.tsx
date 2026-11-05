@@ -7,7 +7,7 @@ interface BookCardCoverImageProps {
 }
 
 const BookCardCoverImage: React.FC<BookCardCoverImageProps> = ({
-	classNames = 'block rounded-2xl',
+	classNames = 'block rounded-3xl',
 }) => {
 	const book = useBookCardContext()
 

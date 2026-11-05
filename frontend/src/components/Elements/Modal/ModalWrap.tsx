@@ -18,7 +18,7 @@ const ModalWrap = ({ title, subtitle, children, footer, onClose }: ModalWrapProp
 				<Button
 					buttonType="transparent"
 					buttonSize="small"
-					buttonIcon={<CloseIcon color="rgb(var(--color-slate-blue))" classNames="size-5" />}
+					buttonIcon={<CloseIcon color="var(--ink-muted)" classNames="size-5" />}
 					classNames="absolute top-4 right-4"
 					onClick={onClose}
 				/>

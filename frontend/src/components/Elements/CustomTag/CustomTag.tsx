@@ -1,5 +1,4 @@
 import React, { type ReactNode } from 'react'
-import { useThemeContext } from '../../../context/ThemeContext'
 import CloseIcon from '../SVGElements/CloseIcon'
 
 interface CustomTagProps {
@@ -17,20 +16,16 @@ const CustomTag: React.FC<CustomTagProps> = ({
 	onClose,
 	classNames = '',
 }) => {
-	const { isLightTheme } = useThemeContext()
-
 	const getTagClassNames = () => {
 		switch (tagType) {
-			// case 'genreTag':
-			// 	return `${isLightTheme ? 'bg-[rgb(var(--color-white))] text-royal_lilac border-[rgba(var(--color-royal-lilac),0.2)]' : 'bg-[rgba(var(--color-honey-gold),0)] text-light_orchid border-[rgba(var(--color-light-orchid),0.3)]'}`
 			case 'genreTag':
-				return `${isLightTheme ? 'bg-[rgba(var(--color-royal-lilac),0.1)] text-royal_lilac border-transparent' : 'bg-[rgba(var(--color-honey-gold),0)] text-light_orchid border-[rgba(var(--color-light-orchid),0.3)]'}`
+				return `bg-accent/10 text-accent border-transparent`
 			case 'filterTag':
-				return 'bg-[rgba(var(--color-slate-blue),0.1)] text-slate_blue border-[rgba(var(--color-slate-blue),0.13)]'
+				return 'bg-slate-blue/10 text-ink-muted border-slate-blue/13'
 			// case 'wordTag':
-			// 	return 'bg-[rgba(var(--color-sunset-glow),0.1)] border-[rgba(var(--color-sunset-glow),0.5)]'
+			// 	return 'bg-sunset-glow/10 border-sunset-glow/50'
 			case 'vocabularyTag':
-				return `${isLightTheme ? 'border-mist_gray' : 'border-iron_gray'} bg-[rgba(var(--color-slate-blue),0.1)]`
+				return `border-line bg-slate-blue/10`
 		}
 	}
 

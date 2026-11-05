@@ -4,12 +4,12 @@ import React, {
 	type ReactElement,
 	type ReactNode,
 } from 'react'
-import { useThemeContext } from '../../../context/ThemeContext'
 import GoogleAuthIcon from '../SVGElements/GoogleAuthIcon'
 import Loader from '../SVGElements/Loader'
 import './Button.css'
 
-type ButtonVariant = 'primary' | 'default' | 'neutral' | 'transparent' | 'text' | 'googleAuth'
+type ButtonVariant =
+	'primary' | 'soft' | 'default' | 'neutral' | 'transparent' | 'text' | 'googleAuth'
 
 type ButtonSize = 'regular' | 'small'
 
@@ -30,14 +30,14 @@ interface ButtonProps extends Omit<
 }
 
 const FOCUS_RING_CLASS_NAMES =
-	'outline-none focus-visible:ring-3 focus-visible:ring-offset-2 focus-visible:ring-[rgba(var(--color-royal-lilac),0.5)]'
+	'outline-none focus-visible:ring-3 focus-visible:ring-offset-2 focus-visible:ring-accent/50'
 
 const getSizingClassNames = (buttonSize: ButtonSize, hasText: boolean) => {
 	const size =
 		buttonSize === 'regular'
 			? hasText
-				? 'h-[44px]'
-				: 'size-[44px]'
+				? 'h-[48px]'
+				: 'size-[48px]'
 			: hasText
 				? 'h-[38px]'
 				: 'size-[38px]'
@@ -64,7 +64,6 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => {
 		isDisabled = false,
 		...rest
 	} = props
-	const { isLightTheme } = useThemeContext()
 
 	const hasText = !!children
 
@@ -91,8 +90,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => {
 			if (buttonType === 'primary') {
 				return (
 					<Loader
-						loaderStartColor="rgba(var(--color-card-white), .1)"
-						loaderFinishColor="rgba(var(--color-card-white), 1)"
+						loaderStartColor="color-mix(in oklab, var(--surface-card) 10%, transparent)"
+						loaderFinishColor="var(--surface-card)"
 						isSmallLoader
 					/>
 				)
@@ -110,31 +109,31 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => {
 
 	switch (buttonType) {
 		case 'primary':
-			buttonClassNames = `${sizingClassNames} ${isLightTheme ? 'hover:bg-dark_navy' : 'hover:bg-white hover:text-royal_lilac'} custom-button custom-button--primary relative flex justify-center items-center gap-2 font-semibold text-clear_white leading-none rounded-full bg-dark_navy border border-transparent ${FOCUS_RING_CLASS_NAMES} after:absolute after:top-1/2 after:left-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:-z-10 after:bg-[radial-gradient(circle_at_30%_160%,_rgba(var(--color-light-blue),0.2)_0%,_transparent_40%),radial-gradient(circle_at_45%_160%,_rgba(var(--color-royal-lilac),0.7)_0%,_transparent_40%),radial-gradient(circle_at_55%_160%,_rgba(var(--color-sunset-glow),0.3)_0%,_transparent_40%),radial-gradient(circle_at_70%_160%,_rgba(var(--color-blush-pink),0.3)_0%,_transparent_40%),radial-gradient(ellipse_at_50%_100%,_rgba(var(--color-royal-lilac),0.3)_0%,_transparent_100%)] after:opacity-0 after:w-full after:h-full after:rounded-full after:transition-all after:duration-300 hover:after:opacity-100 hover:shadow-[0_4px_10px_0_rgba(var(--color-blush-pink),0.2)] disabled:opacity-40 disabled:pointer-events-none disabled:shadow-none disabled:after:opacity-0 ${classNames}`
+			buttonClassNames = `${sizingClassNames} hover:bg-solid custom-button custom-button--primary relative flex justify-center items-center gap-2 font-semibold text-on-solid leading-none rounded-full bg-solid border border-transparent ${FOCUS_RING_CLASS_NAMES} after:absolute after:top-1/2 after:left-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:-z-10 after:bg-[radial-gradient(circle_at_30%_160%,_color-mix(in_oklab,var(--palette-light-blue)_20%,transparent)_0%,_transparent_40%),radial-gradient(circle_at_45%_160%,_color-mix(in_oklab,var(--palette-royal-lilac)_70%,transparent)_0%,_transparent_40%),radial-gradient(circle_at_55%_160%,_color-mix(in_oklab,var(--palette-sunset-glow)_30%,transparent)_0%,_transparent_40%),radial-gradient(circle_at_70%_160%,_color-mix(in_oklab,var(--palette-blush-pink)_30%,transparent)_0%,_transparent_40%),radial-gradient(ellipse_at_50%_100%,_color-mix(in_oklab,var(--palette-royal-lilac)_30%,transparent)_0%,_transparent_100%)] after:opacity-0 after:w-full after:h-full after:rounded-full after:transition-all after:duration-300 hover:after:opacity-100 hover:shadow-[0_4px_10px_0_color-mix(in_oklab,var(--palette-blush-pink)_20%,transparent)] disabled:opacity-40 disabled:pointer-events-none disabled:shadow-none disabled:after:opacity-0 ${classNames}`
+			break
+		// Заметное действие под карточкой: заливка в покое, на наведении — тёмная, как primary
+		case 'soft':
+			buttonClassNames = `${sizingClassNames} bg-raised text-ink hover:bg-solid hover:text-on-solid custom-button custom-button--soft flex justify-center items-center gap-2 font-semibold leading-none rounded-full border border-transparent active:brightness-90 ${FOCUS_RING_CLASS_NAMES} disabled:opacity-40 disabled:pointer-events-none ${classNames}`
 			break
 		case 'default': {
-			const activationClassNames = isLightTheme
-				? isButtonActivated
-					? 'bg-lavender_gray border-transparent hover:bg-transparent hover:border-pale_gray'
-					: 'hover:bg-lavender_gray hover:border-transparent border-pale_gray'
-				: isButtonActivated
-					? 'bg-iron_gray border-transparent hover:bg-transparent hover:border-iron_gray'
-					: 'hover:bg-iron_gray border-iron_gray'
+			const activationClassNames = isButtonActivated
+					? 'bg-hover border-transparent hover:bg-transparent hover:border-line-strong'
+					: 'bg-line-strong hover:bg-hover hover:border-transparent border-transparent text-ink'
 
-			buttonClassNames = `${sizingClassNames} ${isColoredIconButton ? 'custom-button--default-colored-icon' : ''} ${activationClassNames} custom-button custom-button--default flex justify-center items-center gap-2 font-semibold leading-none rounded-full border active:brightness-90 ${FOCUS_RING_CLASS_NAMES} ${isLightTheme ? 'disabled:bg-pale_gray' : 'disabled:bg-iron_gray'} disabled:border-transparent disabled:text-text_secondary_color disabled:pointer-events-none ${classNames}`
+			buttonClassNames = `${sizingClassNames} ${isColoredIconButton ? 'custom-button--default-colored-icon' : ''} ${activationClassNames} custom-button custom-button--default flex justify-center items-center gap-2 font-semibold leading-none rounded-full border active:brightness-90 ${FOCUS_RING_CLASS_NAMES} disabled:bg-line-strong disabled:border-transparent disabled:text-ink-muted disabled:pointer-events-none ${classNames}`
 			break
 		}
 		case 'neutral':
-			buttonClassNames = `${sizingClassNames} ${isLightTheme ? 'bg-clear_white hover:bg-lavender_gray' : 'bg-slate_black hover:bg-iron_gray'} custom-button custom-button--neutral card-shadow flex justify-center items-center gap-2 font-semibold leading-none rounded-full border border-transparent hover:shadow-none active:brightness-90 ${FOCUS_RING_CLASS_NAMES} disabled:opacity-40 disabled:pointer-events-none disabled:shadow-none ${classNames}`
+			buttonClassNames = `${sizingClassNames} bg-raised text-ink hover:bg-hover custom-button custom-button--neutral card-shadow flex justify-center items-center gap-2 font-semibold leading-none rounded-full border border-transparent hover:shadow-none active:brightness-90 ${FOCUS_RING_CLASS_NAMES} disabled:opacity-40 disabled:pointer-events-none disabled:shadow-none ${classNames}`
 			break
 		case 'transparent':
-			buttonClassNames = `${sizingClassNames} ${isLightTheme ? 'hover:bg-lavender_gray' : 'hover:bg-iron_gray'} custom-button custom-button--transparent flex justify-center items-center gap-2 font-semibold leading-none rounded-full border border-transparent active:brightness-90 ${FOCUS_RING_CLASS_NAMES} disabled:opacity-40 disabled:pointer-events-none ${classNames}`
+			buttonClassNames = `${sizingClassNames} hover:bg-hover custom-button custom-button--transparent flex justify-center items-center gap-2 font-semibold leading-none rounded-full border border-transparent active:brightness-90 ${FOCUS_RING_CLASS_NAMES} disabled:opacity-40 disabled:pointer-events-none ${classNames}`
 			break
 		case 'text':
-			buttonClassNames = `custom-button custom-button--link gap-1 p-0 h-auto border-0 text-[length:inherit] flex justify-center items-center gap-2 font-semibold text-royal_lilac rounded-full hover:text-text_primary_color hover:underline ${FOCUS_RING_CLASS_NAMES} disabled:opacity-40 disabled:pointer-events-none disabled:hover:no-underline ${classNames}`
+			buttonClassNames = `custom-button custom-button--link gap-1 p-0 h-auto border-0 text-[length:inherit] flex justify-center items-center gap-2 font-semibold text-accent rounded-full hover:text-ink hover:underline ${FOCUS_RING_CLASS_NAMES} disabled:opacity-40 disabled:pointer-events-none disabled:hover:no-underline ${classNames}`
 			break
 		case 'googleAuth':
-			buttonClassNames = `${sizingClassNames} custom-button custom-button--google-auth flex justify-center items-center gap-2 w-full font-semibold leading-none rounded-full bg-transparent border border-pale_gray text-text_secondary_color ${FOCUS_RING_CLASS_NAMES} disabled:opacity-40 disabled:pointer-events-none ${classNames}`
+			buttonClassNames = `${sizingClassNames} custom-button custom-button--google-auth flex justify-center items-center gap-2 w-full font-semibold leading-none rounded-full bg-transparent border border-line-strong text-ink-muted ${FOCUS_RING_CLASS_NAMES} disabled:opacity-40 disabled:pointer-events-none ${classNames}`
 			break
 		default:
 			return null

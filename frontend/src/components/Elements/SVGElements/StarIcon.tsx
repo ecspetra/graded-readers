@@ -1,7 +1,7 @@
 const StarIcon = ({
-	gradientColorOne = 'rgb(var(--color-light-blue))',
-	gradientColorTwo = 'rgb(var(--color-royal-lilac))',
-	gradientColorThree = 'rgb(var(--color-sunset-glow))',
+	gradientColorOne = 'var(--palette-light-blue)',
+	gradientColorTwo = 'var(--accent)',
+	gradientColorThree = 'var(--palette-sunset-glow)',
 	classNames = '',
 }) => {
 	const gradientId = 'starGradient'

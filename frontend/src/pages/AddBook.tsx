@@ -79,10 +79,10 @@ const AddBook: React.FC = () => {
 				<Title titleType="h1" classNames="!mb-4">
 					{title.title(contentParams)}
 				</Title>
-				<p className="mx-auto mb-8 max-w-2xl font-medium text-text_secondary_color text-lg">
+				<p className="mx-auto mb-8 max-w-2xl font-medium text-ink-muted text-lg">
 					{title.description(contentParams)}
 				</p>
-				<span className="px-3 py-1 rounded-full font-extrabold text-royal_lilac text-sm">
+				<span className="px-3 py-1 rounded-full font-extrabold text-accent text-sm">
 					Step {conversionStep} of 3
 				</span>
 			</div>

@@ -1,7 +1,6 @@
 import * as Popover from '@radix-ui/react-popover'
 import React, { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { useThemeContext } from '../../../context/ThemeContext'
 import { useReaderStore, type Word } from '../../../store/useReaderStore'
 import Button from '../Button/Button'
 import CloseIcon from '../SVGElements/CloseIcon'
@@ -13,7 +12,6 @@ interface VocabularyBlockProps {
 }
 
 const VocabularyBlock: React.FC<VocabularyBlockProps> = ({ newWords }) => {
-	const { isLightTheme } = useThemeContext()
 	const { bookId } = useParams<{ bookId: string }>()
 	const { removeWord, isVocabularyOpen, openVocabulary, closeVocabulary } = useReaderStore()
 
@@ -53,7 +51,7 @@ const VocabularyBlock: React.FC<VocabularyBlockProps> = ({ newWords }) => {
 				<Button buttonType="neutral" buttonIcon={<VocabularyIcon />}>
 					Vocabulary{' '}
 					<span
-						className={`flex justify-center items-center bg-gradient-to-t from-blush_pink to-royal_lilac px-1 rounded-full min-w-[24px] h-[24px] text-sm text-clear_white font-extrabold ${
+						className={`flex justify-center items-center bg-gradient-to-t from-blush-pink to-accent px-1 rounded-full min-w-[24px] h-[24px] text-sm text-on-solid font-extrabold ${
 							isBadgeBumping ? 'animate-badge-bump' : ''
 						}`}
 					>
@@ -69,12 +67,12 @@ const VocabularyBlock: React.FC<VocabularyBlockProps> = ({ newWords }) => {
 					sideOffset={10}
 					onInteractOutside={(e) => e.preventDefault()}
 					className={`z-20 w-80 rounded-2xl card-shadow card-border overflow-hidden
-						${isLightTheme ? 'bg-white' : 'bg-slate_black'}
+						bg-card
 						data-[state=open]:animate-fadeIn`}
 				>
 					{/* Header */}
 					<div
-						className={`flex justify-between items-center px-4 py-3 border-b ${isLightTheme ? 'border-mist_gray' : 'border-iron_gray'}`}
+						className={`flex justify-between items-center px-4 py-3 border-b border-line`}
 					>
 						<span className="flex items-center gap-2 font-bold text-sm">
 							<VocabularyIcon classNames="size-4" />
@@ -82,9 +80,9 @@ const VocabularyBlock: React.FC<VocabularyBlockProps> = ({ newWords }) => {
 						</span>
 						<button
 							onClick={closeVocabulary}
-							className="flex justify-center items-center hover:bg-[rgba(var(--color-slate-blue),0.08)] rounded-lg size-7 transition-colors"
+							className="flex justify-center items-center hover:bg-slate-blue/8 rounded-lg size-7 transition-colors"
 						>
-							<CloseIcon color="rgb(var(--color-slate-blue))" classNames="size-4" />
+							<CloseIcon color="var(--ink-muted)" classNames="size-4" />
 						</button>
 					</div>
 
@@ -93,27 +91,27 @@ const VocabularyBlock: React.FC<VocabularyBlockProps> = ({ newWords }) => {
 						{newWords.length ? (
 							<div
 								ref={listRef}
-								className={`flex flex-col divide-y max-h-72 overflow-y-auto ${isLightTheme ? 'divide-pale_gray' : 'divide-iron_gray'}`}
+								className={`flex flex-col divide-y max-h-72 overflow-y-auto divide-line-strong`}
 							>
 								{newWords.map((word, index) => (
 									<div
 										key={index}
-										className="group relative flex items-start gap-2 hover:bg-[rgba(var(--color-royal-lilac),0.04)] px-4 py-2.5 transition-colors"
+										className="group relative flex items-start gap-2 hover:bg-accent/4 px-4 py-2.5 transition-colors"
 									>
-										<span className="block flex-none self-stretch bg-gradient-to-b from-blush_pink to-royal_lilac mt-0.5 rounded-full w-1" />
+										<span className="block flex-none self-stretch bg-gradient-to-b from-blush-pink to-accent mt-0.5 rounded-full w-1" />
 										<div className="flex-1 min-w-0">
 											<span className="block font-bold text-sm truncate">{word.word}</span>
 											{word.sentence && (
-												<span className="block text-text_secondary_color text-xs line-clamp-1">
+												<span className="block text-ink-muted text-xs line-clamp-1">
 													{word.sentence}
 												</span>
 											)}
 										</div>
 										<button
 											onClick={() => removeWord(bookId!, word.word)}
-											className="flex flex-none justify-center items-center hover:bg-[rgba(var(--color-slate-blue),0.08)] opacity-0 group-hover:opacity-100 rounded-lg size-6 transition-opacity"
+											className="flex flex-none justify-center items-center hover:bg-slate-blue/8 opacity-0 group-hover:opacity-100 rounded-lg size-6 transition-opacity"
 										>
-											<CloseIcon color="rgb(var(--color-slate-blue))" classNames="size-3.5" />
+											<CloseIcon color="var(--ink-muted)" classNames="size-3.5" />
 										</button>
 									</div>
 								))}
@@ -121,7 +119,7 @@ const VocabularyBlock: React.FC<VocabularyBlockProps> = ({ newWords }) => {
 						) : (
 							<div className="flex items-center gap-3 px-4 py-5">
 								<EmptyVocabularyImage />
-								<span className="text-text_secondary_color text-sm leading-snug">
+								<span className="text-ink-muted text-sm leading-snug">
 									Tap on words while reading to save them here.
 								</span>
 							</div>
@@ -130,7 +128,7 @@ const VocabularyBlock: React.FC<VocabularyBlockProps> = ({ newWords }) => {
 						{/* Fade mask when scrollable */}
 						{newWords.length > 0 && !isScrollEnd && (
 							<div
-								className={`absolute bottom-0 left-0 w-full h-8 pointer-events-none bg-gradient-to-t to-transparent ${isLightTheme ? 'from-white' : 'from-slate_black'}`}
+								className={`absolute bottom-0 left-0 w-full h-8 pointer-events-none bg-gradient-to-t to-transparent from-card`}
 							/>
 						)}
 					</div>

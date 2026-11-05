@@ -29,7 +29,7 @@ const BookLevelBadge: React.FC<BookLevelBadgeProps> = ({
 	const isShowPlusLevel = displayedLevels.length > 1
 
 	const badgeBackground = isShowBackground
-		? 'bg-clear_white card-shadow px-2 py-1 rounded-lg'
+		? 'bg-raised card-shadow px-2.5 py-1 rounded-full'
 		: 'bg-transparent'
 
 	const textSize = isHeaderLevelBadge ? 'text-lg' : 'text-sm'
@@ -43,8 +43,8 @@ const BookLevelBadge: React.FC<BookLevelBadgeProps> = ({
 		return (
 			<Label
 				labelType="bookLevelBadge"
-				iconClassNames={`flex-none text-royal_lilac ${iconSize}`}
-				classNames={`text-royal_lilac ${badgeBackground} ${classNames}`}
+				iconClassNames={`flex-none text-accent ${iconSize}`}
+				classNames={`text-accent ${badgeBackground} ${classNames}`}
 			>
 				New Level
 			</Label>
@@ -54,7 +54,7 @@ const BookLevelBadge: React.FC<BookLevelBadgeProps> = ({
 	return (
 		<Label
 			labelType="bookLevelBadge"
-			iconClassNames={`flex-none text-royal_lilac ${iconSize}`}
+			iconClassNames={`flex-none text-accent ${iconSize}`}
 			classNames={`${badgeBackground} ${textSize} ${classNames}`}
 		>
 			{lowestLevel}

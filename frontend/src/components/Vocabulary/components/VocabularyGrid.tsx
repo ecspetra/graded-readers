@@ -6,9 +6,15 @@ interface VocabularyGridProps {
 	filtered: VocabularyListItem[]
 	onRemove: (bookId: string, word: string) => void
 	layout: VocabularyListLayout
+	showLanguage?: boolean
 }
 
-const VocabularyGrid: React.FC<VocabularyGridProps> = ({ filtered, onRemove, layout }) => {
+const VocabularyGrid: React.FC<VocabularyGridProps> = ({
+	filtered,
+	onRemove,
+	layout,
+	showLanguage,
+}) => {
 	const getVocabularyCard = (layout: VocabularyListLayout) => {
 		return filtered.map((word) => (
 			<VocabularyCard
@@ -16,6 +22,7 @@ const VocabularyGrid: React.FC<VocabularyGridProps> = ({ filtered, onRemove, lay
 				word={word}
 				layout={layout}
 				onRemove={onRemove}
+				showLanguage={showLanguage}
 			/>
 		))
 	}
@@ -25,12 +32,16 @@ const VocabularyGrid: React.FC<VocabularyGridProps> = ({ filtered, onRemove, lay
 			return <>{getVocabularyCard('verticalList')}</>
 		case 'largeGrid':
 			return (
-				<div className="flex flex-wrap justify-start items-stretch gap-6">
+				<div className="gap-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
 					{getVocabularyCard('largeGrid')}
 				</div>
 			)
 		case 'compactGrid':
-			return <div className="p-6 card">{getVocabularyCard('compactGrid')}</div>
+			return (
+				<ul className="gap-4 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))]">
+					{getVocabularyCard('compactGrid')}
+				</ul>
+			)
 	}
 }
 

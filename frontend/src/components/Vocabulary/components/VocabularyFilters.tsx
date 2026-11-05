@@ -1,5 +1,4 @@
 import React from 'react'
-import { useThemeContext } from '../../../context/ThemeContext'
 import { type BookListItem } from '../../../types/book'
 import Button from '../../Elements/Button/Button'
 import SelectField from '../../Elements/SelectField/SelectField'
@@ -33,27 +32,27 @@ interface VocabularyFiltersProps {
 const STATS_CONFIG = (stats: VocabularyStats) => [
 	{
 		title: 'Saved Words',
-		iconColor: 'rgb(var(--color-sunset-glow))',
+		iconColor: 'var(--palette-sunset-glow)',
 		backgroundColor: 'sunset-glow',
 		value: stats.totalWords,
 		icon: <NewWordsAddedIcon />,
-		backgroundIcon: <NewWordsAddedIcon gradientColor="rgb(var(--color-sunset-glow))" />,
+		backgroundIcon: <NewWordsAddedIcon gradientColor="var(--palette-sunset-glow)" />,
 	},
 	{
 		title: 'Books',
-		iconColor: 'rgb(var(--color-royal-lilac))',
+		iconColor: 'var(--accent)',
 		backgroundColor: 'royal-lilac',
 		value: stats.booksWithWords,
 		icon: <BooksFinishedIcon />,
-		backgroundIcon: <BooksFinishedIcon gradientColor="rgb(var(--color-royal-lilac))" />,
+		backgroundIcon: <BooksFinishedIcon gradientColor="var(--accent)" />,
 	},
 	{
 		title: 'Languages',
-		iconColor: 'rgb(var(--color-light-blue))',
+		iconColor: 'var(--palette-light-blue)',
 		backgroundColor: 'light-blue',
 		value: stats.uniqueLanguages,
 		icon: <EarthIcon />,
-		backgroundIcon: <EarthIcon gradientColor="rgb(var(--color-light-blue))" />,
+		backgroundIcon: <EarthIcon gradientColor="var(--palette-light-blue)" />,
 	},
 ]
 
@@ -65,7 +64,6 @@ const VocabularyFilters: React.FC<VocabularyFiltersProps> = ({
 	layout,
 	onLayoutChange,
 }) => {
-	const { isLightTheme } = useThemeContext()
 	const { bookOptions, languageOptions } = useVocabularyFilterOptions(books)
 
 	const set = <K extends keyof VocabularyListFiltersState>(
@@ -73,9 +71,7 @@ const VocabularyFilters: React.FC<VocabularyFiltersProps> = ({
 		v: VocabularyListFiltersState[K],
 	) => onChange({ ...value, [key]: v })
 
-	const activeLayoutButtonClassNames = isLightTheme
-		? 'hover:!bg-lavender_gray hover:!border-transparent'
-		: 'hover:!bg-iron_gray hover:!border-transparent'
+	const activeLayoutButtonClassNames = 'hover:!bg-hover hover:!border-transparent'
 
 	return (
 		<div className="mb-8">
@@ -84,7 +80,7 @@ const VocabularyFilters: React.FC<VocabularyFiltersProps> = ({
 					<Title titleType="h3" classNames="mb-2 mt-1">
 						My Vocabulary
 					</Title>
-					<p className="font-medium text-text_secondary_color">
+					<p className="font-medium text-ink-muted">
 						Track and master the vocabulary you've discovered across your readings.
 					</p>
 				</div>
@@ -107,17 +103,15 @@ const VocabularyFilters: React.FC<VocabularyFiltersProps> = ({
 
 			<div className="flex gap-3">
 				<div
-					className={`flex items-center gap-2 flex-1 px-4 h-11 rounded-xl border ${
-						isLightTheme ? 'bg-white border-pale_gray' : 'bg-slate_black border-iron_gray'
-					}`}
+					className={`flex items-center gap-2 flex-1 px-4 h-11 rounded-xl border bg-card border-line-strong`}
 				>
-					<SearchIcon classNames="size-4 flex-none text-text_secondary_color" />
+					<SearchIcon classNames="size-4 flex-none text-ink-muted" />
 					<input
 						type="text"
 						value={value.search}
 						onChange={(e) => set('search', e.target.value)}
 						placeholder="Search your vocabulary..."
-						className="flex-1 bg-transparent outline-none placeholder:text-text_secondary_color text-sm"
+						className="flex-1 bg-transparent outline-none placeholder:text-ink-muted text-sm"
 					/>
 				</div>
 				<div className="w-48">

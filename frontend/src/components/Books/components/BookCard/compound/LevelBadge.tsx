@@ -16,7 +16,7 @@ const BookCardLevelBadge: React.FC<BookCardLevelBadgeProps> = ({
 	isAbsolutePositioned,
 }) => {
 	const book = useBookCardContext()
-	const badgePosition = isAbsolutePositioned ? 'top-[8px] right-[8px] absolute' : ''
+	const badgePosition = isAbsolutePositioned ? 'top-3 left-3 absolute' : ''
 
 	return (
 		<BookLevelBadge

@@ -9,12 +9,12 @@ const BookInfoCards: React.FC = () => {
 	const cards = [
 		{
 			label: 'Genres:',
-			icon: <GenresIcon classNames="size-4 mr-2 text-text_secondary_color" />,
+			icon: <GenresIcon classNames="size-4 mr-2 text-ink-muted" />,
 			content: <TagsList tags={book.tags} classNames="gap-y-2 mt-auto" />,
 		},
 		{
 			label: 'Reading time:',
-			icon: <ClockIcon classNames="size-4 mr-2 text-text_secondary_color" />,
+			icon: <ClockIcon classNames="size-4 mr-2 text-ink-muted" />,
 			content: <span className="block mt-auto font-semibold text-lg">{book.readingTime}</span>,
 		},
 	]
@@ -25,7 +25,7 @@ const BookInfoCards: React.FC = () => {
 				<div key={label} className="flex flex-col p-6 w-full max-w-[calc(100%/2)] card">
 					<div className="flex justify-start items-center mb-6">
 						{icon}
-						<span className="block font-extrabold text-text_secondary_color text-xs uppercase tracking-wider">
+						<span className="block font-extrabold text-ink-muted text-xs uppercase tracking-wider">
 							{label}
 						</span>
 					</div>

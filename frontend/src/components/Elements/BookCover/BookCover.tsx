@@ -1,7 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import basicBookCover from '../../../assets/basic-book-cover.svg'
 import emptyBookImage from '../../../assets/empty-book-image.svg'
-import { useThemeContext } from '../../../context/ThemeContext'
 import Loader from '../SVGElements/Loader'
 
 interface BookCoverProps {
@@ -10,7 +9,6 @@ interface BookCoverProps {
 }
 
 const BookCover: React.FC<BookCoverProps> = ({ src, classNames = '' }) => {
-	const { isLightTheme } = useThemeContext()
 	const [isLoading, setIsLoading] = useState(true)
 	const [hasError, setHasError] = useState(false)
 	const [imgSrc, setImgSrc] = useState(src || basicBookCover)
@@ -55,7 +53,7 @@ const BookCover: React.FC<BookCoverProps> = ({ src, classNames = '' }) => {
 			<img
 				src={emptyBookImage}
 				alt=""
-				className={`${isLightTheme ? 'bg-mist_gray' : 'bg-iron_gray'}`}
+				className={`bg-line`}
 			/>
 			{hasError && !isLoading && (
 				<img

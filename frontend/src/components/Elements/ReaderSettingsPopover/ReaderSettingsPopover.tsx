@@ -29,7 +29,7 @@ const ReaderSettingsPopover: React.FC<ReaderSettingsPopoverProps> = ({
 					sideOffset={10}
 					className="z-30 p-4 rounded-2xl w-64 data-[state=open]:animate-fadeIn card"
 				>
-					<span className="block mb-2 font-extrabold text-text_secondary_color text-xs uppercase tracking-wider">
+					<span className="block mb-2 font-extrabold text-ink-muted text-xs uppercase tracking-wider">
 						Font size
 					</span>
 					<div className="flex justify-between items-center">

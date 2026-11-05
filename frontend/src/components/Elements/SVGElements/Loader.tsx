@@ -5,9 +5,9 @@ const Loader = ({
 	isSmallLoader = false,
 	classNames = '',
 	textClassNames = '',
-	loaderStartColor = 'rgba(var(--color-light-blue), .1)',
-	loaderMidColor = 'rgba(var(--color-royal-lilac), 1)',
-	loaderFinishColor = 'rgba(var(--color-blush-pink), 1)',
+	loaderStartColor = 'color-mix(in oklab, var(--palette-light-blue) 10%, transparent)',
+	loaderMidColor = 'var(--accent)',
+	loaderFinishColor = 'var(--palette-blush-pink)',
 }) => {
 	const gradientId = useId()
 

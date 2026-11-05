@@ -31,7 +31,7 @@ const LevelRadioOptions: React.FC<LevelRadioOptionsProps> = ({
 		<div className="mb-6 w-full">
 			<span className="flex justify-between items-center gap-2 mb-3 w-full">
 				{label && (
-					<span className="flex items-center gap-2 text-text_secondary_color">
+					<span className="flex items-center gap-2 text-ink-muted">
 						{labelIcon && <span>{labelIcon}</span>}
 						<label className="font-semibold">{label}</label>
 					</span>
@@ -58,12 +58,12 @@ const LevelRadioOptions: React.FC<LevelRadioOptionsProps> = ({
 
                     focus-visible:outline-none
                     focus-visible:ring-2
-                    focus-visible:ring-[rgba(var(--color-royal-lilac),0.5)]
+                    focus-visible:ring-accent/50
                     focus-visible:ring-offset-2
 
-                    data-[state=checked]:text-text_primary_color
-                    data-[state=checked]:shadow-[0_4px_10px_0_rgba(var(--color-blush-pink),0.15)]
-                    data-[disabled]:text-text_secondary_color`}
+                    data-[state=checked]:text-ink
+                    data-[state=checked]:shadow-[0_4px_10px_0_color-mix(in_oklab,var(--palette-blush-pink)_15%,transparent)]
+                    data-[disabled]:text-ink-muted`}
 			/>
 		</div>
 	)

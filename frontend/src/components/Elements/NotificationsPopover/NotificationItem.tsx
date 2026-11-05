@@ -5,9 +5,9 @@ import InfoIconThin from '../SVGElements/InfoIconThin'
 const getIcon = (type: Notification['type']) => {
 	switch (type) {
 		case 'book_ready':
-			return <ConvertBookIcon classNames="size-4" color="rgb(var(--color-royal-lilac))" />
+			return <ConvertBookIcon classNames="size-4" color="var(--accent)" />
 		default:
-			return <InfoIconThin classNames="size-4" color="rgb(var(--color-royal-lilac))" />
+			return <InfoIconThin classNames="size-4" color="var(--accent)" />
 	}
 }
 
@@ -32,26 +32,26 @@ const NotificationItem: React.FC<NotificationItemProps> = ({ notification, onRea
 	return (
 		<button
 			onClick={() => !isRead && onRead(id)}
-			className={`flex items-start gap-3 w-full px-3 py-3 rounded-xl text-left transition-colors hover:bg-[rgba(var(--color-royal-lilac),0.04)] ${
+			className={`flex items-start gap-3 w-full px-3 py-3 rounded-xl text-left transition-colors hover:bg-accent/4 ${
 				!isRead ? 'cursor-pointer' : 'cursor-default'
 			}`}
 		>
-			<span className="flex flex-none justify-center items-center bg-[rgba(var(--color-royal-lilac),0.1)] mt-0.5 rounded-xl size-8">
+			<span className="flex flex-none justify-center items-center bg-accent/10 mt-0.5 rounded-xl size-8">
 				{getIcon(type)}
 			</span>
 			<span className="flex-1 min-w-0">
 				<span className="flex justify-between items-start gap-2">
 					<span className="font-semibold text-sm leading-tight">{title}</span>
 					{!isRead && (
-						<span className="flex-none bg-[rgb(var(--color-royal-lilac))] mt-1 rounded-full size-2" />
+						<span className="flex-none bg-accent mt-1 rounded-full size-2" />
 					)}
 				</span>
 				{message && (
-					<span className="block mt-0.5 text-text_secondary_color text-xs leading-snug">
+					<span className="block mt-0.5 text-ink-muted text-xs leading-snug">
 						{message}
 					</span>
 				)}
-				<span className="block mt-1 text-text_secondary_color text-xs">{timeAgo(createdAt)}</span>
+				<span className="block mt-1 text-ink-muted text-xs">{timeAgo(createdAt)}</span>
 			</span>
 		</button>
 	)

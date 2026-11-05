@@ -40,12 +40,12 @@ const ReadingOptionsCard: React.FC = () => {
 				<MulticolorIcon icon={<ReadingOptionsIcon />} />
 				<div>
 					<Title titleType="h5">Reading Options</Title>
-					<p className="font-medium text-text_secondary_color text-sm">
+					<p className="font-medium text-ink-muted text-sm">
 						Choose from the versions you’ve created for this book
 					</p>
 				</div>
 			</div>
-			<div className="flex gap-4 mb-6 pb-6 border-mist_gray border-b">
+			<div className="flex gap-4 mb-6 pb-6 border-line border-b">
 				<LanguageSelect
 					availableLanguages={availableLanguages}
 					selectedLanguage={selectedLanguage}

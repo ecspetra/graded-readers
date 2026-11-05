@@ -42,7 +42,7 @@ const BooksListState: React.FC<BooksListStateProps> = ({
 						</span>
 					)}
 					{resolvedListTotal && (
-						<span className="font-medium text-text_secondary_color text-sm">
+						<span className="font-medium text-ink-muted text-sm">
 							{resolvedListTotal}
 						</span>
 					)}

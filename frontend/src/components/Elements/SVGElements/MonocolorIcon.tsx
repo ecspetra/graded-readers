@@ -9,8 +9,8 @@ interface MonocolorIconProps {
 }
 
 const MonocolorIcon: React.FC<MonocolorIconProps> = ({
-	backgroundColor = 'bg-[rgba(var(--color-royal-lilac),0.1)]',
-	iconColor = 'rgb(var(--color-royal-lilac))',
+	backgroundColor = 'bg-accent/10',
+	iconColor = 'var(--accent)',
 	icon,
 	iconSize = 'small',
 	classNames = '',

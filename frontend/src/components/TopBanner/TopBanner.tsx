@@ -40,7 +40,7 @@ const TopBanner = () => {
 			<div className="z-10 flex justify-center items-center min-h-36">
 				<p className="text-sm">
 					Check what reading level&nbsp;<span className="accent">matches you best</span>
-					<ArrowIcon color="rgb(var(--color-royal-lilac))" classNames="w-6 h-6 inline" />
+					<ArrowIcon color="var(--accent)" classNames="w-6 h-6 inline" />
 				</p>
 			</div>
 		</div>

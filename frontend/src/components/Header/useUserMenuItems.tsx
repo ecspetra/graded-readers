@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
-import { useThemeContext } from '../../context/ThemeContext'
 import type { AuthUser } from '../../types/auth'
 import type { DropdownItem } from '../Elements/Dropdown/Dropdown'
 import ProLabel from '../Elements/ProLabel/ProLabel'
@@ -19,7 +18,6 @@ export const useUserMenuItems = ({
 	logout,
 }: UseUserMenuItemsParams): DropdownItem[] => {
 	const navigate = useNavigate()
-	const { isLightTheme } = useThemeContext()
 
 	const items: DropdownItem[] = [
 		{
@@ -29,16 +27,16 @@ export const useUserMenuItems = ({
 				'data-[disabled]:!opacity-100 data-[disabled]:!bg-transparent data-[disabled]:hover:!bg-transparent',
 			label: (
 				<span
-					className={`${isLightTheme ? 'border-mist_gray' : 'border-iron_gray'} pb-6 mb-6 border-b w-full`}
+					className={`border-line pb-6 mb-6 border-b w-full`}
 				>
 					<span className="flex justify-start items-start gap-2">
 						<UserIcon />
 						{user && (
 							<span>
-								<span className="flex justify-start items-center gap-2 mb-1 font-bold text-text_primary_color text-base leading-none">
+								<span className="flex justify-start items-center gap-2 mb-1 font-bold text-ink text-base leading-none">
 									{user.display} {isProSubscribed && <ProLabel />}
 								</span>
-								<span className="block font-medium text-text_secondary_color text-sm leading-none">
+								<span className="block font-medium text-ink-muted text-sm leading-none">
 									{user.email}
 								</span>
 							</span>
@@ -58,7 +56,7 @@ export const useUserMenuItems = ({
 			label: (
 				<span className="flex justify-between items-center gap-2 w-full">
 					<span className="flex justify-start items-center">Upgrade to PRO</span>
-					<UpgradeIcon color="rgb(var(--color-dark-navy))" classNames="size-5" />
+					<UpgradeIcon color="var(--ink)" classNames="size-5" />
 				</span>
 			),
 			itemClassNames: 'px-4 py-2',

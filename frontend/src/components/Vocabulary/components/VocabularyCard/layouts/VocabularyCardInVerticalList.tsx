@@ -1,10 +1,9 @@
 import React from 'react'
 import { highlightWordInSentence } from '../../../../../handlers/vocabularyHandlers'
 import { type VocabularyListItem } from '../../../model/types'
-import DecorativeBar from '../shared/DecorativeBar'
 import RemoveWordButton from '../shared/RemoveWordButton'
-import SourceBookInfo from '../shared/SourceBookInfo'
-import WordHeader from '../shared/WordHeader'
+import WordSource from '../shared/WordSource'
+import WordTitle from '../shared/WordTitle'
 
 interface VocabularyCardInVerticalListProps {
 	word: VocabularyListItem
@@ -15,22 +14,19 @@ const VocabularyCardInVerticalList: React.FC<VocabularyCardInVerticalListProps> 
 	word,
 	onRemove,
 }) => (
-	<div className="relative flex justify-between items-start gap-12 mb-6 p-6 overflow-hidden card">
-		<DecorativeBar heightClassNames="h-[66%]" />
-		<div className="flex-1 min-w-0">
-			<WordHeader word={word.word} language={word.language} />
-			{word.sentence ? (
-				<p className="text-text_secondary_color">
-					"{highlightWordInSentence(word.sentence, word.word)}"
-				</p>
-			) : null}
+	<div className="flex flex-col mb-6 p-6 card">
+		<div className="flex justify-between items-start gap-4">
+			<WordTitle word={word.word} language={word.language} />
+			<RemoveWordButton word={word.word} onClick={() => onRemove(word.bookId, word.word)}>
+				Remove
+			</RemoveWordButton>
 		</div>
-		<div className="flex flex-none justify-between items-start gap-4 w-full max-w-[50%]">
-			<div className="mt-3">
-				<SourceBookInfo bookName={word.bookName} />
-			</div>
-			<RemoveWordButton onClick={() => onRemove(word.bookId, word.word)}>Remove</RemoveWordButton>
-		</div>
+		{word.sentence ? (
+			<p className="mt-2 max-w-[70ch] text-ink-soft leading-relaxed">
+				“{highlightWordInSentence(word.sentence, word.word)}”
+			</p>
+		) : null}
+		<WordSource language={word.language} bookName={word.bookName} classNames="mt-5" />
 	</div>
 )
 

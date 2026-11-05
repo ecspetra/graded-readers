@@ -20,7 +20,7 @@ const Footer: React.FC = () => {
 				<Link
 					key={link.label}
 					to={link.to}
-					className="text-text_secondary_color hover:text-royal_lilac text-xs transition-colors"
+					className="text-ink-muted hover:text-accent text-xs transition-colors"
 				>
 					{link.label}
 				</Link>

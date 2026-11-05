@@ -113,12 +113,12 @@ const UploadBookForm: React.FC<UploadBookFormProps> = ({ onNext = () => {} }) =>
 	return (
 		<div className="z-10 flex flex-col items-center w-full w-full max-w-3xl">
 			<div className="flex flex-col w-full">
-				<div className="bg-white shadow-[0px_14px_30px_rgba(var(--color-slate-blue),0.1)] mb-14 card-border rounded-3xl">
-					<div className="flex justify-start items-center gap-4 bg-[rgba(var(--color-light-gray),0.5)] p-6 border-mist_gray border-b rounded-t-3xl">
+				<div className="bg-card shadow-panel mb-14 card-border rounded-3xl">
+					<div className="flex justify-start items-center gap-4 bg-subtle/50 p-6 border-line border-b rounded-t-3xl">
 						<MulticolorIcon icon={<MagicIcon />} />
 						<div>
 							<Title titleType="h5">Book Transformer</Title>
-							<p className="font-medium text-text_secondary_color text-sm">
+							<p className="font-medium text-ink-muted text-sm">
 								Upload a book and convert it to your target language level
 							</p>
 						</div>
@@ -129,7 +129,7 @@ const UploadBookForm: React.FC<UploadBookFormProps> = ({ onNext = () => {} }) =>
 								<Title titleType="h4" classNames="!mb-0 mr-2">
 									Your current book level is{' '}
 								</Title>
-								<span className="bg-dark_navy mt-[3px] px-3 py-1 rounded-full font-extrabold text-clear_white text-sm">
+								<span className="bg-solid mt-[3px] px-3 py-1 rounded-full font-extrabold text-on-solid text-sm">
 									{LANGUAGE_LEVEL[selectedLevel]} {selectedLevel}
 								</span>
 							</div>
@@ -144,24 +144,24 @@ const UploadBookForm: React.FC<UploadBookFormProps> = ({ onNext = () => {} }) =>
 							{isUploading ? (
 								<Loader
 									text="Uploading your book. Please wait"
-									loaderFinishColor="rgba(var(--color-royal-lilac), 1)"
+									loaderFinishColor="var(--accent)"
 								/>
 							) : file ? (
-								<div className="relative flex flex-col justify-center items-center bg-light_gray p-4 rounded-xl">
+								<div className="relative flex flex-col justify-center items-center bg-subtle p-4 rounded-xl">
 									<span className="relative mb-4">
 										<MulticolorIcon
 											icon={<BooksFinishedIcon />}
-											iconColor="rgb(var(--color-sunset-glow))"
+											iconColor="var(--palette-sunset-glow)"
 											iconSize="large"
 										/>
-										<span className="-bottom-3 left-1/2 absolute flex flex-none justify-center items-center bg-dark_navy rounded-full size-5 -translate-x-1/2">
+										<span className="-bottom-3 left-1/2 absolute flex flex-none justify-center items-center bg-solid rounded-full size-5 -translate-x-1/2">
 											<TickIcon classNames="size-3" color="white" />
 										</span>
 									</span>
-									<span className="font-medium text-text_secondary_color text-sm">{file.name}</span>
+									<span className="font-medium text-ink-muted text-sm">{file.name}</span>
 									<Button
 										buttonType="transparent"
-										buttonIcon={<DeleteIcon color="rgb(var(--color-slate-blue))" />}
+										buttonIcon={<DeleteIcon color="var(--ink-muted)" />}
 										onClick={() => {
 											setFile(null)
 											setBookId(null)
@@ -175,16 +175,16 @@ const UploadBookForm: React.FC<UploadBookFormProps> = ({ onNext = () => {} }) =>
 								<div className="flex flex-col items-center">
 									<MulticolorIcon
 										icon={<BooksFinishedIcon />}
-										backgroundColor="bg-light_gray"
-										iconColor="rgb(var(--color-royal-lilac))"
+										backgroundColor="bg-subtle"
+										iconColor="var(--accent)"
 										iconSize="large"
 										classNames="mb-4"
 									/>
 									<Title titleType="h5">Drag & drop your book here</Title>
-									<span className="mb-4 font-medium text-text_secondary_color text-sm">
+									<span className="mb-4 font-medium text-ink-muted text-sm">
 										or click to browse local files
 									</span>
-									<span className="inline-flex justify-center items-center gap-1 font-medium text-text_secondary_color text-xs text-sm">
+									<span className="inline-flex justify-center items-center gap-1 font-medium text-ink-muted text-xs text-sm">
 										Support for <Label labelType="file">EPUB</Label> files up to 10MB
 									</span>
 								</div>
@@ -194,8 +194,8 @@ const UploadBookForm: React.FC<UploadBookFormProps> = ({ onNext = () => {} }) =>
 							<div>
 								<div className="flex flex-col justify-start items-center">
 									{/* <div className="flex justify-between items-center gap-4 mb-7 w-full">
-										<div className="flex flex-col p-4 border border-mist_gray rounded-2xl w-full">
-											<div className="flex justify-start items-center gap-2 mb-1 w-full text-text_secondary_color">
+										<div className="flex flex-col p-4 border border-line rounded-2xl w-full">
+											<div className="flex justify-start items-center gap-2 mb-1 w-full text-ink-muted">
 												<LanguageIcon classNames="size-5" />
 												<span className="font-semibold">Source Language</span>
 											</div>
@@ -203,7 +203,7 @@ const UploadBookForm: React.FC<UploadBookFormProps> = ({ onNext = () => {} }) =>
 												<span className="font-semibold">
 													{sourceLanguage && getLanguageName(sourceLanguage, [sourceLanguage])}
 												</span>
-												<span className="ml-1 text-text_secondary_color text-sm">
+												<span className="ml-1 text-ink-muted text-sm">
 													(Detected automatically)
 												</span>
 											</div>
@@ -216,12 +216,12 @@ const UploadBookForm: React.FC<UploadBookFormProps> = ({ onNext = () => {} }) =>
 											label="Target Language"
 											labelIcon={<LanguageIcon classNames="size-5" />}
 											allowClear={false}
-											classNames="p-4 border border-mist_gray rounded-2xl"
+											classNames="p-4 border border-line rounded-2xl"
 										/>
 									</div> */}
-									<div className="relative flex justify-between items-center gap-8 mb-7 p-4 border border-mist_gray rounded-2xl w-full">
+									<div className="relative flex justify-between items-center gap-8 mb-7 p-4 border border-line rounded-2xl w-full">
 										<div className="flex flex-col w-full">
-											<div className="flex justify-start items-center gap-2 mb-1 w-full text-text_secondary_color">
+											<div className="flex justify-start items-center gap-2 mb-1 w-full text-ink-muted">
 												<LanguageIcon classNames="size-5" />
 												<span className="font-semibold">Source Language</span>
 											</div>
@@ -229,12 +229,12 @@ const UploadBookForm: React.FC<UploadBookFormProps> = ({ onNext = () => {} }) =>
 												<span className="font-semibold">
 													{sourceLanguage && getLanguageName(sourceLanguage, [sourceLanguage])}
 												</span>
-												<span className="ml-1 text-text_secondary_color text-sm">
+												<span className="ml-1 text-ink-muted text-sm">
 													(Detected automatically)
 												</span>
 											</div>
 										</div>
-										<span className="top-1/2 left-1/2 absolute bg-mist_gray w-[1px] h-full -translate-x-1/2 -translate-y-1/2" />
+										<span className="top-1/2 left-1/2 absolute bg-line w-[1px] h-full -translate-x-1/2 -translate-y-1/2" />
 										<LanguageSelect
 											availableLanguages={getConvertibleLanguageCodes()}
 											selectedLanguage={targetLanguage}

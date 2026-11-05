@@ -17,14 +17,14 @@ const CheckboxField: React.FC<CheckboxFieldProps> = ({ name, label, classNames, 
 		<label className={`flex items-start justify-start cursor-pointer group ${classNames}`}>
 			<div
 				className={`relative mt-[1px] w-5 h-5 border rounded-md mr-2 flex items-center justify-center 
-						duration-300 outline-none group-hover:border-royal_lilac 
-						${isFocused ? 'ring-3 ring-[rgba(var(--color-royal-lilac),0.2)] border-royal_lilac' : ''} 
+						duration-300 outline-none group-hover:border-accent 
+						${isFocused ? 'ring-3 ring-accent/20 border-accent' : ''} 
 						${
 							field.checked
-								? 'bg-royal_lilac border-royal_lilac'
-								: 'bg-white border-[rgb(var(--color-pale-gray))]'
+								? 'bg-accent border-accent'
+								: 'bg-card border-line-strong'
 						} 
-						${showError && 'border-blush_pink'}`}
+						${showError && 'border-danger'}`}
 			>
 				<input
 					type="checkbox"
@@ -35,14 +35,14 @@ const CheckboxField: React.FC<CheckboxFieldProps> = ({ name, label, classNames, 
 					onBlur={() => setIsFocused(false)}
 				/>
 				{field.checked && (
-					<span className="text-white">
+					<span className="text-on-solid">
 						<TickIcon classNames="size-3" />
 					</span>
 				)}
 			</div>
 			<div>
 				<span>{label}</span>
-				{showError && <div className="text-blush_pink text-sm">{meta.error}</div>}
+				{showError && <div className="text-danger text-sm">{meta.error}</div>}
 			</div>
 		</label>
 	)

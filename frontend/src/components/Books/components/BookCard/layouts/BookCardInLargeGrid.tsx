@@ -10,9 +10,15 @@ import BookCardParts from '../compound/BookCardParts'
 
 interface BookCardInLargeGridProps {
 	book: BookListItem
+	isShowLevelBadge?: boolean
+	children?: React.ReactNode
 }
 
-const BookCardInLargeGrid: React.FC<BookCardInLargeGridProps> = ({ book }) => {
+const BookCardInLargeGrid: React.FC<BookCardInLargeGridProps> = ({
+	book,
+	isShowLevelBadge = false,
+	children,
+}) => {
 	const openModal = useOpenModal()
 	const runGuarded = useGuardedAction()
 
@@ -43,42 +49,41 @@ const BookCardInLargeGrid: React.FC<BookCardInLargeGridProps> = ({ book }) => {
 		<BookCardParts.Root
 			book={book}
 			onClick={handleCardClick}
-			isUsePadding
 			isUseTransition
-			cardClassNames="group-hover:shadow-[0_4px_14px_rgba(var(--color-dark-navy),0.1)] h-full card"
+			linkClassNames="block outline-none focus-visible:ring-3 focus-visible:ring-offset-4 focus-visible:ring-accent/50"
+			cardClassNames="h-full"
 		>
-			<BookCardParts.Cover>
-				<BookCardParts.CoverImage />
-				<BookCardParts.LevelBadge
-					isBookLevelsUpdated={book.isBookLevelsUpdated}
-					isAbsolutePositioned
-				/>
-			</BookCardParts.Cover>
-			<BookCardParts.Body pinFooterToBottom>
-				<span className="mb-3">
-					<BookCardParts.Tags />
-					<BookCardParts.Title />
-					<BookCardParts.Authors classNames="mb-8 font-medium" />
-				</span>
-				<span className="flex justify-between items-center gap-2 mt-auto">
-					<Button
-						buttonType="default"
-						buttonSize="small"
-						buttonIcon={<DownloadIcon />}
-						classNames="w-full"
-						onClick={handleDownloadClick}
-					>
-						Download
-					</Button>
-					<Button
-						buttonType="default"
-						isButtonActivated={book.isFavoriteBook}
-						buttonSize="small"
-						buttonIcon={<FavoritesIcon isFilledIcon={book.isFavoriteBook} />}
-						classNames="flex-none"
-						onClick={handleFavoritesClick}
+			<BookCardParts.Cover classNames="block relative rounded-3xl overflow-hidden transition-shadow duration-300 group-hover:shadow-[0_12px_28px_-14px_color-mix(in_oklab,var(--palette-dark-navy)_45%,transparent)]">
+				<BookCardParts.CoverImage classNames="block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
+				{isShowLevelBadge && (
+					<BookCardParts.LevelBadge
+						isBookLevelsUpdated={book.isBookLevelsUpdated}
+						isAbsolutePositioned
 					/>
-				</span>
+				)}
+				<Button
+					buttonType="neutral"
+					isButtonActivated={book.isFavoriteBook}
+					buttonSize="small"
+					buttonIcon={<FavoritesIcon isFilledIcon={book.isFavoriteBook} />}
+					classNames="absolute top-3 right-3"
+					aria-label={book.isFavoriteBook ? 'Remove from favorites' : 'Add to favorites'}
+					aria-pressed={book.isFavoriteBook}
+					onClick={handleFavoritesClick}
+				/>
+                <Button
+                    buttonType="neutral"
+                    buttonSize="small"
+                    buttonIcon={<DownloadIcon />}
+                    classNames="absolute top-14 right-3"
+                    onClick={handleDownloadClick}
+                />
+			</BookCardParts.Cover>
+			<BookCardParts.Body>
+                <BookCardParts.Tags />
+                <BookCardParts.Title />
+                <BookCardParts.Authors />
+				{children}
 			</BookCardParts.Body>
 		</BookCardParts.Root>
 	)

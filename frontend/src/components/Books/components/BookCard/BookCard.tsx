@@ -9,6 +9,7 @@ interface BookProps {
 	layout: BOOKS_LIST_LAYOUTS
 	isBookInConversionProcess: boolean
 	isUserProgressListCard: boolean
+	isShowLevelBadge: boolean
 }
 
 const BookCard: React.FC<BookProps> = ({
@@ -16,22 +17,29 @@ const BookCard: React.FC<BookProps> = ({
 	layout = 'largeGrid',
 	isBookInConversionProcess,
 	isUserProgressListCard,
+	isShowLevelBadge,
 }) => {
 	const isCompactLayout = layout === 'compactGrid'
 
 	if (isBookInConversionProcess) {
-		return <BookCardInConversionProcess book={book} />
+		return <BookCardInConversionProcess book={book} isShowLevelBadge={isShowLevelBadge} />
 	}
 
 	if (isUserProgressListCard) {
-		return <BookCardInUserProgressList book={book} layout={layout} />
+		return (
+			<BookCardInUserProgressList
+				book={book}
+				layout={layout}
+				isShowLevelBadge={isShowLevelBadge}
+			/>
+		)
 	}
 
 	if (isCompactLayout) {
-		return <BookCardInCompactGrid book={book} />
+		return <BookCardInCompactGrid book={book} isShowLevelBadge={isShowLevelBadge} />
 	}
 
-	return <BookCardInLargeGrid book={book} />
+	return <BookCardInLargeGrid book={book} isShowLevelBadge={isShowLevelBadge} />
 }
 
 export default BookCard
