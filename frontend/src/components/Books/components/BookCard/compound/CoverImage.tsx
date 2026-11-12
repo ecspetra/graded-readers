@@ -11,7 +11,7 @@ const BookCardCoverImage: React.FC<BookCardCoverImageProps> = ({
 }) => {
 	const book = useBookCardContext()
 
-	return <BookCover src={book.cover?.url} classNames={classNames} />
+	return <BookCover src={book.cover ?? undefined} classNames={classNames} />
 }
 
 export default BookCardCoverImage

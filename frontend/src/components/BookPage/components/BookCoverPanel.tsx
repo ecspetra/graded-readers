@@ -10,7 +10,7 @@ const BookCoverPanel: React.FC = () => {
 	return (
 		<div className="flex-none w-full max-w-xs">
 			<div className="top-[106px] sticky w-full">
-				<BookCover src={book.cover?.original?.url} classNames="w-full rounded-2xl mb-6 card" />
+				<BookCover src={book.cover ?? undefined} classNames="w-full rounded-2xl mb-6 card" />
 				<Button buttonType="default" buttonIcon={<FavoritesIcon />} classNames="mb-2 w-full">
 					Add to Favorites
 				</Button>

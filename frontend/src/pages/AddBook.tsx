@@ -4,33 +4,13 @@ import ProcessingBookForm from '../components/Forms/ProcessingBookForm'
 import UploadBookForm from '../components/Forms/UploadBookForm/UploadBookForm'
 import Title from '../components/Title/Title'
 import { BOOK_CONVERSION_SEPS, type ConversionStep } from '../config/bookConversionSteps'
-import {
-	PREVIEW_PROCESSING_BOOK_ID,
-	PREVIEW_PROCESSING_GRADED_VERSION_ID,
-	getMockBookDetail,
-} from '../mocks/demoData'
 import { type ApiBookDetail } from '../types/book'
-
-// Fallback so steps 2/3 still render something if this page is entered directly
-// on that step (e.g. the initial conversionStep below was hardcoded for a quick
-// look) without having gone through a real upload first. Step 2 points at a
-// dedicated "processing" fixture (rather than an already-"done" mock book) so
-// it doesn't immediately finish and jump to step 3.
-const FALLBACK_BOOK = getMockBookDetail(1) ?? null
-const FALLBACK_PROCESSING_INFO = {
-	bookId: PREVIEW_PROCESSING_BOOK_ID,
-	gradedVersionId: PREVIEW_PROCESSING_GRADED_VERSION_ID,
-}
-const FALLBACK_CONVERSION_INFO = {
-	bookId: FALLBACK_BOOK?.id ?? -1,
-	gradedVersionId: FALLBACK_BOOK?.gradedVersions[0]?.id ?? -1,
-}
 
 const AddBook: React.FC = () => {
 	const [conversionStep, setConversionStep] = useState<ConversionStep>(1)
 	const [conversionInfo, setConversionInfo] = useState<{
-		bookId: number
-		gradedVersionId: number
+		bookId: string
+		gradedVersionId: string
 	} | null>(null)
 	const [convertedBook, setConvertedBook] = useState<ApiBookDetail | null>(null)
 
@@ -50,24 +30,29 @@ const AddBook: React.FC = () => {
 						}}
 					/>
 				)
-			case 2: {
-				const info = conversionInfo ?? FALLBACK_PROCESSING_INFO
+			case 2:
 				return (
-					<ProcessingBookForm
-						bookId={info.bookId}
-						gradedVersionId={info.gradedVersionId}
-						onNext={(book) => {
-							setConvertedBook(book)
-							setConversionStep(3)
-						}}
-					/>
+					conversionInfo && (
+						<ProcessingBookForm
+							bookId={conversionInfo.bookId}
+							gradedVersionId={conversionInfo.gradedVersionId}
+							onNext={(book) => {
+								setConvertedBook(book)
+								setConversionStep(3)
+							}}
+						/>
+					)
 				)
-			}
-			case 3: {
-				const info = conversionInfo ?? FALLBACK_CONVERSION_INFO
-				const book = convertedBook ?? FALLBACK_BOOK
-				return book && <DownloadBookForm book={book} gradedVersionId={info.gradedVersionId} />
-			}
+			case 3:
+				return (
+					conversionInfo &&
+					convertedBook && (
+						<DownloadBookForm
+							book={convertedBook}
+							gradedVersionId={conversionInfo.gradedVersionId}
+						/>
+					)
+				)
 			default:
 				return null
 		}

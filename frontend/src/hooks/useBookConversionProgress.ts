@@ -24,8 +24,8 @@ interface UseBookConversionProgressOptions {
 // both surfaces poll and animate an in-progress conversion identically. When
 // gradedVersionId is omitted, the first non-finished version is tracked.
 export const useBookConversionProgress = (
-	bookId: number,
-	gradedVersionId: number | undefined,
+	bookId: string,
+	gradedVersionId: string | undefined,
 	{ enabled = true, onDone }: UseBookConversionProgressOptions = {},
 ) => {
 	const [gradedVersion, setGradedVersion] = useState<GradedVersion | null>(null)
@@ -51,8 +51,8 @@ export const useBookConversionProgress = (
 			try {
 				const book = await getBookApi(bookId)
 				const version = trackedVersionId
-					? book.gradedVersions.find((v) => v.id === trackedVersionId)
-					: book.gradedVersions.find((v) => v.status === 'processing' || v.status === 'pending')
+					? book.gradedVersions?.find((v) => v.id === trackedVersionId)
+					: book.gradedVersions?.find((v) => v.status === 'processing' || v.status === 'pending')
 				if (isCancelled || !version) return
 
 				trackedVersionId = version.id

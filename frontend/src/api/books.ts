@@ -1,16 +1,3 @@
-import type { LANGUAGE_LEVEL_KEY } from '../config/languageLevelFilters'
-import {
-	MOCK_BOOKS,
-	PREVIEW_PROCESSING_BOOK_ID,
-	createMockGradedVersion,
-	createMockUploadedBook,
-	demoDelay,
-	getMockBookDetail,
-	getMockGradedVersions,
-	getPreviewProcessingBookDetail,
-	isMockUploadedBook,
-	resolveMockUploadedBook,
-} from '../mocks/demoData'
 import type {
 	ApiBook,
 	ApiBookDetail,
@@ -19,65 +6,71 @@ import type {
 	PaginatedResponse,
 	RequestGradedVersionParams,
 } from '../types/book'
+import { api } from './axios.ts'
 
-// Бэкенд для книг ещё не готов: все функции отдают демо-данные из mocks/demoData.ts.
-// Когда появятся эндпоинты в DRF, здесь нужно будет ходить в `api` из ./axios.
+// Ответ DRF PageNumberPagination (ключи уже в camelCase, см. api/axios.ts)
+interface DrfPaginatedResponse<T> {
+	count: number
+	next: string | null
+	previous: string | null
+	results: T[]
+}
+
+const DEFAULT_PAGE_SIZE = 12 // StandardResultsSetPagination.page_size на бэкенде
 
 export const getBooksApi = async (
 	params: GetBooksParams = {},
 ): Promise<PaginatedResponse<ApiBook>> => {
-	await demoDelay()
-	const perPage = params.perPage ?? MOCK_BOOKS.length
+	const perPage = params.perPage ?? DEFAULT_PAGE_SIZE
 	const page = params.page ?? 1
 	const start = (page - 1) * perPage
-	const data = MOCK_BOOKS.slice(start, start + perPage)
+
+	const { data } = await api.get<DrfPaginatedResponse<ApiBook>>('/books/', {
+		params: { page, pageSize: perPage },
+	})
+	const books = data.results
+
 	return {
-		data,
-		links: { first: null, last: null, prev: null, next: null },
+		data: books,
+		links: { first: null, last: null, prev: data.previous, next: data.next },
 		meta: {
 			currentPage: page,
-			from: data.length ? start + 1 : null,
-			lastPage: Math.max(1, Math.ceil(MOCK_BOOKS.length / perPage)),
+			from: books.length ? start + 1 : null,
+			lastPage: Math.max(1, Math.ceil(data.count / perPage)),
 			links: [],
 			path: '/books',
 			perPage,
-			to: data.length ? start + data.length : null,
-			total: MOCK_BOOKS.length,
+			to: books.length ? start + books.length : null,
+			total: data.count,
 		},
 	}
 }
 
+// POST /api/books/ — multipart; title и language на бэкенде обязательны
 export const uploadBookApi = async (document: File): Promise<ApiBookDetail> => {
-	await demoDelay(600)
-	return createMockUploadedBook(document)
+	const formData = new FormData()
+	formData.append('original_file', document)
+	formData.append('title', document.name.replace(/\.epub$/i, ''))
+	const { data } = await api.post<ApiBookDetail>('/books/', formData)
+	return data
 }
 
-export const getGradedVersionsApi = async (bookId: number | string): Promise<GradedVersion[]> => {
-	await demoDelay(200)
-	return getMockGradedVersions(bookId)
+export const getBookApi = async (bookId: string): Promise<ApiBookDetail> => {
+	const { data } = await api.get<ApiBookDetail>(`/books/${bookId}/`)
+	return data
+}
+
+// Эндпоинтов для GradedVersion на бэкенде пока нет
+export const getGradedVersionsApi = async (bookId: string): Promise<GradedVersion[]> => {
+	void bookId
+	return []
 }
 
 export const requestGradedVersionApi = async (
-	bookId: number | string,
+	bookId: string,
 	params: RequestGradedVersionParams,
 ): Promise<GradedVersion> => {
-	await demoDelay(300)
-	const level = params.level as LANGUAGE_LEVEL_KEY
-	return createMockGradedVersion(Number(bookId), level, params.language)
-}
-
-export const getBookApi = async (bookId: number | string): Promise<ApiBookDetail> => {
-	await demoDelay(150)
-
-	if (Number(bookId) === PREVIEW_PROCESSING_BOOK_ID) return getPreviewProcessingBookDetail()
-
-	if (isMockUploadedBook(bookId)) {
-		const uploaded = resolveMockUploadedBook(Number(bookId))
-		if (uploaded) return uploaded
-	}
-
-	const book = getMockBookDetail(bookId)
-	if (book) return book
-
-	throw new Error(`Mock book "${bookId}" not found`)
+	void bookId
+	void params
+	throw new Error('Graded versions are not supported by the API yet')
 }

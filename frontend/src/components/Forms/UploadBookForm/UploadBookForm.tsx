@@ -32,7 +32,7 @@ import TickIcon from '../../Elements/SVGElements/TickIcon'
 import Title from '../../Title/Title'
 
 type UploadBookFormProps = {
-	onNext: (bookId: number, gradedVersionId: number) => void
+	onNext: (bookId: string, gradedVersionId: string) => void
 }
 
 const requireConversionAllowance = compose(
@@ -45,7 +45,7 @@ const UploadBookForm: React.FC<UploadBookFormProps> = ({ onNext = () => {} }) =>
 	const { toast } = useToastApi()
 	const runGuarded = useGuardedAction()
 	const [file, setFile] = useState<File | null>(null)
-	const [bookId, setBookId] = useState<number | null>(null)
+	const [bookId, setBookId] = useState<string | null>(null)
 	const [sourceLanguage, setSourceLanguage] = useState<string | null>(null)
 	const [isUploading, setIsUploading] = useState(false)
 	const [isConverting, setIsConverting] = useState(false)

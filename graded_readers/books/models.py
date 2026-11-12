@@ -11,6 +11,7 @@ from .languages import Language
 from .tags import Tag
 from .levels import Level
 from .conversion_statuses import ConversionStatus
+from .book_text_block_types import BookTextBlockTypes
 
 
 MAX_EPUB_SIZE = 10 * 1024 * 1024
@@ -118,3 +119,90 @@ class GradedVersion(models.Model):
 
     def __str__(self) -> str:
         return f"{self.book} ({self.language}, {self.level})"
+
+
+class BookContent(models.Model):
+    """Parsed, reader-ready text of one EPUB: the book's original or one graded version.
+
+    The text itself lives in BookTextBlock rows (a flat, ordered stream of blocks),
+    so it works the same for any EPUB structure; chapters are only an optional TOC
+    pointing at block indexes.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    # Exactly one of these is set (see the check constraint below)
+    book = models.OneToOneField(
+        Book,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="content",
+    )
+    graded_version = models.OneToOneField(
+        GradedVersion,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="content",
+    )
+    status = models.CharField(
+        _("parsing status"),
+        max_length=20,
+        choices=ConversionStatus.choices,
+        default=ConversionStatus.PENDING,
+        db_index=True,
+    )
+    error = models.TextField(_("parsing error"), blank=True)
+    source_hash = models.CharField(_("source file SHA-256"), max_length=64, blank=True)
+    total_blocks = models.PositiveIntegerField(default=0)
+    total_length = models.PositiveBigIntegerField(default=0)
+    # [{"title": str, "level": int, "block_index": int}, ...]
+    toc = models.JSONField(default=list, blank=True)
+    parsed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(book__isnull=False, graded_version__isnull=True)
+                    | models.Q(book__isnull=True, graded_version__isnull=False)
+                ),
+                name="book_content_single_source",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"Content of {self.graded_version or self.book}"
+
+    @property
+    def owner_book(self) -> Book:
+        return self.book if self.book_id else self.graded_version.book
+
+    @property
+    def source_file(self):
+        return self.book.original_file if self.book_id else self.graded_version.file
+
+
+class BookTextBlock(models.Model):
+    content = models.ForeignKey(BookContent, on_delete=models.CASCADE, related_name="blocks")
+    index = models.PositiveIntegerField()
+    type = models.CharField(
+        _("block type"),
+        max_length=10,
+        choices=BookTextBlockTypes.choices,
+    )
+    clean_html = models.TextField(_("sanitized HTML"))
+    text_length = models.PositiveIntegerField(default=0)
+    # Sum of text_length of all blocks before this one: reading progress in O(1)
+    previous_text_length = models.PositiveBigIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["content", "index"], name="unique_block_index"),
+        ]
+        ordering = ["index"]
+
+    def __str__(self) -> str:
+        return f"{self.content} #{self.index} ({self.type})"

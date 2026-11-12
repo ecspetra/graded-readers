@@ -33,7 +33,7 @@ export const useReadingOptions = (gradedVersions: GradedVersion[]) => {
 			(v) => v.language === selectedLanguage && v.level === selectedLevel,
 		)
 		if (!version) return
-		window.open(version.file.url, '_blank')
+		window.open(version.file, '_blank')
 	}
 
 	return {

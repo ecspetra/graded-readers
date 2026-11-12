@@ -27,62 +27,35 @@ export type BOOKS_LIST_TYPES = (typeof BOOKS_LISTS)[keyof typeof BOOKS_LISTS]['v
 
 export type BOOKS_LIST_LAYOUTS = 'largeGrid' | 'compactGrid' | 'verticalList'
 
-export interface BookAuthor {
-	id: number
-	name: string
-}
-
-export interface BookTag {
-	id: number
-	name: string
-}
-
-export interface BookCover {
-	url: string
-	fileName: string
-	mimeType: string
-	size: number
-	sizeFormatted: string
-}
-
 export interface GradedVersionSummary {
 	level: LANGUAGE_LEVEL_KEY
 	status: string
 }
 
+// Элемент списка GET /api/books/ (BookSerializer)
 export interface ApiBook {
-	id: number
+	id: string
 	title: string
 	language: string
-	authors: BookAuthor[]
-	tags: BookTag[]
-	cover?: BookCover | null
-	gradedVersions: GradedVersionSummary[]
+	authors: string[]
+	tags: string[]
+	cover: string | null
+	// В API пока нет: уровни приходят только из моков
+	gradedVersions?: GradedVersionSummary[]
 	createdAt: string
 }
 
-export interface BookSeries {
-	id: number
-	name: string
-}
-
-export interface BookIdentifier {
-	type: string
-	value: string
-}
-
-export interface ApiBookDetail extends Omit<ApiBook, 'cover' | 'gradedVersions'> {
+// GET /api/books/{id}/ (BookSerializer)
+export interface ApiBookDetail extends Omit<ApiBook, 'gradedVersions'> {
 	description: string
 	publisher: string
-	publishDate: string
+	publishDate: string | null
 	copyright: string
-	seriesVolume: number
-	series: BookSeries | null
-	identifiers: BookIdentifier[]
-	gradedVersions: GradedVersion[]
-	originalFile: BookCover
-	cover?: { original: BookCover } | null
+	isbn: string | null
+	originalFile: string
 	updatedAt: string
+	// В API пока нет
+	gradedVersions?: GradedVersion[]
 }
 
 export interface BookUiState {
@@ -128,12 +101,12 @@ export interface GetBooksParams {
 }
 
 export interface GradedVersion {
-	id: number
+	id: string
 	level: LANGUAGE_LEVEL_KEY
 	language: string
 	status: 'pending' | 'processing' | 'done' | 'failed'
 	progress: number
-	file: BookCover
+	file: string
 	createdAt: string
 	updatedAt: string
 }

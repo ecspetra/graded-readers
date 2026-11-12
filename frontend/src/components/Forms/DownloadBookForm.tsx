@@ -34,18 +34,18 @@ type ConversionDetailsField = {
 
 interface DownloadBookFormProps {
 	book: ApiBookDetail
-	gradedVersionId: number
+	gradedVersionId: string
 }
 
 const DownloadBookForm: React.FC<DownloadBookFormProps> = ({ book, gradedVersionId }) => {
 	const navigate = useNavigate()
 	const { toast } = useToastApi()
 	const runGuarded = useGuardedAction()
-	const gradedVersion = book.gradedVersions.find((v) => v.id === gradedVersionId)
+	const gradedVersion = book.gradedVersions?.find((v) => v.id === gradedVersionId)
 
 	const handleDownload = () => {
 		if (!gradedVersion) return
-		window.open(gradedVersion.file.url, '_blank')
+		window.open(gradedVersion.file, '_blank')
 	}
 
 	const handleDownloadClick = () => runGuarded(requireAuthAndVerifiedEmail, handleDownload)
@@ -76,7 +76,7 @@ const DownloadBookForm: React.FC<DownloadBookFormProps> = ({ book, gradedVersion
 	const CONVERSION_DETAILS_FIELDS: ConversionDetailsField[] = [
 		{
 			label: 'File Name',
-			value: gradedVersion?.file.fileName ?? '—',
+			value: gradedVersion?.file.split('/').pop() || '—',
 			iconType: 'file',
 		},
 		{
@@ -103,7 +103,7 @@ const DownloadBookForm: React.FC<DownloadBookFormProps> = ({ book, gradedVersion
 				<div className="p-6">
 					<span className="block relative mx-auto mb-6 w-fit">
 						<BookCover
-							src={book.cover?.original?.url}
+							src={book.cover ?? undefined}
 							classNames="block max-w-[220px] rounded-2xl card-shadow"
 						/>
 						<LevelBadge

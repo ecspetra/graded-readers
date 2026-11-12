@@ -59,7 +59,7 @@ const DownloadBookModal: React.FC<DownloadBookModalProps> = ({ book, onClose }) 
 	const handleConfirm = () => {
 		if (!selectedVersion) return
 
-		window.open(selectedVersion.file.url, '_blank')
+		window.open(selectedVersion.file, '_blank')
 		onClose()
 	}
 

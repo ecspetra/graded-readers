@@ -30,7 +30,7 @@ const ReadingOptionsCard: React.FC = () => {
 		levelOptions,
 		handleLanguageChange,
 		handleDownload,
-	} = useReadingOptions(book.gradedVersions)
+	} = useReadingOptions(book.gradedVersions ?? [])
 	const runGuarded = useGuardedAction()
 	const handleDownloadClick = () => runGuarded(requireAuthAndVerifiedEmail, handleDownload)
 

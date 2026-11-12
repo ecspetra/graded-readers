@@ -14,6 +14,9 @@ SECRET_KEY = env(
 )
 # https://docs.djangoproject.com/en/dev/ref/settings/#allowed-hosts
 ALLOWED_HOSTS = ["localhost", "0.0.0.0", "127.0.0.1"]  # noqa: S104
+# Vite proxy rewrites Host to localhost:8000 (changeOrigin), but the browser's
+# Origin stays the dev-server one — trust it, or CSRF rejects every POST.
+CSRF_TRUSTED_ORIGINS = [FRONTEND_URL]  # noqa: F405
 
 # CACHES
 # ------------------------------------------------------------------------------

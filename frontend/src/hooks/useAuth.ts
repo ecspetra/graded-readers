@@ -8,7 +8,6 @@ import {
 	signupApi,
 	verifyEmailApi,
 } from '../api/auth'
-import { MOCK_USER, demoDelay } from '../mocks/demoData'
 import type { AuthResponse, ChangePasswordFormValues, EditProfileFormValues } from '../types/auth'
 
 const SESSION_QUERY_KEY = ['auth', 'session']
@@ -48,22 +47,20 @@ export const useAuth = () => {
 
 	const verifyEmail = useMutation({ mutationFn: verifyEmailApi, onSuccess: setSession })
 
-	// Профиль, подписка и кредиты на бэкенде пока не реализованы: значения ниже — демо-данные,
-	// а изменения профиля и пароля никуда не отправляются.
+	// Профиль, подписка и кредиты на бэкенде пока не реализованы:
+	// изменения профиля и пароля никуда не отправляются, кредитов нет.
 	const [firstName = '', ...lastNameParts] = (user?.display ?? '').split(' ')
 	const lastName = lastNameParts.join(' ')
 
 	const changePassword = useMutation({
 		mutationFn: async (values: ChangePasswordFormValues) => {
 			void values
-			await demoDelay()
 		},
 	})
 
 	const updateProfile = useMutation({
 		mutationFn: async (values: EditProfileFormValues) => {
 			void values
-			await demoDelay()
 		},
 	})
 
@@ -77,8 +74,8 @@ export const useAuth = () => {
 		isVerifiedUser: Boolean(user),
 		isProSubscribed: false,
 		isOutOfCredits: false,
-		creditsLeft: MOCK_USER.creditsLeft,
-		freeConversionsLeft: MOCK_USER.freeConversionsLeft,
+		creditsLeft: 0,
+		freeConversionsLeft: 0,
 		changePassword: changePassword.mutateAsync,
 		updateProfile: updateProfile.mutateAsync,
 		login: login.mutateAsync,

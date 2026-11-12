@@ -8,8 +8,8 @@ import LevelIcon from '../Elements/SVGElements/LevelIcon'
 import ProcessingImage from '../Elements/SVGElements/ProcessingImage'
 
 type ProcessingBookFormProps = {
-	bookId: number
-	gradedVersionId: number
+	bookId: string
+	gradedVersionId: string
 	onNext: (book: ApiBookDetail) => void
 }
 
