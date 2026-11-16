@@ -19,9 +19,7 @@ const ReadingOptionsCard: React.FC = () => {
 	const { bookId } = useParams<{ bookId: string }>()
 	const navigate = useNavigate()
 	const book = useBookPageContext()
-	const { bookProgress } = useBookProgress(bookId, book)
-	const handleStartReading = () =>
-		navigate(ROUTE_PATHS.readerPage(bookId!), { state: { fromBookPage: true } })
+	const { bookProgress } = useBookProgress(bookId)
 	const {
 		selectedLanguage,
 		selectedLevel,
@@ -30,7 +28,13 @@ const ReadingOptionsCard: React.FC = () => {
 		levelOptions,
 		handleLanguageChange,
 		handleDownload,
+		selectedVersionId,
 	} = useReadingOptions(book.gradedVersions ?? [])
+	// Без готовых версий читается оригинал книги
+	const handleStartReading = () =>
+		navigate(ROUTE_PATHS.readerPage(bookId!, selectedVersionId), {
+			state: { fromBookPage: true },
+		})
 	const runGuarded = useGuardedAction()
 	const handleDownloadClick = () => runGuarded(requireAuthAndVerifiedEmail, handleDownload)
 

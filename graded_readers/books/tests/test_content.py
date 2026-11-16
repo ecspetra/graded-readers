@@ -41,11 +41,36 @@ class TestParseContent:
         assert [b.index for b in blocks] == list(range(6))
         assert content.total_length == sum(b.text_length for b in blocks)
         assert content.toc == [
-            {"title": "Chapter One", "level": 1, "block_index": 1},
-            {"title": "Chapter Two", "level": 1, "block_index": 4},
+            {"title": "Chapter One", "level": 1, "block_index": 1, "page": 1},
+            {"title": "Chapter Two", "level": 1, "block_index": 4, "page": 1},
         ]
         assert content.parsed_at is not None
         assert len(content.source_hash) == 64
+
+    def test_builds_pages_of_exactly_n_words(self, settings):
+        settings.BOOK_PAGE_WORDS = 2
+        content = parse_content(get_or_create_content(make_book()))
+
+        pages = list(content.pages.all())
+        assert content.total_pages == 3
+        assert content.total_words == 6
+        assert content.words_per_page == 2
+        assert [page.word_count for page in pages] == [2, 2, 2]
+        assert pages[0].html.startswith("<img ")
+        assert pages[0].html.endswith("<h1>Chapter One</h1><p>First paragraph.</p>")
+        assert pages[1].html == "<p>Second one.</p>"
+        assert pages[2].html == "<h1>Chapter Two</h1><p>Third paragraph.</p>"
+        assert [entry["page"] for entry in content.toc] == [1, 3]
+
+    def test_changed_page_size_rebuilds_pages(self, settings):
+        settings.BOOK_PAGE_WORDS = 2
+        content = parse_content(get_or_create_content(make_book()))
+        settings.BOOK_PAGE_WORDS = 3
+
+        parse_content(content)
+
+        assert content.words_per_page == 3
+        assert content.total_pages == 2
 
     def test_previous_text_length_is_cumulative(self):
         content = parse_content(get_or_create_content(make_book()))

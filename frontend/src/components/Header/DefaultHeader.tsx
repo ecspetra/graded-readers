@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
 import { useAuth } from '../../hooks/useAuth'
+import { useBookQuery } from '../../hooks/useBookQuery'
 import { useIsScrolledPastTop } from '../../hooks/useIsScrolledPastTop'
 import Button from '../Elements/Button/Button'
 import Dropdown from '../Elements/Dropdown/Dropdown'
@@ -12,7 +13,6 @@ import UserIcon from '../Elements/UserIcon/UserIcon'
 import {
 	doesPathMatchRoute,
 	getActiveSectionTitle,
-	getExampleBookById,
 	getRouteParamId,
 } from './Header.utils'
 import { useUserMenuItems } from './useUserMenuItems'
@@ -43,16 +43,16 @@ const DefaultHeader: React.FC<DefaultHeaderProps> = ({ sidebarWidth }) => {
 	const isHeaderBackgroundActive = isHeaderFixed && isScrolled
 
 	const bookPageId = getRouteParamId(location.pathname, ROUTES.BOOK_PAGE)
-	const bookPageText = getExampleBookById(bookPageId)
+	const { data: bookPageBook } = useBookQuery(bookPageId)
 
 	const activeSectionTitle = useMemo(
 		() =>
 			getActiveSectionTitle({
 				pathname: location.pathname,
 				libraryListParam: searchParams.get('list'),
-				bookPageTitle: bookPageText?.title,
+				bookPageTitle: bookPageBook?.title,
 			}),
-		[location.pathname, searchParams, bookPageText],
+		[location.pathname, searchParams, bookPageBook],
 	)
 
 	const menuItems = useUserMenuItems({ user, isProSubscribed, logout })

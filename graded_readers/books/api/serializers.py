@@ -3,6 +3,7 @@ from rest_framework import serializers
 from graded_readers.books.models import Book
 from graded_readers.books.models import BookContent
 from graded_readers.books.models import BookTextBlock
+from graded_readers.books.models import BookTextPage
 from graded_readers.books.models import GradedVersion
 
 
@@ -22,7 +23,17 @@ class BookSerializer(serializers.ModelSerializer[Book]):
 class BookContentSerializer(serializers.ModelSerializer[BookContent]):
     class Meta:
         model = BookContent
-        fields = ["status", "error", "total_blocks", "total_length", "toc", "parsed_at"]
+        fields = [
+            "status",
+            "error",
+            "total_pages",
+            "total_words",
+            "words_per_page",
+            "total_blocks",
+            "total_length",
+            "toc",
+            "parsed_at",
+        ]
 
 
 class BookTextBlockSerializer(serializers.ModelSerializer[BookTextBlock]):
@@ -31,3 +42,9 @@ class BookTextBlockSerializer(serializers.ModelSerializer[BookTextBlock]):
     class Meta:
         model = BookTextBlock
         fields = ["index", "type", "html", "text_length", "previous_text_length"]
+
+
+class BookTextPageSerializer(serializers.ModelSerializer[BookTextPage]):
+    class Meta:
+        model = BookTextPage
+        fields = ["number", "html", "word_count"]

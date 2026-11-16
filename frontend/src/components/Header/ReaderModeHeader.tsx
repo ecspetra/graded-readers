@@ -1,13 +1,13 @@
-import { useLocation, useNavigate } from 'react-router-dom'
-import { type LANGUAGE_LEVEL_KEY } from '../../config/languageLevelFilters'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { getReaderExitTarget, goTo } from '../../handlers/navigationHandlers'
-import { useReaderStore } from '../../store/useReaderStore'
+import { resolveReaderSource } from '../../handlers/readerSource'
+import { useBookQuery } from '../../hooks/useBookQuery'
+import { getBookData, useReaderStore } from '../../store/useReaderStore'
 import LevelBadge from '../Elements/BookLevelBadge/BookLevelBadge'
 import Button from '../Elements/Button/Button'
 import CustomProgress from '../Elements/CustomProgress/CustomProgress'
 import ArrowIcon from '../Elements/SVGElements/ArrowIcon'
 import Title from '../Title/Title'
-import { getExampleBookById } from './Header.utils'
 
 interface ReaderModeHeaderProps {
 	bookId: string
@@ -17,17 +17,16 @@ interface ReaderModeHeaderProps {
 const ReaderModeHeader: React.FC<ReaderModeHeaderProps> = ({ bookId, sidebarWidth }) => {
 	const navigate = useNavigate()
 	const location = useLocation()
-	const { progressMap, userId } = useReaderStore()
+	const [searchParams] = useSearchParams()
+	const { progressMap, pageInfo } = useReaderStore()
+	const { data: book } = useBookQuery(bookId)
 
-	const bookText = getExampleBookById(bookId)
-	const totalPages = bookText?.pages.length ?? 0
-	const bookLevel = (bookText?.level ?? []).map((level) => ({
-		level: level as LANGUAGE_LEVEL_KEY,
-		status: 'done',
-	}))
+	const bookData = getBookData(progressMap, bookId)
+	const { versionId } = resolveReaderSource(bookId, searchParams.get('version'), bookData.source)
+	const version = versionId ? book?.gradedVersions?.find((v) => v.id === versionId) : undefined
+	const bookLevel = version ? [{ level: version.level, status: version.status }] : []
 
-	const bookProgress = userId ? (progressMap[bookId]?.progress ?? 0) : 0
-	const currentPage = userId ? (progressMap[bookId]?.currentPage ?? 0) : 0
+	const currentPageInfo = pageInfo?.bookId === bookId ? pageInfo : null
 
 	const handleExit = () => {
 		const cameFromBookPage = (location.state as { fromBookPage?: boolean } | null)?.fromBookPage
@@ -48,13 +47,11 @@ const ReaderModeHeader: React.FC<ReaderModeHeaderProps> = ({ bookId, sidebarWidt
 					Exit
 				</Button>
 				<div className="left-1/2 absolute text-center leading-tight -translate-x-1/2 pointer-events-none">
-					{bookText && (
-						<>
-							<Title titleType="h5">{bookText.title}</Title>
-							<span className="block font-medium text-ink-muted text-xs">
-								Page {currentPage + 1} / {totalPages}
-							</span>
-						</>
+					{book && <Title titleType="h5">{book.title}</Title>}
+					{currentPageInfo && (
+						<span className="block font-medium text-ink-muted text-xs">
+							Page {currentPageInfo.currentPage} / {currentPageInfo.totalPages}
+						</span>
 					)}
 				</div>
 				{bookLevel.length > 0 && (
@@ -62,7 +59,7 @@ const ReaderModeHeader: React.FC<ReaderModeHeaderProps> = ({ bookId, sidebarWidt
 				)}
 			</div>
 			<CustomProgress
-				progress={bookProgress}
+				progress={bookData.progress}
 				variant="readingProgressInHeader"
 				isStaticStyle
 				classNames="absolute bottom-0 left-6 right-6"

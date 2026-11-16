@@ -7,7 +7,7 @@ import WordTitle from '../shared/WordTitle'
 
 interface VocabularyCardInVerticalListProps {
 	word: VocabularyListItem
-	onRemove: (bookId: string, word: string) => void
+	onRemove: (id: string) => void
 }
 
 const VocabularyCardInVerticalList: React.FC<VocabularyCardInVerticalListProps> = ({
@@ -17,7 +17,7 @@ const VocabularyCardInVerticalList: React.FC<VocabularyCardInVerticalListProps> 
 	<div className="flex flex-col mb-6 p-6 card">
 		<div className="flex justify-between items-start gap-4">
 			<WordTitle word={word.word} language={word.language} />
-			<RemoveWordButton word={word.word} onClick={() => onRemove(word.bookId, word.word)}>
+			<RemoveWordButton word={word.word} onClick={() => onRemove(word.id)}>
 				Remove
 			</RemoveWordButton>
 		</div>

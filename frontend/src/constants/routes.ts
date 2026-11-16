@@ -23,5 +23,7 @@ export type Route = (typeof ROUTES)[keyof typeof ROUTES]
 
 export const ROUTE_PATHS = {
 	bookPage: (bookId: string | number) => `/books/${bookId}`,
-	readerPage: (bookId: string | number) => `/reader/${bookId}`,
+	// Без versionId читалка откроет текст, на котором пользователь остановился
+	readerPage: (bookId: string | number, versionId?: string | null) =>
+		versionId ? `/reader/${bookId}?version=${versionId}` : `/reader/${bookId}`,
 }

@@ -7,7 +7,7 @@ import WordTitle from '../shared/WordTitle'
 
 interface VocabularyCardInLargeGridProps {
 	word: VocabularyListItem
-	onRemove: (bookId: string, word: string) => void
+	onRemove: (id: string) => void
 }
 
 const VocabularyCardInLargeGrid: React.FC<VocabularyCardInLargeGridProps> = ({
@@ -17,7 +17,7 @@ const VocabularyCardInLargeGrid: React.FC<VocabularyCardInLargeGridProps> = ({
 	<div className="flex flex-col p-6 card">
 		<div className="flex justify-between items-start gap-3">
 			<WordTitle word={word.word} language={word.language} />
-			<RemoveWordButton word={word.word} onClick={() => onRemove(word.bookId, word.word)} />
+			<RemoveWordButton word={word.word} onClick={() => onRemove(word.id)} />
 		</div>
 		{word.sentence ? (
 			<p className="mt-2 mb-5 text-ink-soft leading-relaxed">

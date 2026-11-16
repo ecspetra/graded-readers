@@ -1,34 +1,77 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-export interface Word {
+// Слова, сохранённые старыми версиями приложения в браузере. Теперь словарь
+// хранится на сервере: такие слова один раз отправляются туда (useSyncLegacyVocabulary)
+export interface LegacyWord {
+	bookId: string
 	word: string
 	sentence: string
 }
 
+// Источник текста в прогрессе: id версии или ORIGINAL_TEXT_SOURCE для оригинала книги
+export const ORIGINAL_TEXT_SOURCE = 'original'
+
 export interface BookData {
+	// Доля прочитанного текста, 0..1
 	progress: number
-	currentPage: number
-	newWords: Word[]
+	// Номер текущей страницы, с 1. Страницы собирает бэкенд по ровно N слов,
+	// поэтому номер не зависит от размера шрифта и устройства.
+	page: number
+	// Из какого текста позиция: у оригинала и у каждой версии свои блоки
+	source: string
 }
 
-// Handles backward-compat with persisted string[] from older versions
-const normalizeWords = (words: Array<Word | string>): Word[] =>
-	words.map((w) => (typeof w === 'string' ? { word: w, sentence: '' } : w))
+export interface ReaderPosition {
+	progress: number
+	page: number
+	source: string
+}
+
+// Номер страницы в читалке нужен шапке, но зависит от шрифта и не сохраняется
+export interface ReaderPageInfo {
+	bookId: string
+	currentPage: number
+	totalPages: number
+}
+
+export const EMPTY_BOOK_DATA: BookData = {
+	progress: 0,
+	page: 1,
+	source: ORIGINAL_TEXT_SOURCE,
+}
+
+// Совместимость с данными старых версий приложения: позиция в другом формате
+// (currentPage, blockIndex) сбрасывается, слова переносятся в pendingWords (см. migrate)
+
+export const getBookData = (
+	progressMap: Record<string, Partial<BookData>>,
+	bookId: string,
+): BookData => {
+	const saved = progressMap[bookId]
+	if (!saved) return EMPTY_BOOK_DATA
+	return {
+		progress: saved.progress ?? 0,
+		page: saved.page ?? 1,
+		source: saved.source ?? ORIGINAL_TEXT_SOURCE,
+	}
+}
 
 interface ReaderState {
 	userId: string | null
 
 	currentBookId: string | null
 	progressMap: Record<string, BookData>
+	pageInfo: ReaderPageInfo | null
+	pendingWords: LegacyWord[]
 
 	isReading: boolean
 	sessionStart: number | null
 
-	openBook: (bookId: string) => Promise<void>
-	setProgress: (bookId: string, progress: number, page: number) => void
-	addWord: (bookId: string, word: string, sentence?: string) => void
-	removeWord: (bookId: string, word: string) => void
+	openBook: (bookId: string) => void
+	setPosition: (bookId: string, position: ReaderPosition) => void
+	setPageInfo: (pageInfo: ReaderPageInfo | null) => void
+	clearPendingWords: () => void
 
 	startSession: () => void
 	stopSession: () => void
@@ -39,7 +82,7 @@ interface ReaderState {
 	closeVocabulary: () => void
 	toggleVocabulary: () => void
 
-	setUserId: (userId: string) => void
+	setUserId: (userId: string | null) => void
 }
 
 export const useReaderStore = create<ReaderState>()(
@@ -49,6 +92,8 @@ export const useReaderStore = create<ReaderState>()(
 
 			currentBookId: null,
 			progressMap: {},
+			pageInfo: null,
+			pendingWords: [],
 
 			isReading: false,
 			sessionStart: null,
@@ -58,95 +103,39 @@ export const useReaderStore = create<ReaderState>()(
 
 				// Пока что просто очищаем локальные данные при смене пользователя
 				// (в будущем здесь можно будет делать merge с сервером)
-				if (prevUserId && prevUserId !== userId) {
+				if (prevUserId && userId && prevUserId !== userId) {
 					set({
 						progressMap: {},
 						currentBookId: null,
+						pendingWords: [],
 					})
 				}
 
 				set({ userId })
 			},
 
-			openBook: async (bookId: string) => {
+			openBook: (bookId) => {
 				set({ currentBookId: bookId })
 
 				const { progressMap } = get()
-
 				if (!progressMap[bookId]) {
-					set({
-						progressMap: {
-							...progressMap,
-							[bookId]: {
-								progress: 0,
-								currentPage: 0,
-								newWords: [],
-							},
-						},
-					})
+					set({ progressMap: { ...progressMap, [bookId]: EMPTY_BOOK_DATA } })
 				}
 			},
 
-			setProgress: (bookId, progress, page) => {
+			setPosition: (bookId, position) => {
 				const { progressMap } = get()
-
-				const current = progressMap[bookId] || {
-					progress: 0,
-					currentPage: 0,
-					newWords: [],
-				}
-
 				set({
 					progressMap: {
 						...progressMap,
-						[bookId]: {
-							...current,
-							progress,
-							currentPage: page,
-						},
+						[bookId]: { ...getBookData(progressMap, bookId), ...position },
 					},
 				})
 			},
 
-			addWord: (bookId, word, sentence = '') => {
-				const { progressMap } = get()
+			setPageInfo: (pageInfo) => set({ pageInfo }),
 
-				const capitalizedWord = word.charAt(0).toUpperCase() + word.slice(1)
-
-				const current = progressMap[bookId]
-				if (!current) return
-
-				const words = normalizeWords(current.newWords)
-				if (words.some((e) => e.word === capitalizedWord)) return
-
-				set({
-					progressMap: {
-						...progressMap,
-						[bookId]: {
-							...current,
-							newWords: [...words, { word: capitalizedWord, sentence }],
-						},
-					},
-				})
-			},
-
-			removeWord: (bookId, word) => {
-				const { progressMap } = get()
-
-				const current = progressMap[bookId]
-				if (!current) return
-
-				const words = normalizeWords(current.newWords)
-				set({
-					progressMap: {
-						...progressMap,
-						[bookId]: {
-							...current,
-							newWords: words.filter((e) => e.word !== word),
-						},
-					},
-				})
-			},
+			clearPendingWords: () => set({ pendingWords: [] }),
 
 			startSession: () => {
 				if (!get().isReading) {
@@ -167,17 +156,7 @@ export const useReaderStore = create<ReaderState>()(
 
 			resetBook: (bookId) => {
 				const { progressMap } = get()
-
-				set({
-					progressMap: {
-						...progressMap,
-						[bookId]: {
-							progress: 0,
-							currentPage: 0,
-							newWords: [],
-						},
-					},
-				})
+				set({ progressMap: { ...progressMap, [bookId]: EMPTY_BOOK_DATA } })
 			},
 
 			isVocabularyOpen: false,
@@ -187,12 +166,37 @@ export const useReaderStore = create<ReaderState>()(
 		}),
 		{
 			name: 'reader-storage',
+			version: 1,
 
 			// пока просто сохраняем прогресс книг
 			partialize: (state) => ({
 				progressMap: state.progressMap,
 				userId: state.userId,
+				pendingWords: state.pendingWords,
 			}),
+
+			// v0 -> v1: слова лежали в progressMap[bookId].newWords (строками или
+			// объектами). Переносим их в pendingWords, чтобы отправить на сервер
+			migrate: (persisted, version) => {
+				const state = (persisted ?? {}) as {
+					progressMap?: Record<string, { newWords?: Array<string | { word: string; sentence?: string }> }>
+				}
+				if (version >= 1 || !state.progressMap) return persisted as ReaderState
+
+				const pendingWords: LegacyWord[] = []
+				const progressMap: Record<string, unknown> = {}
+				Object.entries(state.progressMap).forEach(([bookId, { newWords = [], ...rest }]) => {
+					newWords.forEach((w) =>
+						pendingWords.push(
+							typeof w === 'string'
+								? { bookId, word: w, sentence: '' }
+								: { bookId, word: w.word, sentence: w.sentence ?? '' },
+						),
+					)
+					progressMap[bookId] = rest
+				})
+				return { ...state, progressMap, pendingWords } as unknown as ReaderState
+			},
 		},
 	),
 )

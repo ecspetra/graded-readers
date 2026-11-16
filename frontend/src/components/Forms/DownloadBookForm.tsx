@@ -51,7 +51,7 @@ const DownloadBookForm: React.FC<DownloadBookFormProps> = ({ book, gradedVersion
 	const handleDownloadClick = () => runGuarded(requireAuthAndVerifiedEmail, handleDownload)
 
 	const handleStartReading = () => {
-		navigate(ROUTE_PATHS.readerPage(book.id))
+		navigate(ROUTE_PATHS.readerPage(book.id, gradedVersionId))
 	}
 
 	const handleGoToBookPage = () => {

@@ -116,6 +116,12 @@ RASTER_IMAGE_TYPES = {
 }
 DOCUMENT_TYPES = {"application/xhtml+xml", "text/html", "application/xml", "text/xml"}
 
+# Print page numbers set as headings ("Page 12", "p. 12", "Страница 12"): the
+# reader has its own pages, so these are noise
+PRINT_PAGE_HEADING = re.compile(
+    r"^(?:page|pg\.?|p\.|pages?|página|pagina|seite|страница|стр\.?)\s*[\divxlcdm]+\.?$",
+    re.IGNORECASE,
+)
 DOUBLE_BREAK = re.compile(r"(?:<br\s*/?>\s*){2,}", re.IGNORECASE)
 WHITESPACE = re.compile(r"\s+")
 SENTENCE = re.compile(r"[^.!?…]+(?:[.!?…]+[\"'”’»)\]]*|$)\s*")  # noqa: RUF001
@@ -233,6 +239,11 @@ def _split_long_text(text: str) -> list[str]:
     return chunks
 
 
+def _is_page_break(tag: Tag) -> bool:
+    epub_type = str(tag.get("epub:type", "")).split()
+    return "pagebreak" in epub_type or tag.get("role") == "doc-pagebreak"
+
+
 def _local_name(element: etree._Element) -> str:
     tag = element.tag
     return etree.QName(tag).localname if isinstance(tag, str) else ""
@@ -253,6 +264,8 @@ class _EpubReader:
         self.anchors: dict[tuple[str, str], int] = {}
         self.manifest: dict[str, _ManifestItem] = {}
         self.current_document = ""
+        # Spine document of each block (parallel to self.blocks)
+        self.block_documents: list[str] = []
 
     # Archive access
 
@@ -513,9 +526,69 @@ class _EpubReader:
         if data is None:
             return
         soup = BeautifulSoup(data, HTML_PARSER)
+        # Print page-break markers sometimes carry the page number as text
+        # right inside a paragraph
+        for marker in soup.find_all(_is_page_break):
+            marker.decompose()
         root = soup.body or soup.find("html") or soup
         if isinstance(root, Tag):
             self._walk(root)
+        self.block_documents.extend(
+            [path] * (len(self.blocks) - len(self.block_documents)),
+        )
+
+    def _drop_running_headings(self) -> None:
+        """Remove print leftovers: page-number headings and running headers.
+
+        A running header is a heading repeated at the top of several spine
+        documents (e.g. the book title before every chapter file); only its
+        first occurrence is kept.
+        """
+        keep = [True] * len(self.blocks)
+        seen_leading: set[str] = set()
+        previous_document = None
+        in_leading_run = False
+        for index, block in enumerate(self.blocks):
+            document = self.block_documents[index]
+            if document != previous_document:
+                previous_document = document
+                in_leading_run = True
+            if block.type != HEADING:
+                if block.type == PARAGRAPH:
+                    in_leading_run = False
+                continue
+
+            text = _plain_text(block.html)
+            if PRINT_PAGE_HEADING.match(text):
+                keep[index] = False
+            elif in_leading_run:
+                key = text.casefold()
+                if key in seen_leading:
+                    keep[index] = False
+                seen_leading.add(key)
+
+        if all(keep):
+            return
+
+        # Map old block indexes to new ones; a removed block's anchors and
+        # document starts point at the next kept block
+        new_index = [0] * (len(self.blocks) + 1)
+        count = 0
+        for index, kept in enumerate(keep):
+            new_index[index] = count
+            count += kept
+        new_index[len(self.blocks)] = count
+
+        self.blocks = [
+            block for block, kept in zip(self.blocks, keep, strict=True) if kept
+        ]
+        self.block_documents = [
+            doc for doc, kept in zip(self.block_documents, keep, strict=True) if kept
+        ]
+        self.document_starts = {
+            path: new_index[index] for path, index in self.document_starts.items()
+        }
+        self.anchors = {key: new_index[index] for key, index in self.anchors.items()}
 
     # Table of contents
 
@@ -616,6 +689,7 @@ class _EpubReader:
         spine, nav_path, ncx_path = self._read_package()
         for path in spine:
             self._parse_document(path)
+        self._drop_running_headings()
 
         # A trailing divider carries no meaning
         while self.blocks and self.blocks[-1].type == DIVIDER:

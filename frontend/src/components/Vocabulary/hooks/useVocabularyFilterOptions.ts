@@ -1,37 +1,26 @@
 import { useMemo } from 'react'
 import { getLanguageName } from '../../../handlers/languageHandlers'
-import { useReaderStore } from '../../../store/useReaderStore'
-import { type BookListItem } from '../../../types/book'
+import { useVocabularyStats } from './useVocabularyStats'
 
-export const useVocabularyFilterOptions = (books: BookListItem[] = []) => {
-	const progressMap = useReaderStore((s) => s.progressMap)
+// В фильтрах только те книги и языки, в которых есть сохранённые слова
+export const useVocabularyFilterOptions = () => {
+	const { books, languages } = useVocabularyStats()
 
-	const bookOptions = useMemo(() => {
-		const readBooks = Object.keys(progressMap)
-			.map((id) => books.find((b) => String(b.id) === id))
-			.filter(Boolean)
-		return [
+	const bookOptions = useMemo(
+		() => [
 			{ value: 'all', label: 'All Books' },
-			...readBooks.map((b) => ({ value: String(b!.id), label: b!.title })),
-		]
-	}, [progressMap, books])
+			...books.map((b) => ({ value: b.id, label: b.title })),
+		],
+		[books],
+	)
 
-	const languageOptions = useMemo(() => {
-		const codes = Array.from(
-			new Set(
-				Object.keys(progressMap)
-					.map((id) => books.find((b) => String(b.id) === id)?.language)
-					.filter((code): code is string => Boolean(code)),
-			),
-		)
-		return [
+	const languageOptions = useMemo(
+		() => [
 			{ value: 'all', label: 'All Languages' },
-			...codes.map((code) => ({
-				value: code,
-				label: getLanguageName(code, [code]),
-			})),
-		]
-	}, [progressMap, books])
+			...languages.map((code) => ({ value: code, label: getLanguageName(code, [code]) })),
+		],
+		[languages],
+	)
 
 	return { bookOptions, languageOptions }
 }

@@ -1,5 +1,4 @@
 import { matchPath } from 'react-router-dom'
-import { EXAMPLE_EPUB_TEXT } from '../../config/exampleEPUBText'
 import { ROUTES } from '../../constants/routes'
 import { LIBRARY_LIST_TITLES } from './Header.constants'
 
@@ -11,9 +10,6 @@ export const getRouteParamId = (pathname: string, routeTemplate: string): string
 
 export const doesPathMatchRoute = (pathname: string, route: string): boolean =>
 	Boolean(matchPath(route, pathname))
-
-export const getExampleBookById = (bookId: string | null) =>
-	bookId ? (EXAMPLE_EPUB_TEXT.find((book) => book.id === bookId) ?? null) : null
 
 interface GetActiveSectionTitleParams {
 	pathname: string

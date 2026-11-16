@@ -28,12 +28,13 @@ export const useReadingOptions = (gradedVersions: GradedVersion[]) => {
 		setSelectedLevel(levels[0] ?? '')
 	}
 
+	const selectedVersion = completedVersions.find(
+		(v) => v.language === selectedLanguage && v.level === selectedLevel,
+	)
+
 	const handleDownload = () => {
-		const version = completedVersions.find(
-			(v) => v.language === selectedLanguage && v.level === selectedLevel,
-		)
-		if (!version) return
-		window.open(version.file, '_blank')
+		if (!selectedVersion) return
+		window.open(selectedVersion.file, '_blank')
 	}
 
 	return {
@@ -44,5 +45,6 @@ export const useReadingOptions = (gradedVersions: GradedVersion[]) => {
 		levelOptions,
 		handleLanguageChange,
 		handleDownload,
+		selectedVersionId: selectedVersion?.id ?? null,
 	}
 }

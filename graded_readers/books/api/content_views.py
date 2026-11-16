@@ -1,6 +1,7 @@
 """Reader endpoints: parsed book text as a flat stream of blocks.
 
 GET {source}/content/                         -> status, totals, table of contents
+GET {source}/content/pages/{number}/          -> one page (exactly N words)
 GET {source}/content/blocks/?from=0&limit=50  -> blocks [from, from + limit)
 
 where {source} is /api/books/{id} (original text) or
@@ -26,6 +27,7 @@ from graded_readers.books.models import GradedVersion
 
 from .serializers import BookContentSerializer
 from .serializers import BookTextBlockSerializer
+from .serializers import BookTextPageSerializer
 
 if TYPE_CHECKING:
     from rest_framework.request import Request
@@ -96,6 +98,26 @@ class BookContentActionsMixin:
         if _not_modified(request, etag):
             return _with_etag(Response(status=status.HTTP_304_NOT_MODIFIED), etag)
         return _with_etag(Response(BookContentSerializer(content).data), etag)
+
+    @action(detail=True, methods=["get"], url_path=r"content/pages/(?P<number>\d+)")
+    def text_page(self, request: Request, pk=None, number: str = "1") -> Response:
+        content = self._get_content()
+        if content.status != ConversionStatus.DONE:
+            return Response(
+                {"detail": "The text is not ready yet.", "status": content.status},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        etag = f'"{content.source_hash}-{content.parsed_at.timestamp()}-p{number}"'
+        if _not_modified(request, etag):
+            return _with_etag(Response(status=status.HTTP_304_NOT_MODIFIED), etag)
+
+        page = content.pages.filter(number=int(number)).first()
+        if page is None:
+            msg = "No such page."
+            raise NotFound(msg)
+        data = {**BookTextPageSerializer(page).data, "total_pages": content.total_pages}
+        return _with_etag(Response(data), etag)
 
     @action(detail=True, methods=["get"], url_path="content/blocks")
     def text_blocks(self, request: Request, pk=None) -> Response:

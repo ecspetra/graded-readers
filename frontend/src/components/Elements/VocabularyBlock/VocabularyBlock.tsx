@@ -1,35 +1,37 @@
 import * as Popover from '@radix-ui/react-popover'
 import React, { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { useReaderStore, type Word } from '../../../store/useReaderStore'
+import { useReaderStore } from '../../../store/useReaderStore'
+import { useBookVocabulary } from '../../Vocabulary/hooks/useBookVocabulary'
+import { useVocabularyMutations } from '../../Vocabulary/hooks/useVocabularyMutations'
 import Button from '../Button/Button'
 import CloseIcon from '../SVGElements/CloseIcon'
 import EmptyVocabularyImage from '../SVGElements/EmptyVocabularyListImage'
 import VocabularyIcon from '../SVGElements/VocabularyIcon'
 
-interface VocabularyBlockProps {
-	newWords: Word[]
-}
-
-const VocabularyBlock: React.FC<VocabularyBlockProps> = ({ newWords }) => {
+const VocabularyBlock: React.FC = () => {
 	const { bookId } = useParams<{ bookId: string }>()
-	const { removeWord, isVocabularyOpen, openVocabulary, closeVocabulary } = useReaderStore()
+	const { isVocabularyOpen, openVocabulary, closeVocabulary } = useReaderStore()
+	const { words: newWords, isLoading } = useBookVocabulary(bookId)
+	const { removeWord } = useVocabularyMutations()
 
 	const blockRef = useRef<HTMLDivElement | null>(null)
 	const listRef = useRef<HTMLDivElement | null>(null)
 	const [isScrollEnd, setIsScrollEnd] = useState(false)
 	const [isBadgeBumping, setIsBadgeBumping] = useState(false)
-	const prevWordsCountRef = useRef(newWords.length)
+	// null до первой загрузки: приход слов с сервера не считается добавлением
+	const prevWordsCountRef = useRef<number | null>(null)
 
 	useEffect(() => {
-		if (newWords.length > prevWordsCountRef.current) {
+		if (isLoading) return
+		if (prevWordsCountRef.current !== null && newWords.length > prevWordsCountRef.current) {
 			setIsBadgeBumping(true)
 			const timeout = setTimeout(() => setIsBadgeBumping(false), 400)
 			prevWordsCountRef.current = newWords.length
 			return () => clearTimeout(timeout)
 		}
 		prevWordsCountRef.current = newWords.length
-	}, [newWords.length])
+	}, [newWords.length, isLoading])
 
 	useEffect(() => {
 		if (!listRef.current) return
@@ -93,9 +95,9 @@ const VocabularyBlock: React.FC<VocabularyBlockProps> = ({ newWords }) => {
 								ref={listRef}
 								className={`flex flex-col divide-y max-h-72 overflow-y-auto divide-line-strong`}
 							>
-								{newWords.map((word, index) => (
+								{newWords.map((word) => (
 									<div
-										key={index}
+										key={word.id}
 										className="group relative flex items-start gap-2 hover:bg-accent/4 px-4 py-2.5 transition-colors"
 									>
 										<span className="block flex-none self-stretch bg-gradient-to-b from-blush-pink to-accent mt-0.5 rounded-full w-1" />
@@ -108,7 +110,8 @@ const VocabularyBlock: React.FC<VocabularyBlockProps> = ({ newWords }) => {
 											)}
 										</div>
 										<button
-											onClick={() => removeWord(bookId!, word.word)}
+											onClick={() => removeWord(word.id)}
+											aria-label={`Remove “${word.word}” from vocabulary`}
 											className="flex flex-none justify-center items-center hover:bg-slate-blue/8 opacity-0 group-hover:opacity-100 rounded-lg size-6 transition-opacity"
 										>
 											<CloseIcon color="var(--ink-muted)" classNames="size-3.5" />

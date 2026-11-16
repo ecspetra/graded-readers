@@ -4,7 +4,7 @@ import VocabularyCard from './VocabularyCard/VocabularyCard'
 
 interface VocabularyGridProps {
 	filtered: VocabularyListItem[]
-	onRemove: (bookId: string, word: string) => void
+	onRemove: (id: string) => void
 	layout: VocabularyListLayout
 	showLanguage?: boolean
 }
@@ -18,7 +18,7 @@ const VocabularyGrid: React.FC<VocabularyGridProps> = ({
 	const getVocabularyCard = (layout: VocabularyListLayout) => {
 		return filtered.map((word) => (
 			<VocabularyCard
-				key={`${word.bookId}-${word.word}`}
+				key={word.id}
 				word={word}
 				layout={layout}
 				onRemove={onRemove}

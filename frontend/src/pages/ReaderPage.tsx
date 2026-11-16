@@ -1,51 +1,116 @@
-import { useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { useParams, useSearchParams } from 'react-router-dom'
 import BookText from '../components/Elements/BookText/BookText'
+import Button from '../components/Elements/Button/Button'
 import Pagination from '../components/Elements/Pagination/Pagination'
 import ReaderSettingsPopover from '../components/Elements/ReaderSettingsPopover/ReaderSettingsPopover'
+import Loader from '../components/Elements/SVGElements/Loader'
 import VocabularyBlock from '../components/Elements/VocabularyBlock/VocabularyBlock'
-import { EXAMPLE_EPUB_TEXT } from '../config/exampleEPUBText'
-import { type BookData, useReaderStore } from '../store/useReaderStore'
+import Title from '../components/Title/Title'
+import { getSourceKey, resolveReaderSource } from '../handlers/readerSource'
+import { useBookText } from '../hooks/useBookText'
+import { getBookData, useReaderStore } from '../store/useReaderStore'
 
 const PAGE_TRANSITION_MS = 150
 
+const CENTERED_LOADER_CLASSES =
+	'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full'
+
+const ReaderMessage: React.FC<{ title: string; text?: string; onRetry?: () => void }> = ({
+	title,
+	text,
+	onRetry,
+}) => (
+	<div className="flex flex-col flex-1 justify-center items-center mx-auto mt-10 max-w-xl text-center">
+		<Title titleType="h4">{title}</Title>
+		{text && <p className="mb-6 font-medium text-ink-muted">{text}</p>}
+		{onRetry && (
+			<Button buttonType="default" onClick={onRetry}>
+				Try again
+			</Button>
+		)}
+	</div>
+)
+
 const ReaderPage = () => {
-	const { bookId } = useParams<{ bookId: string }>()
-	const [pageIndex, setPageIndex] = useState(0)
+	const { bookId = '' } = useParams<{ bookId: string }>()
+	const [searchParams] = useSearchParams()
+	const versionParam = searchParams.get('version')
+
+	const { openBook, setPosition, setPageInfo, startSession, stopSession } =
+		useReaderStore()
+
+	// Источник и стартовая позиция фиксируются при открытии книги: дальше их
+	// меняет только сама читалка, а не обновления стора
+	const source = useMemo(
+		() =>
+			resolveReaderSource(
+				bookId,
+				versionParam,
+				getBookData(useReaderStore.getState().progressMap, bookId).source,
+			),
+		[bookId, versionParam],
+	)
+	const sourceKey = getSourceKey(source)
+
+	const [pageNumber, setPageNumber] = useState(() => {
+		const saved = getBookData(useReaderStore.getState().progressMap, bookId)
+		// Позиция из другой версии текста здесь не имеет смысла
+		return saved.source === sourceKey ? saved.page : 1
+	})
 	const [fontSize, setFontSize] = useState(18)
 	const [isPageVisible, setIsPageVisible] = useState(true)
-	const sentinelRef = useRef<HTMLDivElement | null>(null)
 
-	const { userId, openBook, setProgress, startSession, stopSession, progressMap } = useReaderStore()
-
-	const bookProgress: BookData =
-		userId && bookId
-			? (progressMap[bookId] ?? { progress: 0, currentPage: 0, newWords: [] })
-			: { progress: 0, currentPage: 0, newWords: [] }
-
-	const bookText = EXAMPLE_EPUB_TEXT.find((example) => example.id === bookId)
-	const totalPages = bookText?.pages.length ?? 0
-	const currentPage = pageIndex + 1
+	const {
+		meta,
+		page,
+		pageNumber: currentPage,
+		totalPages,
+		isMetaLoading,
+		isMissing,
+		isError,
+		retry,
+	} = useBookText(source, pageNumber)
 
 	useEffect(() => {
-		if (bookId) openBook(bookId)
+		if (!bookId) return
+		openBook(bookId)
 		startSession()
 		return () => stopSession()
-	}, [bookId])
+	}, [bookId, openBook, startSession, stopSession])
 
+	// Номер страницы для шапки читалки
+	const isPageShown = Boolean(page)
 	useEffect(() => {
-		if (bookProgress.currentPage !== undefined && totalPages > 0) {
-			setPageIndex(Math.min(bookProgress.currentPage, totalPages - 1))
-		}
-	}, [bookProgress.currentPage, totalPages])
+		if (isPageShown) setPageInfo({ bookId, currentPage, totalPages })
+	}, [bookId, isPageShown, currentPage, totalPages, setPageInfo])
+	useEffect(() => () => setPageInfo(null), [setPageInfo])
 
-	const handlePageChange = (page: number) => {
-		const newIndex = page - 1
+	const savePosition = (targetPage: number) => {
+		if (!meta || !meta.totalPages) return
+		// Доля прочитанного — слова до конца страницы от всех слов книги
+		const wordsRead = targetPage * meta.wordsPerPage
+		const progress =
+			targetPage >= meta.totalPages || !meta.totalWords
+				? 1
+				: Math.min(1, wordsRead / meta.totalWords)
+		setPosition(bookId, { page: targetPage, source: sourceKey, progress })
+	}
+
+	// При первом показе текста запоминаем, что книгу начали читать в этой версии
+	useEffect(() => {
+		if (isPageShown) savePosition(currentPage)
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [isPageShown, sourceKey])
+
+	const handlePageChange = (target: number) => {
+		if (!totalPages || target < 1 || target > totalPages || target === currentPage) return
+
 		setIsPageVisible(false)
 		window.scrollTo({ top: 0, behavior: 'smooth' })
 		setTimeout(() => {
-			setPageIndex(newIndex)
-			setProgress(bookId!, page / totalPages, newIndex)
+			setPageNumber(target)
+			savePosition(target)
 			setIsPageVisible(true)
 		}, PAGE_TRANSITION_MS)
 	}
@@ -66,28 +131,58 @@ const ReaderPage = () => {
 		}
 		window.addEventListener('keydown', handleKeyDown)
 		return () => window.removeEventListener('keydown', handleKeyDown)
-	}, [currentPage, totalPages])
+	})
 
-	if (!bookText) return null
-
-	const page = bookText.pages[pageIndex]
+	if (isMissing) {
+		return (
+			<ReaderMessage
+				title="Text is not available"
+				text="This book has no readable text yet."
+			/>
+		)
+	}
+	if (isError) {
+		return (
+			<ReaderMessage
+				title="Couldn’t load the book"
+				text="Check your connection and try again."
+				onRetry={retry}
+			/>
+		)
+	}
+	if (meta?.status === 'failed') {
+		return (
+			<ReaderMessage
+				title="This book couldn’t be prepared for reading"
+				text={meta.error || 'The EPUB file could not be read.'}
+			/>
+		)
+	}
+	if (meta && meta.status !== 'done') {
+		return (
+			<ReaderMessage
+				title="Preparing the text…"
+				text="The book is being prepared for reading. This page will update automatically."
+			/>
+		)
+	}
+	if (isMetaLoading || !page) return <Loader classNames={CENTERED_LOADER_CLASSES} />
 
 	return (
 		<>
-			<div className="flex flex-col flex-1 mx-auto mt-10 max-w-3xl">
+			<div className="flex flex-col flex-1 mx-auto mt-10 w-full max-w-3xl">
 				<div
 					className={`transition-opacity duration-150 ${
 						isPageVisible ? 'opacity-100' : 'opacity-0'
 					}`}
 				>
-					<BookText content={page.content} fontSize={fontSize} />
+					<BookText content={page.html} fontSize={fontSize} />
 				</div>
 				<Pagination current={currentPage} total={totalPages} onChange={handlePageChange} />
-				<div ref={sentinelRef} className="h-px" />
 			</div>
 			<div className="right-8 bottom-8 z-10 fixed flex flex-col items-end gap-3 transition-[bottom] duration-300">
 				<ReaderSettingsPopover fontSize={fontSize} onFontSizeChange={setFontSize} />
-				<VocabularyBlock newWords={bookProgress.newWords} />
+				<VocabularyBlock />
 			</div>
 		</>
 	)

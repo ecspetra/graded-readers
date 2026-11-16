@@ -54,7 +54,10 @@ class TestContentMeta:
             "title": "Chapter One",
             "level": 1,
             "block_index": 1,
+            "page": 1,
         }
+        assert response.data["total_pages"] == 1
+        assert response.data["total_words"] == 6
         assert response["ETag"]
 
     def test_not_modified_with_etag(self, client, user):
@@ -151,6 +154,63 @@ class TestContentBlocks:
         # session/user + book + content + blocks
         with django_assert_max_num_queries(5):
             client.get(f"/api/books/{book.id}/content/blocks/")
+
+
+class TestContentPages:
+    @pytest.fixture(autouse=True)
+    def _small_pages(self, settings):
+        settings.BOOK_PAGE_WORDS = 2
+
+    def test_returns_one_page(self, client, user):
+        book = parsed_book(user)
+
+        response = client.get(f"/api/books/{book.id}/content/pages/2/")
+
+        assert response.status_code == 200
+        assert response.data == {
+            "number": 2,
+            "html": "<p>Second one.</p>",
+            "word_count": 2,
+            "total_pages": 3,
+        }
+        assert response["ETag"]
+
+    def test_page_out_of_range_is_404(self, client, user):
+        book = parsed_book(user)
+
+        assert client.get(f"/api/books/{book.id}/content/pages/0/").status_code == 404
+        assert client.get(f"/api/books/{book.id}/content/pages/4/").status_code == 404
+
+    def test_not_ready_is_409(self, client, user):
+        book = make_book(user)
+        get_or_create_content(book)
+
+        response = client.get(f"/api/books/{book.id}/content/pages/1/")
+
+        assert response.status_code == 409
+
+    def test_other_users_book_is_404(self, client):
+        book = parsed_book(UserFactory.create())
+
+        assert client.get(f"/api/books/{book.id}/content/pages/1/").status_code == 404
+
+    def test_graded_version_page(self, client, user):
+        version = GradedVersion.objects.create(
+            book=make_book(user),
+            language="en",
+            level="A2",
+            file=SimpleUploadedFile(
+                "a2.epub",
+                make_epub([("a.xhtml", xhtml("<p>One two three.</p>"))]),
+            ),
+        )
+        parse_content(get_or_create_content(version))
+
+        first = client.get(f"/api/graded-versions/{version.id}/content/pages/1/")
+        second = client.get(f"/api/graded-versions/{version.id}/content/pages/2/")
+
+        assert first.data["html"] == "<p>One two</p>"
+        assert second.data["html"] == '<p data-continued="">three.</p>'
 
 
 class TestAccess:

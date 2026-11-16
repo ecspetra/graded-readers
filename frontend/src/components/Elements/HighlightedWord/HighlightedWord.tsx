@@ -1,6 +1,7 @@
 import React from 'react'
 import { useParams } from 'react-router-dom'
-import { useReaderStore } from '../../../store/useReaderStore'
+import { useBookVocabulary } from '../../Vocabulary/hooks/useBookVocabulary'
+import { useVocabularyMutations } from '../../Vocabulary/hooks/useVocabularyMutations'
 import Button from '../Button/Button'
 import CustomPopover from '../CustomPopover/CustomPopover'
 import DeleteIcon from '../SVGElements/DeleteIcon'
@@ -12,24 +13,23 @@ interface HighlightedWordProps {
 }
 
 const HighlightedWord: React.FC<HighlightedWordProps> = ({ word, sentence = '' }) => {
-	const { addWord, removeWord, userId, progressMap } = useReaderStore()
 	const { bookId } = useParams<{ bookId: string }>()
+	// Один запрос на книгу: React Query делит его между всеми словами страницы
+	const { words } = useBookVocabulary(bookId)
+	const { addWord, removeWord } = useVocabularyMutations()
 
 	const cleanedWord = word.replace(/[^\p{L}\p{M}\p{N}'-]+/gu, '')
-	const wordsForBook = userId && bookId ? progressMap[bookId]?.newWords || [] : []
 	const capitalizedClean = cleanedWord.charAt(0).toUpperCase() + cleanedWord.slice(1)
 
-	const isAddedToVocabulary = wordsForBook.some((e) => {
-		const w = typeof e === 'string' ? e : (e as { word: string }).word
-		return w === capitalizedClean
-	})
+	// Сервер считает «Casa» и «casa» одним словом, здесь так же
+	const savedWord = words.find((e) => e.word.toLowerCase() === cleanedWord.toLowerCase())
 
 	const handleAddToVocabulary = () => {
-		if (cleanedWord && bookId) addWord(bookId, cleanedWord, sentence)
+		if (cleanedWord && bookId) addWord({ bookId, word: cleanedWord, sentence })
 	}
 
 	const handleRemoveFromVocabulary = () => {
-		if (bookId) removeWord(bookId, capitalizedClean)
+		if (savedWord) removeWord(savedWord.id)
 	}
 
 	return (
@@ -37,7 +37,7 @@ const HighlightedWord: React.FC<HighlightedWordProps> = ({ word, sentence = '' }
 			content={
 				<>
 					<span className="block mb-1 font-semibold text-lg">{capitalizedClean}</span>
-					{isAddedToVocabulary ? (
+					{savedWord ? (
 						<Button
 							buttonType="text"
 							onClick={handleRemoveFromVocabulary}
@@ -61,9 +61,7 @@ const HighlightedWord: React.FC<HighlightedWordProps> = ({ word, sentence = '' }
 			trigger={
 				<span
 					className={`hover:bg-accent/20 font-medium cursor-pointer ${
-						isAddedToVocabulary
-							? 'underline decoration-accent decoration-2 underline-offset-4'
-							: ''
+						savedWord ? 'underline decoration-accent decoration-2 underline-offset-4' : ''
 					}`}
 				>
 					{word}

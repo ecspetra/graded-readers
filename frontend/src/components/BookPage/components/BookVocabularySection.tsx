@@ -4,21 +4,21 @@ import { getLanguageName } from '../../../handlers/languageHandlers'
 import Button from '../../Elements/Button/Button'
 import VocabularyGrid from '../../Vocabulary/components/VocabularyGrid'
 import VocabularyListState from '../../Vocabulary/components/VocabularyListState'
-import { useBookPageContext } from '../context/BookPageContext'
-import { useBookProgress } from '../hooks/useBookProgress'
+import { useBookVocabulary } from '../../Vocabulary/hooks/useBookVocabulary'
+import { useVocabularyMutations } from '../../Vocabulary/hooks/useVocabularyMutations'
 
 const WORDS_PAGE_SIZE = 5
 
 const BookVocabularySection: React.FC = () => {
 	const { bookId } = useParams<{ bookId: string }>()
-	const book = useBookPageContext()
-	const { vocabularyWords: words, removeWord: onRemove } = useBookProgress(bookId, book)
+	const { words, isLoading } = useBookVocabulary(bookId)
+	const { removeWord: onRemove } = useVocabularyMutations()
 	const [visibleCount, setVisibleCount] = useState(WORDS_PAGE_SIZE)
 
-	const isEmpty = words.length === 0
+	const isEmpty = !isLoading && words.length === 0
 	const wordsSaved = `${words.length} word${words.length === 1 ? '' : 's'} saved`
 	// У версии книги один язык, поэтому он указан один раз в шапке, а не в каждой строке
-	const listTotal = isEmpty
+	const listTotal = !words.length
 		? wordsSaved
 		: `${wordsSaved} · ${getLanguageName(words[0].language, [words[0].language])}`
 	const hasMore = visibleCount < words.length
@@ -29,7 +29,7 @@ const BookVocabularySection: React.FC = () => {
 
 	return (
 		<VocabularyListState
-			isLoading={false}
+			isLoading={isLoading}
 			isEmpty={isEmpty}
 			isFiltered={false}
 			variant="card"

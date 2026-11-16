@@ -6,7 +6,7 @@ import VocabularyCardInVerticalList from './layouts/VocabularyCardInVerticalList
 
 interface VocabularyCardProps {
 	word: VocabularyListItem
-	onRemove: (bookId: string, word: string) => void
+	onRemove: (id: string) => void
 	layout: VocabularyListLayout
 	showLanguage?: boolean
 }

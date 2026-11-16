@@ -156,7 +156,11 @@ class BookContent(models.Model):
     source_hash = models.CharField(_("source file SHA-256"), max_length=64, blank=True)
     total_blocks = models.PositiveIntegerField(default=0)
     total_length = models.PositiveBigIntegerField(default=0)
-    # [{"title": str, "level": int, "block_index": int}, ...]
+    total_pages = models.PositiveIntegerField(default=0)
+    total_words = models.PositiveIntegerField(default=0)
+    # settings.BOOK_PAGE_WORDS at parse time: pages are rebuilt when it changes
+    words_per_page = models.PositiveIntegerField(default=0)
+    # [{"title": str, "level": int, "block_index": int, "page": int}, ...]
     toc = models.JSONField(default=list, blank=True)
     parsed_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -206,3 +210,21 @@ class BookTextBlock(models.Model):
 
     def __str__(self) -> str:
         return f"{self.content} #{self.index} ({self.type})"
+
+
+class BookTextPage(models.Model):
+    """A reader page: exactly BookContent.words_per_page words (the last may have fewer)."""
+
+    content = models.ForeignKey(BookContent, on_delete=models.CASCADE, related_name="pages")
+    number = models.PositiveIntegerField()
+    html = models.TextField(_("sanitized HTML"))
+    word_count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["content", "number"], name="unique_page_number"),
+        ]
+        ordering = ["number"]
+
+    def __str__(self) -> str:
+        return f"{self.content} p.{self.number}"

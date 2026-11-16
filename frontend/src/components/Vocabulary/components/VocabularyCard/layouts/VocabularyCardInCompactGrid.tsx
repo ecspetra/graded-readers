@@ -8,7 +8,7 @@ import Title from '../../../../Title/Title.tsx'
 
 interface VocabularyCardInCompactGridProps {
 	word: VocabularyListItem
-	onRemove: (bookId: string, word: string) => void
+	onRemove: (id: string) => void
 	showLanguage?: boolean
 }
 
@@ -30,7 +30,7 @@ const VocabularyCardInCompactGrid: React.FC<VocabularyCardInCompactGridProps> = 
 			</Title>
 			<RemoveWordButton
 				word={word.word}
-				onClick={() => onRemove(word.bookId, word.word)}
+				onClick={() => onRemove(word.id)}
 				classNames="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-300"
 			/>
 		</div>

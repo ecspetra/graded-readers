@@ -1,6 +1,8 @@
+import { useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
 import { LayoutProvider } from '../../context/LayoutContext'
+import { useAuth } from '../../hooks/useAuth'
 import { ToastProvider } from '../../hooks/useToast'
 import AddBook from '../../pages/AddBook'
 import Auth from '../../pages/Auth'
@@ -16,12 +18,14 @@ import UpgradeToPro from '../../pages/UpgradeToPro'
 import VerifyEmail from '../../pages/VerifyEmail'
 import VerifyEmailCallback from '../../pages/VerifyEmailCallback'
 import Vocabulary from '../../pages/Vocabulary'
+import { useReaderStore } from '../../store/useReaderStore'
 import Container from '../Container/Container'
 import ModalRoot from '../Elements/Modal/ModalRoot'
 import PageBackground from '../Elements/PageBackground/PageBackground'
 import Footer from '../Footer/Footer'
 import LandingFooter from '../Footer/LandingFooter'
 import Header from '../Header/Header'
+import { useSyncLegacyVocabulary } from '../Vocabulary/hooks/useSyncLegacyVocabulary'
 import HeaderLandingPage from '../HeaderLandingPage/HeaderLandingPage'
 import ProtectedReaderRoute from '../ProtectedRoutes/ProtectedReaderRoute'
 import ProtectedVerifiedRoute from '../ProtectedRoutes/ProtectedVerifiedRoute'
@@ -100,7 +104,26 @@ const AppRoutes: React.FC = () => {
 	)
 }
 
+// Прогресс чтения хранится в браузере по пользователю: при входе другого
+// пользователя стор очищает чужие данные (см. setUserId). Словарь хранится на
+// сервере; слова из старых версий приложения переносятся туда один раз
+const useSyncReaderUser = () => {
+	const { user } = useAuth()
+	const setUserId = useReaderStore((s) => s.setUserId)
+	const userId = user ? String(user.id) : null
+	const storeUserId = useReaderStore((s) => s.userId)
+
+	useEffect(() => {
+		if (userId) setUserId(userId)
+	}, [userId, setUserId])
+
+	// Только после setUserId: иначе чужие слова уйдут в словарь вошедшего пользователя
+	useSyncLegacyVocabulary(Boolean(userId) && storeUserId === userId)
+}
+
 const AppContent: React.FC = () => {
+	useSyncReaderUser()
+
 	return (
 		<LayoutProvider>
 			<ToastProvider>

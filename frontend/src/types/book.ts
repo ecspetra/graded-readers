@@ -115,3 +115,53 @@ export interface RequestGradedVersionParams {
 	level: string
 	language: string
 }
+
+// ── Текст книги для читалки (GET .../content/ и .../content/blocks/) ──────────
+
+// Источник текста: оригинал книги или одна из её версий
+export type BookTextSource = { bookId: string; versionId: string | null }
+
+export type BookContentStatus = 'pending' | 'processing' | 'done' | 'failed'
+
+export interface BookTocEntry {
+	title: string
+	level: number
+	blockIndex: number
+	page: number
+}
+
+export interface BookContentMeta {
+	status: BookContentStatus
+	error: string
+	// Страницы по ровно wordsPerPage слов (последняя может быть короче)
+	totalPages: number
+	totalWords: number
+	wordsPerPage: number
+	totalBlocks: number
+	totalLength: number
+	toc: BookTocEntry[]
+	parsedAt: string | null
+}
+
+export type BookTextBlockType = 'paragraph' | 'heading' | 'image' | 'divider'
+
+export interface BookTextBlock {
+	index: number
+	type: BookTextBlockType
+	html: string
+	textLength: number
+	previousTextLength: number
+}
+
+export interface BookTextBlocksPage {
+	blocks: BookTextBlock[]
+	nextFrom: number | null
+	totalBlocks: number
+}
+
+export interface BookTextPage {
+	number: number
+	html: string
+	wordCount: number
+	totalPages: number
+}

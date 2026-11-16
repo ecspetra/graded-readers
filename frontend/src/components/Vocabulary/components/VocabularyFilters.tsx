@@ -1,5 +1,4 @@
 import React from 'react'
-import { type BookListItem } from '../../../types/book'
 import Button from '../../Elements/Button/Button'
 import SelectField from '../../Elements/SelectField/SelectField'
 import StatisticsItem from '../../Elements/StatisticsItem/StatisticsItem'
@@ -12,18 +11,15 @@ import NewWordsAddedIcon from '../../Elements/SVGElements/NewWordsAddedIcon'
 import SearchIcon from '../../Elements/SVGElements/SearchIcon'
 import Title from '../../Title/Title'
 import { useVocabularyFilterOptions } from '../hooks/useVocabularyFilterOptions'
-import { type VocabularyListFiltersState, type VocabularyListLayout } from '../model/types'
-
-interface VocabularyStats {
-	totalWords: number
-	booksWithWords: number
-	uniqueLanguages: number
-}
+import {
+	type VocabularyListFiltersState,
+	type VocabularyListLayout,
+	type VocabularyStats,
+} from '../model/types'
 
 interface VocabularyFiltersProps {
 	value: VocabularyListFiltersState
 	onChange: (next: VocabularyListFiltersState) => void
-	books: BookListItem[]
 	stats: VocabularyStats
 	layout: VocabularyListLayout
 	onLayoutChange: (layout: VocabularyListLayout) => void
@@ -59,12 +55,11 @@ const STATS_CONFIG = (stats: VocabularyStats) => [
 const VocabularyFilters: React.FC<VocabularyFiltersProps> = ({
 	value,
 	onChange,
-	books,
 	stats,
 	layout,
 	onLayoutChange,
 }) => {
-	const { bookOptions, languageOptions } = useVocabularyFilterOptions(books)
+	const { bookOptions, languageOptions } = useVocabularyFilterOptions()
 
 	const set = <K extends keyof VocabularyListFiltersState>(
 		key: K,

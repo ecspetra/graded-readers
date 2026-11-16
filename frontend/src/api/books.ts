@@ -1,6 +1,10 @@
 import type {
 	ApiBook,
 	ApiBookDetail,
+	BookContentMeta,
+	BookTextBlocksPage,
+	BookTextPage,
+	BookTextSource,
 	GetBooksParams,
 	GradedVersion,
 	PaginatedResponse,
@@ -9,7 +13,7 @@ import type {
 import { api } from './axios.ts'
 
 // Ответ DRF PageNumberPagination (ключи уже в camelCase, см. api/axios.ts)
-interface DrfPaginatedResponse<T> {
+export interface DrfPaginatedResponse<T> {
 	count: number
 	next: string | null
 	previous: string | null
@@ -73,4 +77,31 @@ export const requestGradedVersionApi = async (
 	void bookId
 	void params
 	throw new Error('Graded versions are not supported by the API yet')
+}
+
+const contentBasePath = ({ bookId, versionId }: BookTextSource) =>
+	versionId ? `/graded-versions/${versionId}/content` : `/books/${bookId}/content`
+
+export const getBookContentApi = async (source: BookTextSource): Promise<BookContentMeta> => {
+	const { data } = await api.get<BookContentMeta>(`${contentBasePath(source)}/`)
+	return data
+}
+
+export const getBookTextBlocksApi = async (
+	source: BookTextSource,
+	from: number,
+	limit: number,
+): Promise<BookTextBlocksPage> => {
+	const { data } = await api.get<BookTextBlocksPage>(`${contentBasePath(source)}/blocks/`, {
+		params: { from, limit },
+	})
+	return data
+}
+
+export const getBookTextPageApi = async (
+	source: BookTextSource,
+	pageNumber: number,
+): Promise<BookTextPage> => {
+	const { data } = await api.get<BookTextPage>(`${contentBasePath(source)}/pages/${pageNumber}/`)
+	return data
 }

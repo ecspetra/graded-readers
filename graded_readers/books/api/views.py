@@ -31,7 +31,7 @@ class BookViewSet(
 
     def get_queryset(self):
         # Reader text: only the user's own books and public ones (404 otherwise)
-        if self.action in {"text_content", "text_blocks"}:
+        if self.action in {"text_content", "text_page", "text_blocks"}:
             return visible_books(self.request.user)
         return super().get_queryset()
 

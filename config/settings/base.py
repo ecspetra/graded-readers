@@ -104,6 +104,7 @@ THIRD_PARTY_APPS = [
 LOCAL_APPS = [
     "graded_readers.users",
     "graded_readers.books",
+    "graded_readers.vocabulary",
     # Your stuff: custom apps go here
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps
@@ -353,6 +354,12 @@ HEADLESS_FRONTEND_URLS = {
     "account_signup": f"{FRONTEND_URL}/signup",
 }
 HEADLESS_SERVE_SPECIFICATION = True
+
+# Reader
+# ------------------------------------------------------------------------------
+# Words of body text on every page of the reader (the last page may have fewer).
+# Changing it takes effect after re-parsing: manage.py parse_book_texts --force
+BOOK_PAGE_WORDS = env.int("BOOK_PAGE_WORDS", default=500)
 # django-rest-framework
 # -------------------------------------------------------------------------------
 # django-rest-framework - https://www.django-rest-framework.org/api-guide/settings/

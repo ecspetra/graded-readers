@@ -7,6 +7,7 @@ import html
 import logging
 import posixpath
 
+from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.db import transaction
@@ -20,7 +21,10 @@ from .epub_parser import parse_epub
 from .models import Book
 from .models import BookContent
 from .models import BookTextBlock
+from .models import BookTextPage
 from .models import GradedVersion
+from .paginator import PageBlock
+from .paginator import paginate
 
 logger = logging.getLogger(__name__)
 
@@ -145,7 +149,7 @@ def _reindex_toc(parsed: ParsedBook, blocks_kept: list[bool]) -> list[dict]:
 
 
 def parse_content(content: BookContent, *, force: bool = False) -> BookContent:
-    """Parse the content's EPUB and replace its blocks. Idempotent."""
+    """Parse the content's EPUB and replace its blocks and pages. Idempotent."""
     file = content.source_file
     if not file:
         content.status = ConversionStatus.FAILED
@@ -158,6 +162,7 @@ def parse_content(content: BookContent, *, force: bool = False) -> BookContent:
         not force
         and content.status == ConversionStatus.DONE
         and content.source_hash == source_hash
+        and content.words_per_page == settings.BOOK_PAGE_WORDS
     ):
         return content
 
@@ -179,9 +184,31 @@ def parse_content(content: BookContent, *, force: bool = False) -> BookContent:
         ]
         toc = _reindex_toc(parsed, blocks_kept)
 
+        words_per_page = settings.BOOK_PAGE_WORDS
+        pagination = paginate(
+            [PageBlock(block.type, block.clean_html) for block in blocks],
+            words_per_page,
+        )
+        for entry in toc:
+            entry["page"] = pagination.block_pages[entry["block_index"]]
+        pages = [
+            BookTextPage(
+                content=content,
+                number=page.number,
+                html=page.html,
+                word_count=page.word_count,
+            )
+            for page in pagination.pages
+        ]
+
         with transaction.atomic():
             content.blocks.all().delete()
+            content.pages.all().delete()
             BookTextBlock.objects.bulk_create(blocks, batch_size=BULK_BATCH_SIZE)
+            BookTextPage.objects.bulk_create(pages, batch_size=BULK_BATCH_SIZE)
+            content.total_pages = len(pages)
+            content.total_words = pagination.total_words
+            content.words_per_page = words_per_page
             content.status = ConversionStatus.DONE
             content.source_hash = source_hash
             content.total_blocks = len(blocks)

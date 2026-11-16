@@ -168,6 +168,66 @@ class TestNormalisation:
         assert texts(book) == ["<p>Wait — what…</p>"]
 
 
+class TestPrintLeftovers:
+    def test_running_book_title_and_page_headings_are_removed(self):
+        def page(number: int, text: str) -> str:
+            return xhtml(f"<h1>The Book</h1><h2>Page {number}</h2><p>{text}</p>")
+
+        nav = xhtml(
+            '<nav epub:type="toc"><ol><li><a href="p1.xhtml">Page 1</a></li>'
+            '<li><a href="p2.xhtml">Page 2</a></li></ol></nav>',
+        )
+        book = parse(
+            make_epub(
+                [("p1.xhtml", page(1, "First.")), ("p2.xhtml", page(2, "Second."))],
+                nav=nav,
+            ),
+        )
+
+        assert texts(book) == ["<h1>The Book</h1>", "<p>First.</p>", "<p>Second.</p>"]
+        # TOC entries still point at the start of each file
+        assert toc(book) == [("Page 1", 1, 0), ("Page 2", 1, 2)]
+
+    @pytest.mark.parametrize(
+        "heading", ["Page 12", "p. 7", "PAGE XIV", "Страница 3", "Página 5"],
+    )
+    def test_print_page_number_headings_are_removed(self, heading):
+        body = f"<h2>{heading}</h2><p>Text.</p>"
+        book = parse(make_epub([("a.xhtml", xhtml(body))]))
+
+        assert texts(book) == ["<p>Text.</p>"]
+
+    def test_chapter_headings_are_kept(self):
+        book = parse(
+            make_epub(
+                [
+                    ("c1.xhtml", xhtml("<h2>Chapter 1</h2><p>One.</p>")),
+                    ("c2.xhtml", xhtml("<h2>Chapter 2</h2><p>Two.</p>")),
+                    ("c3.xhtml", xhtml("<h2>12</h2><p>Three.</p>")),
+                ],
+            ),
+        )
+
+        assert [b.type for b in book.blocks].count(HEADING) == 3
+
+    def test_repeated_heading_inside_the_text_is_kept(self):
+        body = "<p>Intro.</p><h3>Notes</h3><p>Note.</p>"
+        book = parse(
+            make_epub([("a.xhtml", xhtml(body)), ("b.xhtml", xhtml(body))]),
+        )
+
+        assert [b.html for b in book.blocks].count("<h3>Notes</h3>") == 2
+
+    def test_page_break_markers_are_removed(self):
+        body = (
+            '<p>Before <span epub:type="pagebreak" id="p5" title="5">5</span>after.</p>'
+            '<div role="doc-pagebreak">6</div><p>Next.</p>'
+        )
+        book = parse(make_epub([("a.xhtml", xhtml(body))]))
+
+        assert texts(book) == ["<p>Before after.</p>", "<p>Next.</p>"]
+
+
 class TestSanitising:
     def test_scripts_styles_and_attributes_are_removed(self):
         body = (
