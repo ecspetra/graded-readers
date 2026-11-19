@@ -17,7 +17,6 @@ interface EditProfileFormProps {
 const schema = Yup.object({
 	firstName: Yup.string().required('This field is required'),
 	lastName: Yup.string().required('This field is required'),
-	email: Yup.string().email('Please enter a valid email').required('This field is required'),
 })
 
 const EditProfileForm: React.FC<EditProfileFormProps> = ({ initialValues, onSubmit, onCancel }) => {
@@ -50,7 +49,6 @@ const EditProfileForm: React.FC<EditProfileFormProps> = ({ initialValues, onSubm
 						label="Last name"
 						required
 					/>
-					<InputField type="email" name="email" placeholder="Email" label="Email" required />
 					{formMessage && <FormMessage type={formMessage.type} message={formMessage.messages} />}
 					<div className="flex gap-3 mt-2">
 						<Button buttonType="default" classNames="flex-1" onClick={onCancel}>

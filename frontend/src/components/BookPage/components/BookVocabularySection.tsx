@@ -7,7 +7,7 @@ import VocabularyListState from '../../Vocabulary/components/VocabularyListState
 import { useBookVocabulary } from '../../Vocabulary/hooks/useBookVocabulary'
 import { useVocabularyMutations } from '../../Vocabulary/hooks/useVocabularyMutations'
 
-const WORDS_PAGE_SIZE = 5
+const WORDS_PAGE_SIZE = 6
 
 const BookVocabularySection: React.FC = () => {
 	const { bookId } = useParams<{ bookId: string }>()

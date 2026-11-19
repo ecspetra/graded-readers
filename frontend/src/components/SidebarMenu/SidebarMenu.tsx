@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
 import { useLayoutContext } from '../../context/LayoutContext'
+import { useIsDesktop } from '../../hooks/useIsDesktop'
 import Button from '../Elements/Button/Button'
 import CreditsIndicator from '../Elements/CreditsIndicator/CreditsIndicator'
+import CloseIcon from '../Elements/SVGElements/CloseIcon'
 import CollapseIcon from '../Elements/SVGElements/CollapseIcon'
 import CurrentlyReadingIcon from '../Elements/SVGElements/CurrentlyReadingIcon'
 import FavoritesIcon from '../Elements/SVGElements/FavoritesIcon'
@@ -74,20 +76,26 @@ const SIDEBAR_GROUPS = [
 
 const SidebarMenu: React.FC = () => {
 	const [isCollapsedByUser, setIsCollapsedByUser] = useState(false)
-	const { setSidebarWidth } = useLayoutContext()
+	const { setSidebarWidth, isMobileMenuOpen, setIsMobileMenuOpen } = useLayoutContext()
+	const isDesktop = useIsDesktop()
 	const location = useLocation()
 	const [params] = useSearchParams()
 
-	// В режиме читалки сайдбар всегда свёрнут
-	const isCollapsible = !location.pathname.startsWith('/reader/')
-	const isCollapsed = isCollapsedByUser || !isCollapsible
+	// В режиме читалки сайдбар всегда свёрнут; на мобильных меню выезжает целиком
+	const isCollapsible = isDesktop && !location.pathname.startsWith('/reader/')
+	const isCollapsed = isDesktop && (isCollapsedByUser || !isCollapsible)
+
+	// Переход по ссылке закрывает мобильное меню
+	useEffect(() => {
+		setIsMobileMenuOpen(false)
+	}, [location.pathname, location.search, setIsMobileMenuOpen])
 
 	const toggleIsCollapsed = () => {
 		if (!isCollapsible) return
 		setIsCollapsedByUser(!isCollapsed)
 	}
 
-	const collapseButton = (
+	const collapseButton = isDesktop ? (
 		<Tooltip content={isCollapsed ? 'Expand' : 'Collapse'} side="right">
 			<Button
 				buttonType="neutral"
@@ -95,8 +103,18 @@ const SidebarMenu: React.FC = () => {
 				onClick={toggleIsCollapsed}
 				buttonIcon={<CollapseIcon classNames="size-5" />}
 				classNames="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+				aria-label={isCollapsed ? 'Expand menu' : 'Collapse menu'}
 			/>
 		</Tooltip>
+	) : (
+		<Button
+			buttonType="neutral"
+			buttonSize="small"
+			onClick={() => setIsMobileMenuOpen(false)}
+			buttonIcon={<CloseIcon classNames="size-4" />}
+			classNames="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+			aria-label="Close menu"
+		/>
 	)
 
 	const sidebarWidth = isCollapsed ? 69 : 300
@@ -110,10 +128,25 @@ const SidebarMenu: React.FC = () => {
 		setSidebarWidth(sidebarWidth)
 	}, [sidebarWidth, setSidebarWidth])
 
+	const mobilePosition = isMobileMenuOpen ? 'translate-x-0' : '-translate-x-[calc(100%+2rem)]'
+
 	return (
+		<>
+			{!isDesktop && isMobileMenuOpen && (
+				<div
+					className="z-40 fixed inset-0 bg-[color-mix(in_oklab,var(--palette-dark-navy)_40%,transparent)]"
+					onClick={() => setIsMobileMenuOpen(false)}
+					aria-hidden
+				/>
+			)}
 		<div
-			className={`flex-none h-[calc(100vh-32px)] sticky top-4 left-4 z-10 bg-transparent`}
+			className={
+				isDesktop
+					? 'flex-none h-[calc(100vh-32px)] sticky top-4 left-4 z-10 bg-transparent'
+					: `fixed top-4 bottom-4 left-4 z-50 max-w-[calc(100vw-2rem)] transition-transform duration-300 ${mobilePosition}`
+			}
 			style={{ width: sidebarWidth }}
+			aria-hidden={!isDesktop && !isMobileMenuOpen}
 		>
 			<div
 				className={`bg-card card h-full flex flex-col items-center rounded-2xl gap-6 ${isCollapsed ? 'px-3 py-6' : 'px-6 py-6'}`}
@@ -122,7 +155,7 @@ const SidebarMenu: React.FC = () => {
 					<div
 						className={`relative flex flex-col justify-between items-center px-4 pb-[14px] w-[calc(100%+1.5rem)]`}
 					>
-						<Link to={ROUTES.HOME} className="flex justify-center items-center mx-auto">
+						<Link to={ROUTES.LIBRARY} className="flex justify-center items-center mx-auto">
 							<LogoIcon classNames="w-[32px]" />
 						</Link>
 						{isCollapsible && (
@@ -133,7 +166,7 @@ const SidebarMenu: React.FC = () => {
 					<div
 						className={`relative flex justify-between items-center px-6 pb-[14px] w-[calc(100%+3rem)]`}
 					>
-						<Link to={ROUTES.HOME} className="flex-none">
+						<Link to={ROUTES.LIBRARY} className="flex-none">
 							<LogoImage />
 						</Link>
 						<span className="block relative size-[31px]">{collapseButton}</span>
@@ -206,6 +239,7 @@ const SidebarMenu: React.FC = () => {
 				<ThemeSwitcher isSimpleIcon={isCollapsed} />
 			</div>
 		</div>
+		</>
 	)
 }
 

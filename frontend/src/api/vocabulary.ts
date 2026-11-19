@@ -21,7 +21,6 @@ export interface ApiVocabularyStats {
 export interface GetVocabularyParams {
 	page?: number
 	pageSize?: number
-	search?: string
 	book?: string
 	language?: string
 }
@@ -49,6 +48,16 @@ export const getBookVocabularyApi = async (bookId: string): Promise<ApiVocabular
 	const items: ApiVocabularyItem[] = []
 	for (let page = 1; ; page++) {
 		const data = await getVocabularyApi({ book: bookId, page, pageSize: MAX_PAGE_SIZE })
+		items.push(...data.results)
+		if (!data.next) return items
+	}
+}
+
+// Весь словарь пользователя, для экспорта
+export const getAllVocabularyApi = async (): Promise<ApiVocabularyItem[]> => {
+	const items: ApiVocabularyItem[] = []
+	for (let page = 1; ; page++) {
+		const data = await getVocabularyApi({ page, pageSize: MAX_PAGE_SIZE })
 		items.push(...data.results)
 		if (!data.next) return items
 	}

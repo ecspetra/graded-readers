@@ -167,15 +167,54 @@ class _ManifestItem:
     properties: set[str]
 
 
-def parse_epub(file: IO[bytes] | str) -> ParsedBook:
+@dataclass
+class EpubMetadata:
+    """Bibliographic data from the package document; every field may be empty."""
+
+    title: str = ""
+    authors: list[str] = field(default_factory=list)
+    # Primary language subtag, lower-case ("en" for "en-GB")
+    language: str = ""
+    description: str = ""
+    publisher: str = ""
+    # As written in the EPUB: "1925", "1925-04-10", "1925-04-10T00:00:00Z", ...
+    date: str = ""
+    isbn: str = ""
+    rights: str = ""
+    # Raster cover image: (bytes, extension) or None
+    cover: tuple[bytes, str] | None = None
+
+
+def _open_archive(file: IO[bytes] | str) -> zipfile.ZipFile:
     try:
-        archive = zipfile.ZipFile(file)
+        return zipfile.ZipFile(file)
     except (zipfile.BadZipFile, OSError) as error:
         msg = "The file is not a valid EPUB (ZIP) archive."
         raise EpubParseError(msg) from error
 
-    with archive:
+
+def parse_epub(file: IO[bytes] | str) -> ParsedBook:
+    with _open_archive(file) as archive:
         return _EpubReader(archive).parse()
+
+
+def read_epub_metadata(file: IO[bytes] | str) -> EpubMetadata:
+    """Read only the package metadata (fast: the text is not parsed)."""
+    with _open_archive(file) as archive:
+        return _EpubReader(archive).read_metadata()
+
+
+def spine_documents(archive: zipfile.ZipFile) -> list[str]:
+    """Archive paths of the book's (X)HTML documents in reading order."""
+    spine, _, _ = _EpubReader(archive)._read_package()  # noqa: SLF001
+    names = {name.lower(): name for name in archive.namelist()}
+    paths = []
+    for path in spine:
+        # Same lenient lookup as _EpubReader._read: percent-encoding and case
+        name = names.get(path.lower()) or names.get(unquote(path).lower())
+        if name is not None:
+            paths.append(name)
+    return paths
 
 
 # ── Text helpers ─────────────────────────────────────────────────────────────
@@ -242,6 +281,15 @@ def _split_long_text(text: str) -> list[str]:
 def _is_page_break(tag: Tag) -> bool:
     epub_type = str(tag.get("epub:type", "")).split()
     return "pagebreak" in epub_type or tag.get("role") == "doc-pagebreak"
+
+
+ISBN = re.compile(r"(97[89]\d{10}|\d{9}[\dX])")
+
+
+def _isbn(identifier: str) -> str:
+    """ISBN-10/13 from an identifier like "urn:isbn:978-0-14-..." or ""."""
+    match = ISBN.search(re.sub(r"[\s-]", "", identifier).upper())
+    return match.group(1) if match else ""
 
 
 def _local_name(element: etree._Element) -> str:
@@ -370,6 +418,57 @@ class _EpubReader:
             None,
         )
         return spine, nav_path, ncx_item.path if ncx_item else None
+
+    # Metadata
+
+    def read_metadata(self) -> EpubMetadata:
+        opf_path = self._find_opf_path()
+        package = self._xml(opf_path)
+        if package is None:
+            msg = "The EPUB package document could not be read."
+            raise EpubParseError(msg)
+        self._read_package()
+
+        metadata = EpubMetadata()
+        cover_id = None
+        for element in package.iter():
+            name = _local_name(element)
+            text = WHITESPACE.sub(" ", "".join(element.itertext())).strip()
+            if name == "title" and not metadata.title:
+                metadata.title = text
+            elif name == "creator" and text:
+                metadata.authors.append(text)
+            elif name == "language" and not metadata.language:
+                metadata.language = text.split("-")[0].split("_")[0].lower()
+            elif name == "description" and not metadata.description:
+                metadata.description = _plain_text(html.unescape(text))
+            elif name == "publisher" and not metadata.publisher:
+                metadata.publisher = text
+            elif name == "date" and not metadata.date:
+                metadata.date = text
+            elif name == "rights" and not metadata.rights:
+                metadata.rights = text
+            elif name == "identifier" and not metadata.isbn:
+                metadata.isbn = _isbn(text)
+            elif name == "meta" and element.get("name") == "cover":
+                cover_id = element.get("content")
+
+        metadata.cover = self._read_cover(cover_id)
+        return metadata
+
+    def _read_cover(self, cover_id: str | None) -> tuple[bytes, str] | None:
+        # EPUB 3: properties="cover-image"; EPUB 2: <meta name="cover" content="id">
+        item = next(
+            (i for i in self.manifest.values() if "cover-image" in i.properties),
+            None,
+        ) or self.manifest.get(cover_id or "")
+        if item is None:
+            return None
+        extension = self._image_extension(item.path)
+        data = self._read(item.path)
+        if extension is None or not data:
+            return None
+        return data, extension
 
     # Blocks
 

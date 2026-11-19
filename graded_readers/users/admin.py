@@ -22,6 +22,8 @@ class UserAdmin(auth_admin.UserAdmin):
     fieldsets = (
         (None, {"fields": ("email", "password")}),
         (_("Personal info"), {"fields": ("first_name", "last_name")}),
+        # Admins may give conversions back by lowering this number
+        (_("Conversions"), {"fields": ("conversions_used",)}),
         (
             _("Permissions"),
             {
@@ -36,7 +38,13 @@ class UserAdmin(auth_admin.UserAdmin):
         ),
         (_("Important dates"), {"fields": ("last_login", "date_joined")}),
     )
-    list_display = ["email", "first_name", "last_name", "is_superuser"]
+    list_display = [
+        "email",
+        "first_name",
+        "last_name",
+        "conversions_used",
+        "is_superuser",
+    ]
     search_fields = ["email", "first_name", "last_name"]
     ordering = ["id"]
     add_fieldsets = (

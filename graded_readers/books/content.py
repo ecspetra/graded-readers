@@ -6,18 +6,21 @@ import hashlib
 import html
 import logging
 import posixpath
+from typing import TYPE_CHECKING
 
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.db import transaction
 from django.utils import timezone
+from lxml import html as lxml_html
 
 from .book_text_block_types import BookTextBlockTypes
 from .conversion_statuses import ConversionStatus
 from .epub_parser import EpubParseError
 from .epub_parser import ParsedBook
 from .epub_parser import parse_epub
+from .level_detection import detect_level
 from .models import Book
 from .models import BookContent
 from .models import BookTextBlock
@@ -25,6 +28,9 @@ from .models import BookTextPage
 from .models import GradedVersion
 from .paginator import PageBlock
 from .paginator import paginate
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 logger = logging.getLogger(__name__)
 
@@ -148,6 +154,14 @@ def _reindex_toc(parsed: ParsedBook, blocks_kept: list[bool]) -> list[dict]:
     ]
 
 
+def _is_up_to_date(content: BookContent, source_hash: str) -> bool:
+    return (
+        content.status == ConversionStatus.DONE
+        and content.source_hash == source_hash
+        and content.words_per_page == settings.BOOK_PAGE_WORDS
+    )
+
+
 def parse_content(content: BookContent, *, force: bool = False) -> BookContent:
     """Parse the content's EPUB and replace its blocks and pages. Idempotent."""
     file = content.source_file
@@ -158,12 +172,10 @@ def parse_content(content: BookContent, *, force: bool = False) -> BookContent:
         return content
 
     source_hash = _file_hash(file)
-    if (
-        not force
-        and content.status == ConversionStatus.DONE
-        and content.source_hash == source_hash
-        and content.words_per_page == settings.BOOK_PAGE_WORDS
-    ):
+    is_new_file = source_hash != content.source_hash
+    if not force and _is_up_to_date(content, source_hash):
+        # Text parsed before levels were detected: take the level from its pages
+        _update_book_level(content, content.pages.all(), redetect=False)
         return content
 
     content.status = ConversionStatus.PROCESSING
@@ -216,12 +228,45 @@ def parse_content(content: BookContent, *, force: bool = False) -> BookContent:
             content.toc = toc
             content.parsed_at = timezone.now()
             content.save()
+        # A level set by hand in the admin is kept while the file stays the same
+        _update_book_level(content, pages, redetect=is_new_file)
     except EpubParseError as error:
         _mark_failed(content, str(error))
     except Exception:
         logger.exception("Failed to parse book content %s", content.id)
         _mark_failed(content, "Unexpected error while parsing the EPUB.")
     return content
+
+
+def _update_book_level(
+    content: BookContent,
+    pages: Iterable[BookTextPage],
+    *,
+    redetect: bool,
+) -> None:
+    """Detect the level of the original text (graded versions have theirs)."""
+    if not content.book_id or (content.book.level and not redetect):
+        return
+    book = content.book
+    try:
+        text = "\n".join(_page_text(page.html) for page in pages)
+        book.level = detect_level(text, book.language)
+    except Exception:
+        # The text itself is parsed fine; a missing level must not fail it
+        logger.exception("Failed to detect the level of book %s", book.id)
+        book.level = ""
+    book.save(update_fields=["level", "updated_at"])
+
+
+def _page_text(markup: str) -> str:
+    if not markup.strip():
+        return ""
+    # Paragraphs and headings are separate sentences: keep them apart in plain text
+    return "\n".join(
+        element.text_content()
+        for element in lxml_html.fragments_fromstring(markup)
+        if not isinstance(element, str)
+    )
 
 
 def _mark_failed(content: BookContent, message: str) -> None:

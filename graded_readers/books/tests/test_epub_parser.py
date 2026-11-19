@@ -189,7 +189,8 @@ class TestPrintLeftovers:
         assert toc(book) == [("Page 1", 1, 0), ("Page 2", 1, 2)]
 
     @pytest.mark.parametrize(
-        "heading", ["Page 12", "p. 7", "PAGE XIV", "Страница 3", "Página 5"],
+        "heading",
+        ["Page 12", "p. 7", "PAGE XIV", "Страница 3", "Página 5"],
     )
     def test_print_page_number_headings_are_removed(self, heading):
         body = f"<h2>{heading}</h2><p>Text.</p>"

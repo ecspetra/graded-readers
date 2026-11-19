@@ -14,8 +14,7 @@ export const ROUTES = {
 	READER_PAGE: '/reader/:bookId',
 	VERIFY_EMAIL: '/verify-email',
 	VERIFY_EMAIL_CALLBACK: '/account/verify-email/:key',
-	UPGRADE_TO_PRO: '/upgrade-to-pro',
-	BUY_CREDITS: '/buy-credits',
+	CONVERSIONS: '/conversions',
 	NOT_FOUND: '*',
 } as const
 

@@ -79,7 +79,7 @@ const CustomProgress: React.FC<CustomProgressProps> = ({
 				<span
 					className={`block rounded-2xl bg-card border border-line p-4 mb-6 ${classNames}`}
 				>
-					<span className="flex justify-between items-center gap-4 w-full">
+					<span className="flex-col sm:flex-row flex justify-between items-center gap-4 w-full">
 						<ReadingProgressImage />
 						{progress === 0 ? (
 							<span className="w-full">

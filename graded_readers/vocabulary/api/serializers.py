@@ -1,8 +1,8 @@
 from rest_framework import serializers
 
-from graded_readers.books.api.content_views import visible_books
 from graded_readers.books.languages import Language
 from graded_readers.books.models import Book
+from graded_readers.books.queries import visible_books
 from graded_readers.vocabulary.models import VocabularyItem
 
 

@@ -56,11 +56,6 @@ const LevelRadioOptions: React.FC<LevelRadioOptionsProps> = ({
                     cursor-pointer select-none
                     transition-colors duration-300
 
-                    focus-visible:outline-none
-                    focus-visible:ring-2
-                    focus-visible:ring-accent/50
-                    focus-visible:ring-offset-2
-
                     data-[state=checked]:text-ink
                     data-[state=checked]:shadow-[0_4px_10px_0_color-mix(in_oklab,var(--palette-blush-pink)_15%,transparent)]
                     data-[disabled]:text-ink-muted`}

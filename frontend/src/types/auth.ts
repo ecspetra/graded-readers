@@ -26,13 +26,6 @@ export interface ChangePasswordFormValues {
 export interface EditProfileFormValues {
 	firstName: string
 	lastName: string
-	email: string
-}
-
-export interface Profile {
-	id: number
-	firstName: string
-	lastName: string
 }
 
 // Ответы django-allauth headless (ключи уже переведены в camelCase, см. api/axios.ts)

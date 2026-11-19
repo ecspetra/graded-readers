@@ -10,6 +10,8 @@ export default defineConfig({
     proxy: {
       '/_allauth': 'http://localhost:8000',
       '/api': 'http://localhost:8000',
+      // Обложки, файлы книг и картинки текста отдаёт Django
+      '/media': 'http://localhost:8000',
     },
   },
 })

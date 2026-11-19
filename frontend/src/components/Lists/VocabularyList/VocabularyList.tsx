@@ -40,6 +40,7 @@ const VocabularyList: React.FC<VocabularyListProps> = ({
 					value={filters}
 					onChange={setFilters}
 					stats={stats}
+					total={isLoading ? null : total}
 					layout={listLayout}
 					onLayoutChange={setListLayout}
 				/>

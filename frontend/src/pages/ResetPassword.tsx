@@ -51,7 +51,7 @@ const ResetPassword: React.FC = () => {
 
 	return (
 		<div className="relative flex flex-col flex-1 justify-center items-center self-center w-full h-full min-h-full">
-			<Link to={ROUTES.HOME} className="z-10 mb-12">
+			<Link to={ROUTES.LIBRARY} className="z-10 mb-12">
 				<LogoImage />
 			</Link>
 			<div className="p-6 w-full max-w-lg card">

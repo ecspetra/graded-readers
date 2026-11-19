@@ -4,7 +4,12 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
-from django.core.validators import FileExtensionValidator, MaxValueValidator, RegexValidator
+from django.core.validators import (
+    FileExtensionValidator,
+    MaxValueValidator,
+    MinValueValidator,
+    RegexValidator,
+)
 from django.conf import settings
 
 from .languages import Language
@@ -38,7 +43,14 @@ class Book(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True)
-    language = models.CharField(_("language"), max_length=7, choices=Language.choices, db_index=True)
+    language = models.CharField(
+        _("language"), max_length=7, choices=Language.choices, db_index=True
+    )
+    # CEFR level of the original text, detected when the text is parsed
+    # (see level_detection). Empty until then or if there is too little text
+    level = models.CharField(
+        _("level"), max_length=2, choices=Level.choices, blank=True
+    )
     publisher = models.CharField(max_length=255, blank=True)
     publish_date = models.DateField(null=True, blank=True)
     copyright = models.CharField(max_length=255, blank=True)
@@ -70,7 +82,13 @@ class Book(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, blank=True, null=True, related_name="books")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        blank=True,
+        null=True,
+        related_name="books",
+    )
 
     class Meta:
         constraints = [
@@ -93,21 +111,35 @@ class Book(models.Model):
 
 class GradedVersion(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    level = models.CharField(_("level"), max_length=2, choices=Level.choices, db_index=True)
-    language = models.CharField(_("language"), max_length=7, choices=Language.choices, db_index=True)
-    status = models.CharField(_("conversion_status"), max_length=255, choices=ConversionStatus.choices, db_index=True, default=ConversionStatus.PENDING)
-    progress = models.PositiveSmallIntegerField(default=0, validators=[MaxValueValidator(100)])
+    level = models.CharField(
+        _("level"), max_length=2, choices=Level.choices, db_index=True
+    )
+    language = models.CharField(
+        _("language"), max_length=7, choices=Language.choices, db_index=True
+    )
+    status = models.CharField(
+        _("conversion_status"),
+        max_length=255,
+        choices=ConversionStatus.choices,
+        db_index=True,
+        default=ConversionStatus.PENDING,
+    )
+    progress = models.PositiveSmallIntegerField(
+        default=0, validators=[MaxValueValidator(100)]
+    )
     file = models.FileField(
         _("graded file"),
         upload_to=book_graded_file_path,
         max_length=255,
         validators=[FileExtensionValidator(["epub"])],
-        blank=True
+        blank=True,
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    book = models.ForeignKey(Book, on_delete=models.CASCADE, related_name="graded_versions")
+    book = models.ForeignKey(
+        Book, on_delete=models.CASCADE, related_name="graded_versions"
+    )
 
     class Meta:
         constraints = [
@@ -190,7 +222,9 @@ class BookContent(models.Model):
 
 
 class BookTextBlock(models.Model):
-    content = models.ForeignKey(BookContent, on_delete=models.CASCADE, related_name="blocks")
+    content = models.ForeignKey(
+        BookContent, on_delete=models.CASCADE, related_name="blocks"
+    )
     index = models.PositiveIntegerField()
     type = models.CharField(
         _("block type"),
@@ -204,7 +238,9 @@ class BookTextBlock(models.Model):
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["content", "index"], name="unique_block_index"),
+            models.UniqueConstraint(
+                fields=["content", "index"], name="unique_block_index"
+            ),
         ]
         ordering = ["index"]
 
@@ -215,16 +251,60 @@ class BookTextBlock(models.Model):
 class BookTextPage(models.Model):
     """A reader page: exactly BookContent.words_per_page words (the last may have fewer)."""
 
-    content = models.ForeignKey(BookContent, on_delete=models.CASCADE, related_name="pages")
+    content = models.ForeignKey(
+        BookContent, on_delete=models.CASCADE, related_name="pages"
+    )
     number = models.PositiveIntegerField()
     html = models.TextField(_("sanitized HTML"))
     word_count = models.PositiveIntegerField(default=0)
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["content", "number"], name="unique_page_number"),
+            models.UniqueConstraint(
+                fields=["content", "number"], name="unique_page_number"
+            ),
         ]
         ordering = ["number"]
 
     def __str__(self) -> str:
         return f"{self.content} p.{self.number}"
+
+
+class ReadingState(models.Model):
+    """One user's relation to one book: favorite, finished, reading progress.
+
+    "Currently reading" = has been opened (last_read_at) and is not finished.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="reading_states",
+    )
+    book = models.ForeignKey(
+        Book, on_delete=models.CASCADE, related_name="reading_states"
+    )
+    is_favorite = models.BooleanField(default=False)
+    # Share of the text read, 0..1
+    progress = models.FloatField(
+        default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(1)],
+    )
+    # Progress of each text the user has opened: {"original" | version id: 0..1}.
+    # `progress` above is the one of the text read last
+    source_progress = models.JSONField(default=dict, blank=True)
+    last_read_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "book"], name="unique_reading_state"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user} — {self.book}"

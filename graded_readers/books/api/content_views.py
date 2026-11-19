@@ -12,8 +12,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from django.db.models import Q
-from django.db.models import QuerySet
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound
@@ -21,9 +19,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from graded_readers.books.conversion_statuses import ConversionStatus
-from graded_readers.books.models import Book
 from graded_readers.books.models import BookContent
-from graded_readers.books.models import GradedVersion
 
 from .serializers import BookContentSerializer
 from .serializers import BookTextBlockSerializer
@@ -34,11 +30,6 @@ if TYPE_CHECKING:
 
 DEFAULT_BLOCKS_LIMIT = 50
 MAX_BLOCKS_LIMIT = 200
-
-
-def visible_books_filter(user, prefix: str = "") -> Q:
-    """The user's own books plus public ones (no owner)."""
-    return Q(**{f"{prefix}user": user}) | Q(**{f"{prefix}user__isnull": True})
 
 
 def _int_param(
@@ -149,13 +140,3 @@ class BookContentActionsMixin:
             "total_blocks": content.total_blocks,
         }
         return _with_etag(Response(data), etag)
-
-
-def visible_graded_versions(user) -> QuerySet[GradedVersion]:
-    return GradedVersion.objects.select_related("book").filter(
-        visible_books_filter(user, prefix="book__"),
-    )
-
-
-def visible_books(user) -> QuerySet[Book]:
-    return Book.objects.filter(visible_books_filter(user))

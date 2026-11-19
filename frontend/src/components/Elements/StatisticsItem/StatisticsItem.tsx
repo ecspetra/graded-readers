@@ -10,11 +10,12 @@ interface StatisticsItemProps {
 		title: string
 		value: number
 	}
+    classNames?: string
 }
 
-const StatisticsItem: React.FC<StatisticsItemProps> = ({ item }) => {
+const StatisticsItem: React.FC<StatisticsItemProps> = ({ item, classNames = "" }) => {
 	return (
-		<div className="relative p-6 overflow-hidden card">
+		<div className={`relative p-6 overflow-hidden card ${classNames}`}>
 			<span
 				className={`statistics-item-gradient-${item.backgroundColor} absolute top-0 left-0 w-full h-full rounded-2xl`}
 			/>

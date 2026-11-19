@@ -6,7 +6,9 @@ import { type BookListItem } from '../../../../../types/book'
 
 export const useBookCardInUserProgressList = (book: BookListItem) => {
 	const navigate = useNavigate()
-	const bookProgress = useReaderStore((s) => s.progressMap[book.id]?.progress)
+	// Прогресс с сервера; локальный может быть свежее, если запрос ещё не дошёл
+	const localProgress = useReaderStore((s) => s.progressMap[book.id]?.progress ?? 0)
+	const bookProgress = Math.max(localProgress, book.readingProgress)
 
 	const handleContinueReading = useCallback(() => {
 		navigate(ROUTE_PATHS.readerPage(book.id))

@@ -75,7 +75,7 @@ const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
 						{...props}
 						className={`w-full h-11 font-semibold card-bg-color border ${
 							showError ? 'border-danger' : 'input-border'
-						} duration-300 hover:border-accent rounded-xl px-3 outline-none focus-visible:ring-3 focus-visible:ring-accent/20 focus-visible:border-accent ${
+						} duration-300 hover:border-accent rounded-xl px-3 ${
 							isShowIcon ? 'pl-10' : ''
 						} ${isPasswordInput ? 'pr-10' : ''}`}
 					/>

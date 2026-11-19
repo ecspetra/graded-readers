@@ -11,7 +11,7 @@ interface CreditsIndicatorProps {
 	isShowInProfile?: boolean
 }
 
-const UpgradeToProLink: React.FC<{ children: React.ReactNode; isSimpleIcon?: boolean }> = ({
+const ConversionsLink: React.FC<{ children: React.ReactNode; isSimpleIcon?: boolean }> = ({
 	children,
 	isSimpleIcon = false,
 }) => {
@@ -21,7 +21,7 @@ const UpgradeToProLink: React.FC<{ children: React.ReactNode; isSimpleIcon?: boo
 	const promoLinkClassName = `${blockSizeClassNames} block before:top-0 before:left-0 before:absolute relative upgrade-to-pro-border before:bg-[linear-gradient(to_right,var(--palette-light-blue),var(--palette-royal-lilac),var(--palette-blush-pink),var(--palette-royal-lilac))] before:opacity-20 hover:before:opacity-40 before:blur-md p-[2px] rounded-2xl before:w-full before:h-full text-left before:duration-300 before`
 
 	return (
-		<Link to={ROUTES.UPGRADE_TO_PRO} className={promoLinkClassName}>
+		<Link to={ROUTES.CONVERSIONS} className={promoLinkClassName}>
 			<span className="top-1/2 left-1/2 absolute bg-[linear-gradient(to_top_left,var(--surface-card)_10%,transparent_50%)] rounded-2xl w-full h-full -translate-x-1/2 -translate-y-1/2" />
 			<div
 				className={`relative card-bg-color w-full h-full rounded-[calc(1rem-2px)] ${blockPaddingClassNames}`}
@@ -32,51 +32,58 @@ const UpgradeToProLink: React.FC<{ children: React.ReactNode; isSimpleIcon?: boo
 	)
 }
 
+// Сколько бесплатных конвертаций осталось (оплаты пока нет)
 const CreditsIndicator: React.FC<CreditsIndicatorProps> = ({
 	isSimpleIcon = false,
 	isShowInProfile = false,
 }) => {
-	const { isProSubscribed, creditsLeft, isOutOfCredits } = useAuth()
+	const { user, isAccountLoaded, conversionsLeft, conversionsLimit } = useAuth()
 
-	const hasFullAccess = isProSubscribed && !isOutOfCredits
+	if (!user || !isAccountLoaded) return null
 
-	if (hasFullAccess && !isShowInProfile) return null
-
-	if (hasFullAccess) {
+	if (isShowInProfile) {
 		return (
 			<div className="flex justify-between items-center mt-5 mb-5 py-4 border-line border-y">
 				<span className="block font-extrabold text-ink-muted text-xs uppercase tracking-wider">
-					Credits left
+					Free conversions left
 				</span>
-				<span className="font-bold text-2xl">{creditsLeft}</span>
+				<span className="font-bold text-2xl tabular-nums">
+					{conversionsLeft}
+					<span className="font-semibold text-ink-muted text-base"> / {conversionsLimit}</span>
+				</span>
 			</div>
 		)
 	}
 
+	const isOut = conversionsLeft === 0
+
 	if (isSimpleIcon) {
 		return (
-			<Tooltip content="Credits used up" side="right">
-				<UpgradeToProLink isSimpleIcon>
+			<Tooltip
+				content={isOut ? 'Free conversions used up' : `${conversionsLeft} free conversions left`}
+				side="right"
+			>
+				<ConversionsLink isSimpleIcon>
 					<CreditsIcon classNames="size-7 relative top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
-				</UpgradeToProLink>
+				</ConversionsLink>
 			</Tooltip>
 		)
 	}
 
-	const title = isProSubscribed ? 'Credits Used' : 'Upgrade to Pro'
-	const description = isProSubscribed
-		? "You've used all your credits. Buy more to convert books"
-		: 'Unlock the ability to translate public domain books into other languages'
+	const title = isOut ? 'Free conversions used' : `${conversionsLeft} of ${conversionsLimit} conversions left`
+	const description = isOut
+		? 'You’ve converted your free books. More conversions are coming soon'
+		: 'Convert any EPUB to your language and level for free'
 
 	return (
-		<div className={isShowInProfile ? 'mt-5 mb-6 pt-6 pb-6 border-line border-y' : undefined}>
-			<UpgradeToProLink>
+		<div className="w-full">
+			<ConversionsLink>
 				<p className="flex items-center gap-1 font-bold text-ink">
 					{title}
-					<ArrowIcon classNames="size-4 -rotate-45" />
+					<ArrowIcon classNames="size-4 -rotate-45 flex-none" />
 				</p>
 				<p className="mt-1 font-medium text-ink-muted text-sm">{description}</p>
-			</UpgradeToProLink>
+			</ConversionsLink>
 		</div>
 	)
 }

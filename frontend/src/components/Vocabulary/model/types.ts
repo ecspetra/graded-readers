@@ -3,7 +3,6 @@ import { type ApiVocabularyItem } from '../../../api/vocabulary'
 export type VocabularyListLayout = 'verticalList' | 'largeGrid' | 'compactGrid'
 
 export interface VocabularyListFiltersState {
-	search: string
 	bookId: string
 	language: string
 }

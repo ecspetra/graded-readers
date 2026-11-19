@@ -2,12 +2,12 @@ import type {
 	ApiBook,
 	ApiBookDetail,
 	BookContentMeta,
-	BookTextBlocksPage,
 	BookTextPage,
 	BookTextSource,
 	GetBooksParams,
 	GradedVersion,
-	PaginatedResponse,
+	ReadingState,
+	ReadingStateUpdate,
 	RequestGradedVersionParams,
 } from '../types/book'
 import { api } from './axios.ts'
@@ -20,41 +20,20 @@ export interface DrfPaginatedResponse<T> {
 	results: T[]
 }
 
-const DEFAULT_PAGE_SIZE = 12 // StandardResultsSetPagination.page_size на бэкенде
-
+// GET /api/books/?list=&search=&language=&level=&tag=&page=&page_size=
 export const getBooksApi = async (
 	params: GetBooksParams = {},
-): Promise<PaginatedResponse<ApiBook>> => {
-	const perPage = params.perPage ?? DEFAULT_PAGE_SIZE
-	const page = params.page ?? 1
-	const start = (page - 1) * perPage
-
-	const { data } = await api.get<DrfPaginatedResponse<ApiBook>>('/books/', {
-		params: { page, pageSize: perPage },
-	})
-	const books = data.results
-
-	return {
-		data: books,
-		links: { first: null, last: null, prev: data.previous, next: data.next },
-		meta: {
-			currentPage: page,
-			from: books.length ? start + 1 : null,
-			lastPage: Math.max(1, Math.ceil(data.count / perPage)),
-			links: [],
-			path: '/books',
-			perPage,
-			to: books.length ? start + books.length : null,
-			total: data.count,
-		},
-	}
+): Promise<DrfPaginatedResponse<ApiBook>> => {
+	// Пустые фильтры не отправляем: axios пропускает только undefined
+	const query = Object.fromEntries(Object.entries(params).filter(([, value]) => value !== ''))
+	const { data } = await api.get<DrfPaginatedResponse<ApiBook>>('/books/', { params: query })
+	return data
 }
 
-// POST /api/books/ — multipart; title и language на бэкенде обязательны
+// POST /api/books/ — только файл: название, авторов, язык и обложку бэкенд берёт из EPUB
 export const uploadBookApi = async (document: File): Promise<ApiBookDetail> => {
 	const formData = new FormData()
 	formData.append('original_file', document)
-	formData.append('title', document.name.replace(/\.epub$/i, ''))
 	const { data } = await api.post<ApiBookDetail>('/books/', formData)
 	return data
 }
@@ -64,19 +43,29 @@ export const getBookApi = async (bookId: string): Promise<ApiBookDetail> => {
 	return data
 }
 
-// Эндпоинтов для GradedVersion на бэкенде пока нет
-export const getGradedVersionsApi = async (bookId: string): Promise<GradedVersion[]> => {
-	void bookId
-	return []
+export const deleteBookApi = async (bookId: string): Promise<void> => {
+	await api.delete(`/books/${bookId}/`)
 }
 
+// Повторный запрос той же версии не создаёт дубль и не тратит конвертацию
 export const requestGradedVersionApi = async (
 	bookId: string,
 	params: RequestGradedVersionParams,
 ): Promise<GradedVersion> => {
-	void bookId
-	void params
-	throw new Error('Graded versions are not supported by the API yet')
+	const { data } = await api.post<GradedVersion>(`/books/${bookId}/graded-versions/`, params)
+	return data
+}
+
+export const deleteGradedVersionApi = async (versionId: string): Promise<void> => {
+	await api.delete(`/graded-versions/${versionId}/`)
+}
+
+export const updateReadingStateApi = async (
+	bookId: string,
+	update: ReadingStateUpdate,
+): Promise<ReadingState> => {
+	const { data } = await api.patch<ReadingState>(`/books/${bookId}/reading-state/`, update)
+	return data
 }
 
 const contentBasePath = ({ bookId, versionId }: BookTextSource) =>
@@ -84,17 +73,6 @@ const contentBasePath = ({ bookId, versionId }: BookTextSource) =>
 
 export const getBookContentApi = async (source: BookTextSource): Promise<BookContentMeta> => {
 	const { data } = await api.get<BookContentMeta>(`${contentBasePath(source)}/`)
-	return data
-}
-
-export const getBookTextBlocksApi = async (
-	source: BookTextSource,
-	from: number,
-	limit: number,
-): Promise<BookTextBlocksPage> => {
-	const { data } = await api.get<BookTextBlocksPage>(`${contentBasePath(source)}/blocks/`, {
-		params: { from, limit },
-	})
 	return data
 }
 

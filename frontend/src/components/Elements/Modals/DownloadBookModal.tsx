@@ -1,8 +1,6 @@
-import { useEffect, useState } from 'react'
-import { getGradedVersionsApi } from '../../../api/books'
-import { useToastApi } from '../../../api/toast-api'
+import { useState } from 'react'
 import { getLevelLabel } from '../../../config/languageLevelFilters'
-import { type AnyBook, type GradedVersion } from '../../../types/book'
+import { type AnyBook } from '../../../types/book'
 import Button from '../Button/Button'
 import LanguageSelect from '../LanguageSelect/LanguageSelect'
 import ModalWrap from '../Modal/ModalWrap'
@@ -14,52 +12,28 @@ interface DownloadBookModalProps {
 }
 
 const DownloadBookModal: React.FC<DownloadBookModalProps> = ({ book, onClose }) => {
-	const { toast } = useToastApi()
-	const [isLoading, setIsLoading] = useState(true)
-	const [gradedVersions, setGradedVersions] = useState<GradedVersion[]>([])
-	const [selectedLanguage, setSelectedLanguage] = useState('')
-	const [selectedLevel, setSelectedLevel] = useState('')
+	// Версии уже пришли вместе с книгой; скачать можно только готовые
+	const versions = book.gradedVersions.filter((v) => v.status === 'done' && v.file)
+	const [selectedLanguage, setSelectedLanguage] = useState(versions[0]?.language ?? '')
+	const [selectedLevel, setSelectedLevel] = useState<string>(versions[0]?.level ?? '')
 
-	useEffect(() => {
-		if (!book?.id) return
-
-		setIsLoading(true)
-
-		getGradedVersionsApi(book.id)
-			.then((versions) => {
-				const completedVersions = versions.filter((v) => v.status === 'done')
-				setGradedVersions(completedVersions)
-
-				const firstCompleted = completedVersions[0]
-				setSelectedLanguage(firstCompleted?.language ?? '')
-				setSelectedLevel(firstCompleted?.level ?? '')
-			})
-			.catch(() => {
-				setGradedVersions([])
-				toast.error('Failed to load download options')
-			})
-			.finally(() => setIsLoading(false))
-	}, [book?.id])
-
-	const availableLanguages = [...new Set(gradedVersions.map((v) => v.language))]
-	const levelOptions = gradedVersions
+	const availableLanguages = [...new Set(versions.map((v) => v.language))]
+	const levelOptions = versions
 		.filter((v) => v.language === selectedLanguage)
 		.map((v) => ({ value: v.level, label: getLevelLabel(v.level) }))
 
-	const selectedVersion = gradedVersions.find(
+	const selectedVersion = versions.find(
 		(v) => v.language === selectedLanguage && v.level === selectedLevel,
 	)
 
 	const handleLanguageChange = (language: string) => {
 		setSelectedLanguage(language)
-		const levels = gradedVersions.filter((v) => v.language === language).map((v) => v.level)
-		setSelectedLevel(levels[0] ?? '')
+		setSelectedLevel(versions.find((v) => v.language === language)?.level ?? '')
 	}
 
 	const handleConfirm = () => {
-		if (!selectedVersion) return
-
-		window.open(selectedVersion.file, '_blank')
+		if (!selectedVersion?.file) return
+		window.open(selectedVersion.file, '_blank', 'noopener')
 		onClose()
 	}
 
@@ -72,20 +46,18 @@ const DownloadBookModal: React.FC<DownloadBookModalProps> = ({ book, onClose }) 
 					<Button buttonType="default" onClick={onClose}>
 						Cancel
 					</Button>
-					<Button buttonType="primary" onClick={handleConfirm}>
+					<Button buttonType="primary" onClick={handleConfirm} isDisabled={!selectedVersion}>
 						Download
 					</Button>
 				</>
 			}
 		>
-			{isLoading ? (
-				<div className="py-6 text-ink-muted text-center">Loading options…</div>
-			) : gradedVersions.length === 0 ? (
+			{versions.length === 0 ? (
 				<div className="py-6 text-ink-muted text-center">
 					No downloadable versions available yet
 				</div>
 			) : (
-				<div className="flex gap-4 mb-6">
+				<div className="flex sm:flex-row flex-col gap-4 mb-6">
 					<LanguageSelect
 						availableLanguages={availableLanguages}
 						selectedLanguage={selectedLanguage}

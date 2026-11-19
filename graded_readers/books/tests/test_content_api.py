@@ -225,12 +225,19 @@ class TestAccess:
         assert client.get(f"/api/books/{book.id}/content/").status_code == 404
         assert client.get(f"/api/books/{book.id}/content/blocks/").status_code == 404
 
-    def test_anonymous_is_rejected(self, user):
+    def test_anonymous_cannot_read_private_book(self, user):
         book = parsed_book(user)
 
         response = APIClient().get(f"/api/books/{book.id}/content/")
 
-        assert response.status_code in {401, 403}
+        assert response.status_code == 404
+
+    def test_anonymous_can_read_catalog_book(self):
+        book = parsed_book(user=None)
+
+        response = APIClient().get(f"/api/books/{book.id}/content/pages/1/")
+
+        assert response.status_code == 200
 
 
 class TestGradedVersionContent:

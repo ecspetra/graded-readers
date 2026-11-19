@@ -1,40 +1,62 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { getLevelLabel } from '../../../../config/languageLevelFilters'
-import { type GradedVersion } from '../../../../types/book'
+import { ORIGINAL_TEXT_SOURCE } from '../../../../store/useReaderStore'
+import { type BookDetailItem } from '../../../../types/book'
 
-export const useReadingOptions = (gradedVersions: GradedVersion[]) => {
-	const [selectedLanguage, setSelectedLanguage] = useState('')
-	const [selectedLevel, setSelectedLevel] = useState('')
+// Значение уровня для оригинального текста книги (у оригинала уровня нет)
+const ORIGINAL_LEVEL = 'original'
 
-	const completedVersions = gradedVersions.filter((v) => v.status === 'done')
-	const availableLanguages = [...new Set(completedVersions.map((v) => v.language))]
-	const levelOptions = completedVersions
-		.filter((v) => v.language === selectedLanguage)
-		.map((v) => ({ value: v.level, label: getLevelLabel(v.level) }))
+interface ReadingOption {
+	versionId: string | null
+	language: string
+	level: string
+	label: string
+	file: string | null
+}
 
-	useEffect(() => {
-		if (selectedLanguage) return
+// Что можно читать: оригинал книги и все готовые версии.
+// lastSource — текст, открытый последним: он выбран при заходе на страницу
+export const useReadingOptions = (book: BookDetailItem, lastSource?: string) => {
+	const options: ReadingOption[] = [
+		{
+			versionId: null,
+			language: book.language,
+			level: ORIGINAL_LEVEL,
+			label: 'Original',
+			file: book.originalFile,
+		},
+		...book.gradedVersions
+			.filter((v) => v.status === 'done')
+			.map((v) => ({
+				versionId: v.id,
+				language: v.language,
+				level: v.level,
+				label: getLevelLabel(v.level),
+				file: v.file,
+			})),
+	]
 
-		const firstCompleted = gradedVersions.find((v) => v.status === 'done')
-		if (firstCompleted) {
-			setSelectedLanguage(firstCompleted.language)
-			setSelectedLevel(firstCompleted.level)
-		}
-	}, [gradedVersions, selectedLanguage])
+	const initialOption =
+		options.find((o) => (o.versionId ?? ORIGINAL_TEXT_SOURCE) === lastSource) ?? options[0]
+	const [selectedLanguage, setSelectedLanguage] = useState(initialOption.language)
+	const [selectedLevel, setSelectedLevel] = useState(initialOption.level)
+
+	const availableLanguages = [...new Set(options.map((o) => o.language))]
+	const levelOptions = options
+		.filter((o) => o.language === selectedLanguage)
+		.map((o) => ({ value: o.level, label: o.label }))
+
+	const selectedOption =
+		options.find((o) => o.language === selectedLanguage && o.level === selectedLevel) ??
+		options[0]
 
 	const handleLanguageChange = (language: string) => {
 		setSelectedLanguage(language)
-		const levels = completedVersions.filter((v) => v.language === language).map((v) => v.level)
-		setSelectedLevel(levels[0] ?? '')
+		setSelectedLevel(options.find((o) => o.language === language)?.level ?? ORIGINAL_LEVEL)
 	}
 
-	const selectedVersion = completedVersions.find(
-		(v) => v.language === selectedLanguage && v.level === selectedLevel,
-	)
-
 	const handleDownload = () => {
-		if (!selectedVersion) return
-		window.open(selectedVersion.file, '_blank')
+		if (selectedOption.file) window.open(selectedOption.file, '_blank', 'noopener')
 	}
 
 	return {
@@ -45,6 +67,9 @@ export const useReadingOptions = (gradedVersions: GradedVersion[]) => {
 		levelOptions,
 		handleLanguageChange,
 		handleDownload,
-		selectedVersionId: selectedVersion?.id ?? null,
+		canDownload: Boolean(selectedOption.file),
+		selectedVersionId: selectedOption.versionId,
+		selectedSource: selectedOption.versionId ?? ORIGINAL_TEXT_SOURCE,
+		pendingVersionsCount: book.gradedVersions.filter((v) => v.status !== 'done').length,
 	}
 }

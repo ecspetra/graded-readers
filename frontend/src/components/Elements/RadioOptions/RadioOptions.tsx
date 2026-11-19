@@ -32,11 +32,6 @@ const RadioOptions = <T extends string>({
                             before:content-[''] before:size-5 before:block before:mr-2 before:bg-subtle before:rounded-full before:duration-300 before:border before:border-line-strong
                             duration-300 text-sm font-bold cursor-pointer select-none
 
-                            focus-visible:outline-none
-                            focus-visible:ring-2
-                            focus-visible:ring-accent/50
-                            focus-visible:ring-offset-2
-
                             hover:before:bg-accent
                             hover:before:border-accent
 

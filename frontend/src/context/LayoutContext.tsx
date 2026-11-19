@@ -1,18 +1,23 @@
-// src/context/LayoutContext.tsx
 import React, { createContext, useContext, useState } from 'react'
 
 interface LayoutContextProps {
+	// Ширина сайдбара на десктопе; на мобильных сайдбар выезжает поверх страницы
 	sidebarWidth: number
 	setSidebarWidth: (width: number) => void
+	isMobileMenuOpen: boolean
+	setIsMobileMenuOpen: (isOpen: boolean) => void
 }
 
 const LayoutContext = createContext<LayoutContextProps | undefined>(undefined)
 
 export const LayoutProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 	const [sidebarWidth, setSidebarWidth] = useState(300)
+	const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
 	return (
-		<LayoutContext.Provider value={{ sidebarWidth, setSidebarWidth }}>
+		<LayoutContext.Provider
+			value={{ sidebarWidth, setSidebarWidth, isMobileMenuOpen, setIsMobileMenuOpen }}
+		>
 			{children}
 		</LayoutContext.Provider>
 	)

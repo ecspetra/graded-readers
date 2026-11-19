@@ -1,23 +1,15 @@
 import { GENRE } from '../../../config/genres'
-import { LANGUAGE_LEVEL } from '../../../config/languageLevelFilters'
-import { excludeUnsupportedLanguageCodes } from '../../../handlers/languageHandlers'
-import { type BookListItem } from '../../../types/book'
+import { getLevelLabel, LANGUAGE_LEVEL } from '../../../config/languageLevelFilters'
+import { SUPPORTED_LANGUAGE_CODES } from '../../../config/languages'
 
-export const useGetBooksListFilters = (books: BookListItem[] = []) => {
-	const levelOptions = Object.entries(LANGUAGE_LEVEL).map(([level, label]) => ({
-		value: level,
-		label: `${level} ${label}`,
-	}))
+const LEVEL_OPTIONS = Object.keys(LANGUAGE_LEVEL).map((level) => ({
+	value: level,
+	label: getLevelLabel(level),
+}))
 
-	const genreOptions = GENRE
-
-	const availableLanguages = excludeUnsupportedLanguageCodes([
-		...new Set(books.flatMap((book) => book.languages ?? [])),
-	])
-
-	return {
-		availableLanguages,
-		levelOptions,
-		genreOptions,
-	}
-}
+// Варианты фильтров не зависят от загруженной страницы: фильтрует сервер
+export const useGetBooksListFilters = () => ({
+	availableLanguages: SUPPORTED_LANGUAGE_CODES,
+	levelOptions: LEVEL_OPTIONS,
+	genreOptions: GENRE,
+})

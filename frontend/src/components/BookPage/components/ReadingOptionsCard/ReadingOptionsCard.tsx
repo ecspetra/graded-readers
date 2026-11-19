@@ -3,6 +3,7 @@ import { requireAuthAndVerifiedEmail } from '../../../../config/modalGuards'
 import { useGuardedAction } from '../../../../hooks/useGuardedAction'
 import { useBookPageContext } from '../../context/BookPageContext'
 import { useBookProgress } from '../../hooks/useBookProgress'
+import { getSourcePosition } from '../../../../store/useReaderStore'
 import Button from '../../../Elements/Button/Button'
 import CustomProgress from '../../../Elements/CustomProgress/CustomProgress'
 import LanguageSelect from '../../../Elements/LanguageSelect/LanguageSelect'
@@ -28,9 +29,17 @@ const ReadingOptionsCard: React.FC = () => {
 		levelOptions,
 		handleLanguageChange,
 		handleDownload,
+		canDownload,
 		selectedVersionId,
-	} = useReadingOptions(book.gradedVersions ?? [])
-	// Без готовых версий читается оригинал книги
+		pendingVersionsCount,
+		selectedSource,
+	} = useReadingOptions(book, bookProgress.source)
+	// Прогресс выбранного языка и уровня: у оригинала и каждой версии он свой.
+	// Локальный — с этого устройства, серверный — с любого; берём больший
+	const progress = Math.max(
+		getSourcePosition(bookProgress, selectedSource).progress,
+		book.sourceProgress[selectedSource] ?? 0,
+	)
 	const handleStartReading = () =>
 		navigate(ROUTE_PATHS.readerPage(bookId!, selectedVersionId), {
 			state: { fromBookPage: true },
@@ -45,11 +54,11 @@ const ReadingOptionsCard: React.FC = () => {
 				<div>
 					<Title titleType="h5">Reading Options</Title>
 					<p className="font-medium text-ink-muted text-sm">
-						Choose from the versions you’ve created for this book
+						Read the original or one of the adapted versions
 					</p>
 				</div>
 			</div>
-			<div className="flex gap-4 mb-6 pb-6 border-line border-b">
+			<div className="flex sm:flex-row flex-col gap-4 mb-6 pb-6 border-line border-b">
 				<LanguageSelect
 					availableLanguages={availableLanguages}
 					selectedLanguage={selectedLanguage}
@@ -69,10 +78,17 @@ const ReadingOptionsCard: React.FC = () => {
 			</div>
 			<CustomProgress
 				isStaticStyle
-				progress={bookProgress.progress}
+				progress={progress}
 				variant="readingProgressOnBookPage"
 			/>
-			<div className="flex gap-4">
+			{book.isOwner && pendingVersionsCount > 0 && (
+				<p className="mb-4 font-medium text-ink-muted text-sm">
+					{pendingVersionsCount === 1
+						? '1 version is being prepared. It will appear here when it’s ready.'
+						: `${pendingVersionsCount} versions are being prepared. They will appear here when they’re ready.`}
+				</p>
+			)}
+			<div className="flex sm:flex-row flex-col gap-4">
 				<Button
 					buttonIcon={<CurrentlyReadingIcon />}
 					buttonType="primary"
@@ -85,7 +101,7 @@ const ReadingOptionsCard: React.FC = () => {
 					buttonIcon={<DownloadIcon />}
 					buttonType="default"
 					onClick={handleDownloadClick}
-					isDisabled={!selectedLanguage || !selectedLevel}
+					isDisabled={!canDownload}
 				>
 					Download
 				</Button>

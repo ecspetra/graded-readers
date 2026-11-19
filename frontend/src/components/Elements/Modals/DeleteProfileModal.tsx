@@ -1,34 +1,49 @@
-import { type Profile } from '../../../types/auth'
+import { useState } from 'react'
+import { getApiErrorMessages } from '../../../api/auth'
 import Button from '../Button/Button'
+import FormMessage from '../FormMessage/FormMessage'
 import ModalWrap from '../Modal/ModalWrap'
 
 interface DeleteProfileModalProps {
-	profile: Profile
-	onConfirm: (id: number) => void
+	onConfirm: () => Promise<void>
 	onClose: () => void
 }
 
-const DeleteProfileModal: React.FC<DeleteProfileModalProps> = ({ profile, onConfirm, onClose }) => {
+const DeleteProfileModal: React.FC<DeleteProfileModalProps> = ({ onConfirm, onClose }) => {
+	const [isDeleting, setIsDeleting] = useState(false)
+	const [errors, setErrors] = useState<string[]>([])
+
+	const handleDelete = async () => {
+		setIsDeleting(true)
+		setErrors([])
+		try {
+			await onConfirm()
+			onClose()
+		} catch (error) {
+			setErrors(getApiErrorMessages(error))
+			setIsDeleting(false)
+		}
+	}
+
 	return (
 		<ModalWrap
-			title={
-				<>
-					Are you sure you want to delete {profile.firstName} {profile.lastName} profile?
-				</>
-			}
+			title="Delete your account?"
 			onClose={onClose}
 			footer={
 				<>
 					<Button buttonType="default" onClick={onClose}>
 						Cancel
 					</Button>
-					<Button buttonType="primary" onClick={() => onConfirm(profile.id)}>
+					<Button buttonType="primary" onClick={handleDelete} isLoading={isDeleting}>
 						Delete
 					</Button>
 				</>
 			}
 		>
-			<p>This profile will be permanently deleted and won’t be available again.</p>
+			<p className="mb-4">
+				Your account, uploaded books, their versions and saved words will be permanently deleted.
+			</p>
+			{errors.length > 0 && <FormMessage type="error" message={errors} />}
 		</ModalWrap>
 	)
 }

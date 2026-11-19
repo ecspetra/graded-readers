@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { type VocabularyListFiltersState } from '../model/types'
 
-export const useVocabularyListFilters = (initialBookId = 'all') => {
+// Пустая строка — «без фильтра»: так же, как в фильтрах библиотеки
+export const useVocabularyListFilters = (initialBookId = '') => {
 	const [filters, setFilters] = useState<VocabularyListFiltersState>({
-		search: '',
 		bookId: initialBookId,
-		language: 'all',
+		language: '',
 	})
 
-	const isFiltered = filters.search !== '' || filters.bookId !== 'all' || filters.language !== 'all'
+	const isFiltered = filters.bookId !== '' || filters.language !== ''
 
 	return { filters, setFilters, isFiltered }
 }

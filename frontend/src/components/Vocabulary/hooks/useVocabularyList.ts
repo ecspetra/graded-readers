@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { getVocabularyApi } from '../../../api/vocabulary'
 import {
 	toVocabularyListItem,
@@ -10,23 +10,10 @@ import { useVocabularyStats } from './useVocabularyStats'
 import { vocabularyQueryKeys } from './vocabularyQueryKeys'
 
 const PAGE_SIZE = 20
-const SEARCH_DEBOUNCE_MS = 300
-
-// Поиск уходит на сервер, поэтому запрос отправляется после паузы в наборе
-const useDebouncedValue = <T>(value: T, delay: number): T => {
-	const [debounced, setDebounced] = useState(value)
-	useEffect(() => {
-		const timeout = setTimeout(() => setDebounced(value), delay)
-		return () => clearTimeout(timeout)
-	}, [value, delay])
-	return debounced
-}
-
 export const useVocabularyList = (filters: VocabularyListFiltersState) => {
-	const search = useDebouncedValue(filters.search.trim(), SEARCH_DEBOUNCE_MS)
 	const queryFilters = useMemo(
-		() => ({ search, bookId: filters.bookId, language: filters.language }),
-		[search, filters.bookId, filters.language],
+		() => ({ bookId: filters.bookId, language: filters.language }),
+		[filters.bookId, filters.language],
 	)
 
 	const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } = useInfiniteQuery({
@@ -35,9 +22,8 @@ export const useVocabularyList = (filters: VocabularyListFiltersState) => {
 			getVocabularyApi({
 				page: pageParam,
 				pageSize: PAGE_SIZE,
-				search: queryFilters.search || undefined,
-				book: queryFilters.bookId === 'all' ? undefined : queryFilters.bookId,
-				language: queryFilters.language === 'all' ? undefined : queryFilters.language,
+				book: queryFilters.bookId || undefined,
+				language: queryFilters.language || undefined,
 			}),
 		initialPageParam: 1,
 		getNextPageParam: (lastPage, pages) => (lastPage.next ? pages.length + 1 : undefined),

@@ -44,8 +44,8 @@ const DownloadBookForm: React.FC<DownloadBookFormProps> = ({ book, gradedVersion
 	const gradedVersion = book.gradedVersions?.find((v) => v.id === gradedVersionId)
 
 	const handleDownload = () => {
-		if (!gradedVersion) return
-		window.open(gradedVersion.file, '_blank')
+		if (!gradedVersion?.file) return
+		window.open(gradedVersion.file, '_blank', 'noopener')
 	}
 
 	const handleDownloadClick = () => runGuarded(requireAuthAndVerifiedEmail, handleDownload)
@@ -76,7 +76,7 @@ const DownloadBookForm: React.FC<DownloadBookFormProps> = ({ book, gradedVersion
 	const CONVERSION_DETAILS_FIELDS: ConversionDetailsField[] = [
 		{
 			label: 'File Name',
-			value: gradedVersion?.file.split('/').pop() || '—',
+			value: gradedVersion?.file?.split('/').pop() || '—',
 			iconType: 'file',
 		},
 		{
@@ -100,7 +100,7 @@ const DownloadBookForm: React.FC<DownloadBookFormProps> = ({ book, gradedVersion
 					<MonocolorIcon icon={<ThinTickIcon />} />
 					<Title titleType="h5">Conversion Details</Title>
 				</div>
-				<div className="p-6">
+				<div className="p-4 sm:p-6">
 					<span className="block relative mx-auto mb-6 w-fit">
 						<BookCover
 							src={book.cover ?? undefined}
@@ -119,18 +119,18 @@ const DownloadBookForm: React.FC<DownloadBookFormProps> = ({ book, gradedVersion
 							return (
 								<div
 									key={field.label}
-									className="flex justify-between items-center py-4 border-line [&:not(:last-child)]:border-b font-bold"
+									className="flex justify-between items-center gap-4 py-4 border-line [&:not(:last-child)]:border-b font-bold"
 								>
 									<span className="block flex justify-start items-center gap-2 text-ink-muted">
 										{Icon && <Icon classNames="size-5" />}
 										<span className="block text-sm">{field.label}</span>
 									</span>
-									<span className="block">{field.value}</span>
+									<span className="block min-w-0 text-right break-all">{field.value}</span>
 								</div>
 							)
 						})}
 					</div>
-					<div className="flex justify-between gap-4 center">
+					<div className="flex sm:flex-row flex-col justify-between gap-4 center">
 						<Button
 							buttonType="primary"
 							onClick={handleDownloadClick}

@@ -1,5 +1,6 @@
 import { type JSX } from 'react'
 import ChevronIcon from '../SVGElements/ChevronIcon'
+import DeleteIcon from '../SVGElements/DeleteIcon'
 import PasswordIcon from '../SVGElements/PasswordIcon'
 import SignoutIcon from '../SVGElements/SignoutIcon'
 
@@ -23,11 +24,13 @@ const AccountActionRow: React.FC<AccountActionRowProps> = ({ icon, label, onClic
 interface ProfileAccountActionsProps {
 	onChangePassword: () => void
 	onSignOut: () => void
+	onDeleteAccount: () => void
 }
 
 const ProfileAccountActions: React.FC<ProfileAccountActionsProps> = ({
 	onChangePassword,
 	onSignOut,
+	onDeleteAccount,
 }) => {
 	return (
 		<div className="card-border rounded-2xl overflow-hidden">
@@ -41,6 +44,12 @@ const ProfileAccountActions: React.FC<ProfileAccountActionsProps> = ({
 				icon={<SignoutIcon classNames="size-5 flex-none" />}
 				label="Sign out"
 				onClick={onSignOut}
+			/>
+			<div className="bg-line h-px" />
+			<AccountActionRow
+				icon={<DeleteIcon classNames="size-5 flex-none" />}
+				label="Delete account"
+				onClick={onDeleteAccount}
 			/>
 		</div>
 	)

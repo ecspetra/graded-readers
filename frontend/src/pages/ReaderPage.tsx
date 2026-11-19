@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
+import { updateReadingStateApi } from '../api/books'
 import BookText from '../components/Elements/BookText/BookText'
 import Button from '../components/Elements/Button/Button'
 import Pagination from '../components/Elements/Pagination/Pagination'
@@ -9,7 +11,7 @@ import VocabularyBlock from '../components/Elements/VocabularyBlock/VocabularyBl
 import Title from '../components/Title/Title'
 import { getSourceKey, resolveReaderSource } from '../handlers/readerSource'
 import { useBookText } from '../hooks/useBookText'
-import { getBookData, useReaderStore } from '../store/useReaderStore'
+import { getBookData, getSourcePosition, useReaderStore } from '../store/useReaderStore'
 
 const PAGE_TRANSITION_MS = 150
 
@@ -39,6 +41,8 @@ const ReaderPage = () => {
 
 	const { openBook, setPosition, setPageInfo, startSession, stopSession } =
 		useReaderStore()
+	const queryClient = useQueryClient()
+	const hasSyncedProgressRef = useRef(false)
 
 	// Источник и стартовая позиция фиксируются при открытии книги: дальше их
 	// меняет только сама читалка, а не обновления стора
@@ -54,9 +58,9 @@ const ReaderPage = () => {
 	const sourceKey = getSourceKey(source)
 
 	const [pageNumber, setPageNumber] = useState(() => {
+		// У оригинала и каждой версии своя позиция
 		const saved = getBookData(useReaderStore.getState().progressMap, bookId)
-		// Позиция из другой версии текста здесь не имеет смысла
-		return saved.source === sourceKey ? saved.page : 1
+		return getSourcePosition(saved, sourceKey).page
 	})
 	const [fontSize, setFontSize] = useState(18)
 	const [isPageVisible, setIsPageVisible] = useState(true)
@@ -95,7 +99,27 @@ const ReaderPage = () => {
 				? 1
 				: Math.min(1, wordsRead / meta.totalWords)
 		setPosition(bookId, { page: targetPage, source: sourceKey, progress })
+		// Прогресс на сервере: из него строятся Currently Reading и Finished.
+		// Ошибка сети не мешает читать — следующая страница отправит прогресс снова
+		const isLastPage = targetPage >= meta.totalPages
+		const update = { progress, source: sourceKey }
+		updateReadingStateApi(bookId, isLastPage ? { ...update, isFinished: true } : update)
+			.then(() => {
+				hasSyncedProgressRef.current = true
+			})
+			.catch(() => {})
 	}
+
+	// Списки книг и прогресс в карточках обновляются, когда пользователь уходит из читалки
+	useEffect(
+		() => () => {
+			if (!hasSyncedProgressRef.current) return
+			queryClient.invalidateQueries({ queryKey: ['books'] })
+			queryClient.invalidateQueries({ queryKey: ['book', bookId] })
+			queryClient.invalidateQueries({ queryKey: ['auth', 'account'] })
+		},
+		[queryClient, bookId],
+	)
 
 	// При первом показе текста запоминаем, что книгу начали читать в этой версии
 	useEffect(() => {
@@ -170,7 +194,7 @@ const ReaderPage = () => {
 
 	return (
 		<>
-			<div className="flex flex-col flex-1 mx-auto mt-10 w-full max-w-3xl">
+			<div className="flex flex-col flex-1 mx-auto mt-4 lg:mt-10 w-full max-w-3xl">
 				<div
 					className={`transition-opacity duration-150 ${
 						isPageVisible ? 'opacity-100' : 'opacity-0'
@@ -180,7 +204,7 @@ const ReaderPage = () => {
 				</div>
 				<Pagination current={currentPage} total={totalPages} onChange={handlePageChange} />
 			</div>
-			<div className="right-8 bottom-8 z-10 fixed flex flex-col items-end gap-3 transition-[bottom] duration-300">
+			<div className="right-4 lg:right-8 bottom-4 lg:bottom-8 z-10 fixed flex flex-col items-end gap-3 transition-[bottom] duration-300">
 				<ReaderSettingsPopover fontSize={fontSize} onFontSizeChange={setFontSize} />
 				<VocabularyBlock />
 			</div>

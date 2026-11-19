@@ -1,6 +1,7 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+
 class Level(models.TextChoices):
     A1 = "A1", _("A1 · Beginner")
     A2 = "A2", _("A2 · Elementary")

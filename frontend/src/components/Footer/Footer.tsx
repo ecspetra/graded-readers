@@ -1,30 +1,19 @@
-import { Link, useLocation } from 'react-router-dom'
+import { matchPath, useLocation } from 'react-router-dom'
+import { ROUTES } from '../../constants/routes'
 
 const Footer: React.FC = () => {
 	const location = useLocation()
 
-	const isShowFooter = location.pathname !== '/reset-password'
+	// В читалке и на странице сброса пароля футер не нужен
+	const isHidden =
+		Boolean(matchPath(ROUTES.RESET_PASSWORD, location.pathname)) ||
+		Boolean(matchPath(ROUTES.READER_PAGE, location.pathname))
 
-	const FOOTER_LINKS = [
-		{ label: 'About', to: '/about' },
-		{ label: 'Contact', to: '/about' },
-		{ label: 'Privacy Policy', to: '/about' },
-		{ label: 'Terms of Service', to: '/about' },
-	]
-
-	if (!isShowFooter) return null
+	if (isHidden) return null
 
 	return (
-		<footer className="relative flex justify-center items-center gap-4 px-4 py-2 w-full h-12">
-			{FOOTER_LINKS.map((link) => (
-				<Link
-					key={link.label}
-					to={link.to}
-					className="text-ink-muted hover:text-accent text-xs transition-colors"
-				>
-					{link.label}
-				</Link>
-			))}
+		<footer className="relative flex justify-center items-center px-4 py-2 w-full h-12">
+			<span className="text-ink-muted text-xs">© {new Date().getFullYear()} Graded Readers</span>
 		</footer>
 	)
 }

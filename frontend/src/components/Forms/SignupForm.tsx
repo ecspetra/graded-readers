@@ -5,7 +5,6 @@ import { getApiErrorMessages } from '../../api/auth'
 import type { SignupFormValues } from '../../types/auth'
 import type { FormMessageTypes } from '../../types/formMessage'
 import Button from '../Elements/Button/Button'
-import GoogleButton from '../Elements/GoogleButton/GoogleButton'
 import CheckboxField from '../Elements/CheckboxField/CheckboxField'
 import FormMessage from '../Elements/FormMessage/FormMessage'
 import InputField from '../Elements/InputField/InputField'
@@ -119,8 +118,7 @@ const SignupForm: React.FC<SignupFormProps> = ({
 						>
 							Sign up
 						</Button>
-						<GoogleButton classNames="mb-8" />
-						<p className="text-center">
+						<p className="mt-4 text-center">
 							Already have an account?{' '}
 							<Button buttonType="text" onClick={toggleForm} classNames="inline-flex">
 								Log in

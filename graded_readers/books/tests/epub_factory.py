@@ -37,12 +37,14 @@ def make_epub(  # noqa: C901, PLR0913
     non_linear: set[str] | None = None,
     extra_files: dict[str, str | bytes] | None = None,
     with_container: bool = True,
+    metadata: str | None = None,
 ) -> bytes:
     """documents: [(file name inside OEBPS/, full XHTML)] in spine order.
 
     nav: XHTML of an EPUB 3 navigation document (added as nav.xhtml).
     ncx: XML of an EPUB 2 NCX table of contents (added as toc.ncx).
     images: {file name inside OEBPS/: bytes}.
+    metadata: inner XML of <metadata> (default: identifier, title, language).
     """
     images = images or {}
     non_linear = non_linear or set()
@@ -68,12 +70,17 @@ def make_epub(  # noqa: C901, PLR0913
         manifest.append(f'<item id="img{i}" href="{name}" media-type="{media_type}"/>')
 
     spine_toc = ' toc="ncx"' if ncx is not None else ""
+    metadata_xml = (
+        metadata
+        if metadata is not None
+        else (
+            '<dc:identifier id="id">test</dc:identifier>'
+            "<dc:title>Test</dc:title><dc:language>en</dc:language>"
+        )
+    )
     opf = f"""<?xml version="1.0" encoding="utf-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id">
-  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
-    <dc:identifier id="id">test</dc:identifier>
-    <dc:title>Test</dc:title><dc:language>en</dc:language>
-  </metadata>
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">{metadata_xml}</metadata>
   <manifest>{"".join(manifest)}</manifest>
   <spine{spine_toc}>{"".join(spine)}</spine>
 </package>"""

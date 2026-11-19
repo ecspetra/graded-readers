@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getBookApi } from '../api/books'
 import { type ApiBookDetail, type GradedVersion } from '../types/book'
 
-const POLL_INTERVAL_MS = 2000
+const POLL_INTERVAL_MS = 5000
 const CREEP_TICK_MS = 200
 const CREEP_FACTOR = 0.03
 

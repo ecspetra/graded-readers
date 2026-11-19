@@ -27,7 +27,7 @@ const Pagination = ({ current, total, onChange }: PaginationProps) => {
 		<RovingFocus.Root
 			orientation="horizontal"
 			loop
-			className="flex justify-center items-center gap-4 mt-auto"
+			className="flex flex-wrap justify-center items-center gap-2 sm:gap-4 mt-auto"
 		>
 			<RovingFocus.Item asChild>
 				<Button
@@ -50,7 +50,7 @@ const Pagination = ({ current, total, onChange }: PaginationProps) => {
 					</button>
 				}
 				content={
-					<form onSubmit={handleJumpSubmit} className="flex items-center gap-2">
+					<form onSubmit={handleJumpSubmit} className="hidden sm:flex items-center gap-2">
 						<span className="text-ink-muted text-xs">Go to page</span>
 						<input
 							type="number"
@@ -59,7 +59,7 @@ const Pagination = ({ current, total, onChange }: PaginationProps) => {
 							value={jumpValue}
 							onChange={(e) => setJumpValue(e.target.value)}
 							autoFocus
-							className={`w-14 h-9 px-2 rounded-lg border text-sm text-center outline-none focus:border-accent bg-card border-line-strong`}
+							className={`w-14 h-9 px-2 rounded-lg border text-sm text-center bg-card border-line-strong`}
 						/>
 					</form>
 				}

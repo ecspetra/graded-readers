@@ -1,5 +1,9 @@
-import React from 'react'
+import React, { useState } from 'react'
+import { getAllVocabularyApi } from '../../../api/vocabulary'
+import { useToastApi } from '../../../api/toast-api'
+import { downloadVocabularyCsv } from '../../../handlers/exportVocabulary'
 import Button from '../../Elements/Button/Button'
+import LanguageSelect from '../../Elements/LanguageSelect/LanguageSelect'
 import SelectField from '../../Elements/SelectField/SelectField'
 import StatisticsItem from '../../Elements/StatisticsItem/StatisticsItem'
 import BooksFinishedIcon from '../../Elements/SVGElements/BooksFinishedIcon'
@@ -8,7 +12,6 @@ import EarthIcon from '../../Elements/SVGElements/EarthIcon'
 import GridLayoutIcon from '../../Elements/SVGElements/GridLayoutIcon'
 import ListLayoutIcon from '../../Elements/SVGElements/ListLayoutIcon'
 import NewWordsAddedIcon from '../../Elements/SVGElements/NewWordsAddedIcon'
-import SearchIcon from '../../Elements/SVGElements/SearchIcon'
 import Title from '../../Title/Title'
 import { useVocabularyFilterOptions } from '../hooks/useVocabularyFilterOptions'
 import {
@@ -21,6 +24,8 @@ interface VocabularyFiltersProps {
 	value: VocabularyListFiltersState
 	onChange: (next: VocabularyListFiltersState) => void
 	stats: VocabularyStats
+	// Сколько слов подходит под фильтры; null — список ещё грузится
+	total: number | null
 	layout: VocabularyListLayout
 	onLayoutChange: (layout: VocabularyListLayout) => void
 }
@@ -56,10 +61,11 @@ const VocabularyFilters: React.FC<VocabularyFiltersProps> = ({
 	value,
 	onChange,
 	stats,
+	total,
 	layout,
 	onLayoutChange,
 }) => {
-	const { bookOptions, languageOptions } = useVocabularyFilterOptions()
+	const { bookOptions, languages } = useVocabularyFilterOptions()
 
 	const set = <K extends keyof VocabularyListFiltersState>(
 		key: K,
@@ -67,10 +73,23 @@ const VocabularyFilters: React.FC<VocabularyFiltersProps> = ({
 	) => onChange({ ...value, [key]: v })
 
 	const activeLayoutButtonClassNames = 'hover:!bg-hover hover:!border-transparent'
+	const { toast } = useToastApi()
+	const [isExporting, setIsExporting] = useState(false)
+
+	const handleExport = async () => {
+		setIsExporting(true)
+		try {
+			downloadVocabularyCsv(await getAllVocabularyApi())
+		} catch {
+			toast.error('Could not export the vocabulary. Please try again.')
+		} finally {
+			setIsExporting(false)
+		}
+	}
 
 	return (
 		<div className="mb-8">
-			<div className="flex justify-between items-start mb-8">
+			<div className="flex sm:flex-row flex-col justify-between items-start gap-4 mb-8">
 				<div>
 					<Title titleType="h3" classNames="mb-2 mt-1">
 						My Vocabulary
@@ -83,50 +102,45 @@ const VocabularyFilters: React.FC<VocabularyFiltersProps> = ({
 					buttonType="default"
 					buttonIcon={<DownloadIcon />}
 					isDisabled={stats.totalWords === 0}
+					isLoading={isExporting}
+					onClick={handleExport}
+					classNames="flex-none"
 				>
 					Export Vocabulary
 				</Button>
 			</div>
 
 			{stats.totalWords > 0 && (
-				<div className="gap-6 grid grid-cols-3 mb-8">
-					{STATS_CONFIG(stats).map((item) => (
-						<StatisticsItem key={item.title} item={item} />
-					))}
+				// Три колонки или одна, без раскладки 2 + 1. Считается по ширине блока
+				// (container query), а не экрана: рядом сайдбар
+				<div className="@container mb-8">
+					<div className="items-start gap-6 grid grid-cols-1 @min-[708px]:grid-cols-3">
+						{STATS_CONFIG(stats).map((item) => (
+							<StatisticsItem key={item.title} item={item} />
+						))}
+					</div>
 				</div>
 			)}
 
-			<div className="flex gap-3">
-				<div
-					className={`flex items-center gap-2 flex-1 px-4 h-11 rounded-xl border bg-card border-line-strong`}
-				>
-					<SearchIcon classNames="size-4 flex-none text-ink-muted" />
-					<input
-						type="text"
-						value={value.search}
-						onChange={(e) => set('search', e.target.value)}
-						placeholder="Search your vocabulary..."
-						className="flex-1 bg-transparent outline-none placeholder:text-ink-muted text-sm"
-					/>
-				</div>
-				<div className="w-48">
-					<SelectField
-						options={bookOptions}
-						value={value.bookId}
-						onChange={(v) => set('bookId', String(v))}
-					/>
-				</div>
-				<div className="w-48">
-					<SelectField
-						options={languageOptions}
-						value={value.language}
-						onChange={(v) => set('language', String(v))}
-					/>
-				</div>
-				<div className="flex gap-2">
+			<div className="flex-col sm:flex-row flex flex-wrap items-center gap-3">
+				<SelectField
+					classNames="flex-1 sm:flex-none min-w-0 sm:w-56"
+					options={bookOptions}
+					placeholder="All Books"
+					value={value.bookId}
+					onChange={(v) => set('bookId', String(v))}
+				/>
+				<LanguageSelect
+					classNames="flex-1 sm:flex-none min-w-0 sm:w-56"
+					availableLanguages={languages}
+					selectedLanguage={value.language}
+					onChange={(lang) => set('language', lang)}
+				/>
+				<div className="hidden sm:flex gap-2 ml-auto">
 					<Button
 						buttonType="default"
 						buttonSize="small"
+						aria-label="List layout"
 						buttonIcon={<ListLayoutIcon />}
 						isButtonActivated={layout === 'verticalList'}
 						onClick={() => onLayoutChange('verticalList')}
@@ -135,6 +149,7 @@ const VocabularyFilters: React.FC<VocabularyFiltersProps> = ({
 					<Button
 						buttonType="default"
 						buttonSize="small"
+						aria-label="Grid layout"
 						buttonIcon={<GridLayoutIcon />}
 						isButtonActivated={layout === 'largeGrid'}
 						onClick={() => onLayoutChange('largeGrid')}
@@ -142,6 +157,11 @@ const VocabularyFilters: React.FC<VocabularyFiltersProps> = ({
 					/>
 				</div>
 			</div>
+			{!!total && (
+				<p className="mt-4 font-medium text-ink-muted text-[15px] tabular-nums">
+					{total} {total === 1 ? 'word' : 'words'}
+				</p>
+			)}
 		</div>
 	)
 }

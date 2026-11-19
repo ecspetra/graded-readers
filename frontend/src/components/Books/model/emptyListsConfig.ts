@@ -22,9 +22,34 @@ export interface EmptyListConfig {
 }
 
 export const EMPTY_LISTS_CONFIG: Record<
-	BOOKS_LIST_TYPES | 'no_results' | 'vocabulary' | 'vocabulary_filtered',
+	| BOOKS_LIST_TYPES
+	| 'no_results'
+	| 'error'
+	| 'login_required'
+	| 'vocabulary'
+	| 'vocabulary_filtered',
 	EmptyListConfig
 > = {
+	error: {
+		image: {
+			large: EmptyBooksListImage,
+			compact: CompactEmptyListInProgressImage,
+		},
+		title: 'Something went wrong',
+		text: 'Try refreshing the page',
+	},
+
+	login_required: {
+		image: {
+			large: EmptyBooksListImage,
+			compact: CompactEmptyListInProgressImage,
+		},
+		title: 'Log in to see your books',
+		text: 'Your books, reading progress and favorites are saved to your account',
+		isShowButton: true,
+		buttonText: 'Log in',
+	},
+
 	no_results: {
 		image: {
 			large: EmptyBooksListImage,
@@ -39,8 +64,8 @@ export const EMPTY_LISTS_CONFIG: Record<
 			large: EmptyBooksListImage,
 			compact: CompactEmptyListInProgressImage,
 		},
-		title: 'Something went wrong',
-		text: 'Try refreshing the page',
+		title: 'The library is empty for now',
+		text: 'New books will appear here soon',
 	},
 
 	my_books: {
@@ -102,8 +127,13 @@ export const EMPTY_LISTS_CONFIG: Record<
 
 export const getBooksListEmptyConfig = (
 	listType: BOOKS_LIST_TYPES,
-	isFiltered: boolean,
-): EmptyListConfig => (isFiltered ? EMPTY_LISTS_CONFIG.no_results : EMPTY_LISTS_CONFIG[listType])
+	{ isFiltered, isError, isGuest }: { isFiltered: boolean; isError: boolean; isGuest: boolean },
+): EmptyListConfig => {
+	if (isError) return EMPTY_LISTS_CONFIG.error
+	if (isGuest && listType !== 'public_library') return EMPTY_LISTS_CONFIG.login_required
+	if (isFiltered) return EMPTY_LISTS_CONFIG.no_results
+	return EMPTY_LISTS_CONFIG[listType]
+}
 
 export const getVocabularyEmptyConfig = (isFiltered: boolean): EmptyListConfig =>
 	isFiltered ? EMPTY_LISTS_CONFIG.vocabulary_filtered : EMPTY_LISTS_CONFIG.vocabulary

@@ -4,9 +4,6 @@ import { ROUTE_PATHS, ROUTES } from '../constants/routes'
 const withListParam = (path: string, fromList: string | null): string =>
 	fromList ? `${path}?list=${fromList}` : path
 
-export const getBookPageLink = (bookId: string | number, fromList: string | null): string =>
-	withListParam(ROUTE_PATHS.bookPage(bookId), fromList)
-
 export const getBookPageBackTarget = (fromList: string | null): string | number =>
 	fromList ? withListParam(ROUTES.LIBRARY, fromList) : -1
 

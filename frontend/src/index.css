@@ -91,6 +91,41 @@
 /* Вариант для редких исключений тёмной темы (dark:shadow-none). Основной механизм — роли выше */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
+/*
+ * Фокус: одно фирменное фиолетовое кольцо для всех интерактивных элементов.
+ * Компоненты не задают свой фокус; если сам элемент скрыт (чекбокс, поле
+ * внутри обёртки), кольцо рисует видимая обёртка с классом .focus-ring-within.
+ */
+@layer base {
+	:root {
+		--focus-ring-color: var(--accent);
+		--focus-ring-width: 2px;
+		--focus-ring-offset: 2px;
+	}
+
+	:focus-visible {
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
+		outline-offset: var(--focus-ring-offset);
+	}
+
+	/* Контейнеры, которые получают фокус программно (модалки, поповеры), — не интерактивные элементы */
+	[role='dialog']:focus-visible,
+	[role='menu']:focus-visible {
+		outline: none;
+	}
+}
+
+@layer components {
+	.focus-ring-within:has(:focus-visible) {
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
+		outline-offset: var(--focus-ring-offset);
+	}
+
+	.focus-ring-within :focus-visible {
+		outline: none;
+	}
+}
+
 /* Tailwind v4 красит border в currentColor; в v3 был gray-200 — возвращаем, как было */
 @layer base {
 	*,
@@ -180,11 +215,6 @@
 	--elevation-card: 0 4px 8px color-mix(in oklab, var(--palette-slate-blue) 15%, transparent);
 	--elevation-panel: 0px 14px 30px color-mix(in oklab, var(--palette-slate-blue) 10%, transparent);
 
-	/* --ease-out занят темой Tailwind v4 (утилита ease-out), поэтому у лендинга своё имя */
-	--landing-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-	--dur-short: 220ms;
-	--dur-long: 420ms;
-	--shadow-landing: 0 8px 24px -14px color-mix(in oklab, var(--accent) 28%, transparent);
 
 	--z-sticky: 200;
 
@@ -448,16 +478,6 @@ input {
 	}
 }
 
-.background-gradient-subscription-indicator {
-	background-color: var(--surface-card);
-	background-image:
-		radial-gradient(circle at 60% 0%, color-mix(in oklab, var(--palette-muted-yellow) 15%, transparent), transparent 30%),
-		radial-gradient(circle at 60% 0%, color-mix(in oklab, var(--palette-sunset-glow) 40%, transparent), transparent 50%),
-		radial-gradient(circle at 60% 20%, color-mix(in oklab, var(--palette-light-orchid) 50%, transparent), transparent 80%),
-		radial-gradient(circle at 0% 60%, color-mix(in oklab, var(--palette-royal-lilac) 30%, transparent), transparent 50%),
-		radial-gradient(circle at 80% 80%, color-mix(in oklab, var(--palette-light-blue) 40%, transparent), transparent 80%);
-}
-
 .statistics-item-gradient-royal-lilac {
 	background-image: radial-gradient(
 		circle at 80% 90%,
@@ -480,48 +500,4 @@ input {
 		color-mix(in oklab, var(--palette-light-blue) 10%, transparent),
 		transparent 50%
 	);
-}
-
-/* Landing page — orchestrated reveal + hover-lift (playful genre) */
-.landing-reveal {
-	opacity: 0;
-	transform: translateY(10px);
-	animation: landing-reveal var(--dur-long) var(--landing-ease-out) forwards;
-	animation-delay: calc(var(--i, 0) * 70ms);
-}
-
-@keyframes landing-reveal {
-	to {
-		opacity: 1;
-		transform: none;
-	}
-}
-
-.landing-lift {
-	transition:
-		transform var(--dur-short) var(--landing-ease-out),
-		box-shadow var(--dur-short) var(--landing-ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-	.landing-lift:hover {
-		transform: translateY(-3px);
-		box-shadow: var(--shadow-landing);
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.landing-reveal {
-		animation-duration: 150ms;
-		animation-delay: 0ms;
-		transform: none;
-	}
-
-	.landing-lift {
-		transition: none;
-	}
-
-	.landing-lift:hover {
-		transform: none;
-	}
 }

@@ -360,6 +360,19 @@ HEADLESS_SERVE_SPECIFICATION = True
 # Words of body text on every page of the reader (the last page may have fewer).
 # Changing it takes effect after re-parsing: manage.py parse_book_texts --force
 BOOK_PAGE_WORDS = env.int("BOOK_PAGE_WORDS", default=500)
+
+# Graded versions: rewriting books with OpenAI (see books.conversion)
+# ------------------------------------------------------------------------------
+OPENAI_API_KEY = env("OPENAI_API_KEY", default="")
+OPENAI_MODEL = env("OPENAI_MODEL", default="gpt-5-nano")
+OPENAI_REASONING_EFFORT = env("OPENAI_REASONING_EFFORT", default="minimal")
+OPENAI_MAX_COMPLETION_TOKENS = env.int("OPENAI_MAX_COMPLETION_TOKENS", default=6000)
+# Seconds without data from the API before a request is given up (and retried)
+OPENAI_REQUEST_TIMEOUT = env.float("OPENAI_REQUEST_TIMEOUT", default=120)
+# A whole book is converted in one task: far longer than CELERY_TASK_TIME_LIMIT
+GRADED_VERSION_TIME_LIMIT = env.int("GRADED_VERSION_TIME_LIMIT", default=2 * 60 * 60)
+# Graded versions a user can request for free (there is no payment yet)
+FREE_CONVERSIONS_LIMIT = env.int("FREE_CONVERSIONS_LIMIT", default=2)
 # django-rest-framework
 # -------------------------------------------------------------------------------
 # django-rest-framework - https://www.django-rest-framework.org/api-guide/settings/

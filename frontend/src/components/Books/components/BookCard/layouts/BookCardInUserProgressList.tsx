@@ -64,14 +64,16 @@ const VerticalListBookCard: React.FC<BookCardInUserProgressListLayoutProps> = ({
 		book={book}
 		onClick={handleCardClick}
 		linkClassNames="block [&:not(:last-child)]:mb-6 w-full"
+		cardClassNames="!gap-3 sm:!gap-4"
 		isHorizontalCardLayout
 	>
-		<BookCardParts.CoverImage classNames="block rounded-xl w-[80px] group-hover:shadow-[0_4px_14px_color-mix(in_oklab,var(--palette-dark-navy)_10%,transparent)] duration-300" />
-		<span className="w-full">
-			<span className="flex justify-between items-start gap-4">
-				<span className="mb-4 w-full">
-					<span className="inline-flex justify-start items-center gap-2 w-full">
-						<BookCardParts.Title />
+		<BookCardParts.CoverImage classNames="block flex-none rounded-xl w-16 sm:w-20 group-hover:shadow-[0_4px_14px_color-mix(in_oklab,var(--palette-dark-navy)_10%,transparent)] duration-300" />
+		<span className="w-full min-w-0">
+			<span className="flex justify-between items-start gap-3 sm:gap-4">
+				<span className="mb-3 sm:mb-4 w-full min-w-0">
+					{/* На узком экране бейдж уровня уходит под название, а не сжимает его */}
+					<span className="flex flex-wrap justify-start items-center gap-x-2 gap-y-1 w-full">
+						<BookCardParts.Title classNames="min-w-0" />
 						<BookCardParts.LevelBadge isShowBackground={false} />
 					</span>
 					<BookCardParts.Authors />

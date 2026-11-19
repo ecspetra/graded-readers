@@ -30,7 +30,7 @@ class VocabularyViewSet(
     GenericViewSet,
 ):
     """
-    GET    /api/vocabulary/?search=&book=&language=&page=&page_size=
+    GET    /api/vocabulary/?book=&language=&page=&page_size=
     POST   /api/vocabulary/            {word, usage_example?, book?, language?}
     DELETE /api/vocabulary/{id}/
     GET    /api/vocabulary/stats/      totals over all the user's words
@@ -48,8 +48,6 @@ class VocabularyViewSet(
             return queryset
 
         params = self.request.query_params
-        if search := params.get("search", "").strip():
-            queryset = queryset.filter(word__icontains=search)
         if language := params.get("language"):
             queryset = queryset.filter(language=language)
         if book := params.get("book"):

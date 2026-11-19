@@ -14,7 +14,10 @@ class VocabularyItem(models.Model):
     word = models.CharField(max_length=255)
     usage_example = models.TextField(blank=True)
     language = models.CharField(
-        _("language"), max_length=7, choices=Language.choices, db_index=True,
+        _("language"),
+        max_length=7,
+        choices=Language.choices,
+        db_index=True,
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -25,7 +28,10 @@ class VocabularyItem(models.Model):
         related_name="vocabulary_items",
     )
     book = models.ForeignKey(
-        Book, on_delete=models.SET_NULL, null=True, related_name="vocabulary_items",
+        Book,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="vocabulary_items",
     )
 
     class Meta:

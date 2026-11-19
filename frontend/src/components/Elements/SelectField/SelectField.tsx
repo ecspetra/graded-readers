@@ -2,7 +2,6 @@ import * as Popover from '@radix-ui/react-popover'
 import React, {
 	forwardRef,
 	type JSX,
-	type ReactNode,
 	useCallback,
 	useEffect,
 	useMemo,
@@ -27,7 +26,6 @@ export interface SelectFieldProps {
 	classNames?: string
 	labelIcon?: JSX.Element
 	allowClear?: boolean
-	renderOptionLabel?: (option: SelectFieldOption) => ReactNode
 }
 
 // Below this many options a search box is more clutter than help, so it only
@@ -46,7 +44,6 @@ const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(
 			classNames = '',
 			labelIcon,
 			allowClear = true,
-			renderOptionLabel,
 		},
 		ref,
 	) => {
@@ -56,6 +53,7 @@ const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(
 		const listRef = useRef<HTMLUListElement>(null)
 		const triggerRef = useRef<HTMLDivElement>(null)
 		const searchInputRef = useRef<HTMLInputElement>(null)
+		const isClosedByOutsideClickRef = useRef(false)
 
 		const isSearchable = options.length > SEARCHABLE_OPTIONS_THRESHOLD
 
@@ -150,15 +148,18 @@ const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(
 							aria-haspopup="listbox"
 							aria-controls="select-listbox"
 							aria-labelledby="select-label"
-							className={`card-bg-color relative cursor-pointer font-semibold flex items-center justify-between w-full h-11 bg-card border duration-300 hover:border-accent rounded-xl px-3 outline-none focus-visible:ring focus-visible:ring-accent/20 focus-visible:border-accent ${
+							className={`card-bg-color relative cursor-pointer font-semibold flex items-center justify-between gap-2 w-full min-w-0 h-11 bg-card border duration-300 hover:border-accent rounded-xl px-3 ${
 								showError ? 'border-danger' : 'input-border'
 							}`}
 							onKeyDown={handleKeyDown}
 						>
-							<span>{selectedOption ? selectedOption.label : placeholder}</span>
+							{/* Длинное значение обрезается многоточием, полный текст — во всплывающей подсказке */}
+							<span className="min-w-0 truncate" title={selectedOption?.label ?? placeholder}>
+								{selectedOption ? selectedOption.label : placeholder}
+							</span>
 							<ChevronIcon
 								color="var(--ink-muted)"
-								classNames={`size-4 ${isOpen ? 'rotate-180' : ''}`}
+								classNames={`flex-none size-4 ${isOpen ? 'rotate-180' : ''}`}
 							/>
 						</div>
 					</Popover.Trigger>
@@ -172,15 +173,24 @@ const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(
 								e.preventDefault()
 								if (isSearchable) searchInputRef.current?.focus()
 							}}
+							// Клик снаружи (например, по другому селекту) — фокус не возвращаем:
+							// иначе поле этого селекта отнимет фокус у только что открытого
+							// и тот сразу закроется. После Escape или выбора пункта фокус
+							// возвращается на поле, чтобы клавиатурная навигация не терялась
+							onInteractOutside={() => {
+								isClosedByOutsideClickRef.current = true
+							}}
 							onCloseAutoFocus={(e) => {
 								e.preventDefault()
-								triggerRef.current?.focus()
+								if (!isClosedByOutsideClickRef.current) triggerRef.current?.focus()
+								isClosedByOutsideClickRef.current = false
 							}}
-							className="z-20 card-bg-color card-shadow input-border flex flex-col p-2 rounded-xl w-[var(--radix-popover-trigger-width)] min-w-[150px]"
+							// Список не уже поля, но может быть шире него для длинных пунктов
+							className="z-20 card-bg-color card-shadow input-border flex flex-col p-2 rounded-xl w-max min-w-[max(var(--radix-popover-trigger-width),150px)] max-w-[min(360px,calc(100vw-16px))]"
 						>
 							{isSearchable && (
 								<div
-									className={`flex items-center gap-2 mb-2 px-3 h-9 rounded-lg border flex-none bg-card border-line-strong`}
+									className="flex flex-none items-center gap-2 bg-card mb-2 px-3 border border-line-strong rounded-lg h-9 focus-ring-within"
 								>
 									<SearchIcon classNames="size-4 flex-none text-ink-muted" />
 									<input
@@ -190,7 +200,7 @@ const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(
 										onChange={(e) => setSearchQuery(e.target.value)}
 										onKeyDown={handleKeyDown}
 										placeholder="Search..."
-										className="flex-1 bg-transparent outline-none placeholder:text-ink-muted text-sm"
+										className="flex-1 bg-transparent font-semibold placeholder:text-ink-muted text-sm"
 									/>
 								</div>
 							)}
@@ -201,7 +211,7 @@ const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(
 								className="max-h-60 overflow-auto"
 							>
 								{filteredOptions.length === 0 ? (
-									<li className="flex items-center px-3 h-10 text-ink-muted text-sm">
+									<li className="flex items-center px-3 min-h-10 font-semibold text-ink-muted text-sm">
 										No results found
 									</li>
 								) : (
@@ -215,14 +225,17 @@ const SelectField = forwardRef<HTMLDivElement, SelectFieldProps>(
 												index === highlightedIndex
 													? 'bg-subtle'
 													: 'bg-card hover:bg-subtle'
-											} flex items-center justify-start font-medium px-3 h-10 rounded-md cursor-pointer duration-300`}
+											} flex items-center justify-start gap-2 font-semibold px-3 py-2 min-h-10 rounded-md cursor-pointer duration-300`}
 											onMouseEnter={() => setHighlightedIndex(index)}
 											onClick={() => {
 												onChange?.(opt.value)
 												setIsOpen(false)
 											}}
 										>
-											{opt.value !== '' && renderOptionLabel ? renderOptionLabel(opt) : opt.label}
+											{/* Длинный пункт переносится на 2 строки: в списке важно видеть различия */}
+											<span className="line-clamp-2 break-words" title={opt.label}>
+												{opt.label}
+											</span>
 										</li>
 									))
 								)}

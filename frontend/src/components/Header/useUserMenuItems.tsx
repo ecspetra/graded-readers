@@ -2,19 +2,18 @@ import { useNavigate } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
 import type { AuthUser } from '../../types/auth'
 import type { DropdownItem } from '../Elements/Dropdown/Dropdown'
-import ProLabel from '../Elements/ProLabel/ProLabel'
 import UpgradeIcon from '../Elements/SVGElements/UpgradeIcon'
 import UserIcon from '../Elements/UserIcon/UserIcon'
 
 interface UseUserMenuItemsParams {
 	user: AuthUser | null
-	isProSubscribed: boolean
+	conversionsLeft: number
 	logout: () => Promise<unknown>
 }
 
 export const useUserMenuItems = ({
 	user,
-	isProSubscribed,
+	conversionsLeft,
 	logout,
 }: UseUserMenuItemsParams): DropdownItem[] => {
 	const navigate = useNavigate()
@@ -34,7 +33,7 @@ export const useUserMenuItems = ({
 						{user && (
 							<span>
 								<span className="flex justify-start items-center gap-2 mb-1 font-bold text-ink text-base leading-none">
-									{user.display} {isProSubscribed && <ProLabel />}
+									{user.display}
 								</span>
 								<span className="block font-medium text-ink-muted text-sm leading-none">
 									{user.email}
@@ -52,15 +51,17 @@ export const useUserMenuItems = ({
 			onSelect: () => navigate(ROUTES.PROFILE),
 		},
 		{
-			key: 'upgrade-to-pro',
+			key: 'conversions',
 			label: (
 				<span className="flex justify-between items-center gap-2 w-full">
-					<span className="flex justify-start items-center">Upgrade to PRO</span>
+					<span className="flex justify-start items-center">
+						Free conversions: {conversionsLeft} left
+					</span>
 					<UpgradeIcon color="var(--ink)" classNames="size-5" />
 				</span>
 			),
 			itemClassNames: 'px-4 py-2',
-			onSelect: () => navigate(ROUTES.UPGRADE_TO_PRO),
+			onSelect: () => navigate(ROUTES.CONVERSIONS),
 		},
 		{
 			key: 'sign-out',

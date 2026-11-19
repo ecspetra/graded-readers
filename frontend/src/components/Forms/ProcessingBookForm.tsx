@@ -49,14 +49,14 @@ const ProcessingBookForm: React.FC<ProcessingBookFormProps> = ({
 	]
 
 	return (
-		<div className="bg-card shadow-panel p-12 card-border rounded-3xl w-full max-w-2xl">
+		<div className="bg-card shadow-panel p-6 sm:p-12 card-border rounded-3xl w-full max-w-2xl">
 			<ProcessingImage />
 			<CustomProgress
 				progress={displayedProgress}
 				variant="bookConversionProgressInForm"
 				classNames="mb-6"
 			/>
-			<div className="flex justify-between items-start gap-4 bg-subtle/50 p-6 border border-line rounded-xl w-full">
+			<div className="flex justify-between items-start gap-4 bg-subtle/50 mb-6 p-4 sm:p-6 border border-line rounded-xl w-full">
 				{PROCESSING_INFO.map((item) => {
 					const Icon = PROCESSING_INFO_ICON_TYPES[item.iconType]
 
@@ -71,6 +71,10 @@ const ProcessingBookForm: React.FC<ProcessingBookFormProps> = ({
 					)
 				})}
 			</div>
+			<p className="font-medium text-ink-muted text-sm text-center">
+				You can leave this page: the new version will appear on the book page and in My Books when
+				it’s ready.
+			</p>
 		</div>
 	)
 }

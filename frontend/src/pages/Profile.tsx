@@ -7,9 +7,13 @@ import ProfileStatistics from '../components/Profile/components/ProfileStatistic
 
 const Profile: React.FC = () => {
 	return (
-		<div className="z-10 flex justify-between items-start gap-12 mx-auto w-full max-w-5xl">
+		<div className="z-10 flex flex-wrap justify-between items-start gap-8 lg:gap-12 mx-auto w-full max-w-5xl">
 			<ProfileCard />
-			<div className="w-full">
+			{/* Колонка стоит рядом с карточкой профиля, пока ей хватает 450px, иначе уходит под неё.
+			    grow-[999] забирает всё свободное место, поэтому рядом карточка остаётся ~320px,
+			    а после переноса растягивается на всю ширину. min() не даёт вылезти за экран
+			    на телефоне. Это же контейнер для колонок ProfileStatistics */}
+			<div className="@container grow-[999] basis-[440px] min-w-[min(440px,100%)]">
 				<ProfileStatistics />
 				<UserProgressBooksList
 					classNames="mb-12"

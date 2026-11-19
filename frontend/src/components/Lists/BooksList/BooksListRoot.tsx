@@ -21,7 +21,7 @@ const BooksListRoot: React.FC<BooksListRootProps> = ({
 }) => {
 	const { filters, setFilters, isFiltered } = useBooksListFilters()
 
-	const { books, total, isLoading, hasNextPage, loadMore } = useBooksQuery({
+	const { books, total, isLoading, isError, hasNextPage, loadMore } = useBooksQuery({
 		listType,
 		...filters,
 	})
@@ -35,6 +35,7 @@ const BooksListRoot: React.FC<BooksListRootProps> = ({
 	const isInitialLoading = isLoading && books.length === 0
 	const isEmpty = !isLoading && books.length === 0
 
+
 	return (
 		<BooksListContext.Provider
 			value={{
@@ -46,10 +47,11 @@ const BooksListRoot: React.FC<BooksListRootProps> = ({
 				isLoading,
 				isInitialLoading,
 				isEmpty,
+				isError,
 				isFiltered,
 				canExpand,
 				expand,
-				hasNextPage,
+				hasNextPage: Boolean(hasNextPage),
 				loadMore,
 				filters,
 				setFilters,

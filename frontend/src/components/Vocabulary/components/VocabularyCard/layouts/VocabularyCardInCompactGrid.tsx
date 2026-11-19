@@ -1,9 +1,8 @@
 import React from 'react'
-import { getLanguageName } from '../../../../../handlers/languageHandlers'
 import { highlightWordInSentence } from '../../../../../handlers/vocabularyHandlers'
-import Label from '../../../../Elements/Label/Label'
 import { type VocabularyListItem } from '../../../model/types'
 import RemoveWordButton from '../shared/RemoveWordButton'
+import WordSource from '../shared/WordSource'
 import Title from '../../../../Title/Title.tsx'
 
 interface VocabularyCardInCompactGridProps {
@@ -39,6 +38,15 @@ const VocabularyCardInCompactGrid: React.FC<VocabularyCardInCompactGridProps> = 
 				“{highlightWordInSentence(word.sentence, word.word)}”
 			</p>
 		) : null}
+		{/* На странице книги язык и книга известны, в общем словаре — нет */}
+		{showLanguage && (
+			<WordSource
+				language={word.language}
+				bookName={word.bookName}
+				isStacked
+				classNames="mt-auto pt-4"
+			/>
+		)}
 	</li>
 )
 

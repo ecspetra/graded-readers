@@ -1,8 +1,4 @@
-import {
-	type ChangePasswordFormValues,
-	type EditProfileFormValues,
-	type Profile,
-} from '../types/auth'
+import { type ChangePasswordFormValues, type EditProfileFormValues } from '../types/auth'
 import { type AnyBook } from '../types/book'
 
 export interface ModalPropsMap {
@@ -10,9 +6,8 @@ export interface ModalPropsMap {
 	verifyEmail: Record<string, never>
 	downloadBook: { book: AnyBook }
 	outOfCredits: Record<string, never>
-	upgradeToPro: Record<string, never>
-	deleteBook: { book: AnyBook; onConfirm: (language: string, level: string) => void }
-	deleteProfile: { profile: Profile; onConfirm: (id: number) => void }
+	deleteBook: { book: AnyBook; onConfirm: (versionId: string | null) => Promise<void> }
+	deleteProfile: { onConfirm: () => Promise<void> }
 	editProfile: {
 		initialValues: EditProfileFormValues
 		onSubmit: (values: EditProfileFormValues) => Promise<void>

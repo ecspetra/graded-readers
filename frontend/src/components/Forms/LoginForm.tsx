@@ -3,7 +3,6 @@ import { getApiErrorMessages } from '../../api/auth'
 import type { LoginFormValues } from '../../types/auth'
 import type { FormMessageTypes } from '../../types/formMessage'
 import Button from '../Elements/Button/Button'
-import GoogleButton from '../Elements/GoogleButton/GoogleButton'
 import InputField from '../Elements/InputField/InputField'
 import Title from '../Title/Title'
 
@@ -104,8 +103,7 @@ const LoginForm: React.FC<LoginFormProps> = ({
 						>
 							Log in
 						</Button>
-						<GoogleButton classNames="mb-8" />
-						<p className="text-center">
+						<p className="mt-4 text-center">
 							Don't have an account?{' '}
 							<Button buttonType="text" onClick={toggleForm} classNames="inline-flex">
 								Sign up

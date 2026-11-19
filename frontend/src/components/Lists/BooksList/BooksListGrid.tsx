@@ -3,11 +3,11 @@ import { BOOKS_LISTS, type BOOKS_LIST_TYPES } from '../../../types/book'
 import BookCard from '../../Books/components/BookCard/BookCard'
 import { useBooksListContext } from './context'
 
-// Уровень книги важен только в личных списках чтения; в каталоге и My Books карточка обходится без него
+// Уровень книги важен только в списках чтения. В избранное попадает книга целиком,
+// а не версия, поэтому там, как в каталоге и My Books, уровня нет
 const LEVEL_BADGE_LIST_TYPES: BOOKS_LIST_TYPES[] = [
 	BOOKS_LISTS.currently_reading.value,
 	BOOKS_LISTS.finished.value,
-	BOOKS_LISTS.favorites.value,
 ]
 
 const BooksListGrid: React.FC = () => {
@@ -49,7 +49,7 @@ const BooksListGrid: React.FC = () => {
 				</div>
 			)
 		case 'verticalList':
-			return <div className="p-6 w-full card">{getBookCards()}</div>
+			return <div className="p-4 sm:p-6 w-full card">{getBookCards()}</div>
 	}
 }
 

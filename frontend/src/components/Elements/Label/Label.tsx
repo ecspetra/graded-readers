@@ -62,7 +62,7 @@ const Label: React.FC<LabelProps> = ({
 
 	return (
 		<span
-			className={`inline-flex justify-start items-center gap-1 break-all text-wrap font-bold ${getLabelClassNames()} ${classNames}`}
+			className={`flex-none inline-flex justify-start items-center gap-1 break-all text-wrap font-bold ${getLabelClassNames()} ${classNames}`}
 		>
 			{getLabelIcon()}
 			{labelType === 'conversionLevel' ? (

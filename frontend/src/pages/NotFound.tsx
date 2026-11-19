@@ -14,7 +14,7 @@ const NotFound: React.FC = () => {
 			<Title titleType="h4" classNames="text-center !mb-6">
 				Page not found
 			</Title>
-			<Button buttonType="text" onClick={() => navigate(ROUTES.HOME)} classNames="w-full">
+			<Button buttonType="text" onClick={() => navigate(ROUTES.LIBRARY)} classNames="w-full">
 				Go to Home
 			</Button>
 		</div>

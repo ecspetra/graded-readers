@@ -7,6 +7,7 @@ from .content import schedule_content_parsing
 from .models import Book
 from .models import BookContent
 from .models import GradedVersion
+from .models import ReadingState
 
 
 class GradedVersionInline(admin.TabularInline):
@@ -28,11 +29,19 @@ def _content_status(obj: Book | GradedVersion) -> str:
 
 @admin.register(Book)
 class BookAdmin(admin.ModelAdmin):
-    list_display = ["title", "language", "user", "isbn", "text_status", "created_at"]
-    list_filter = [("user", admin.EmptyFieldListFilter), "language"]
+    list_display = [
+        "title",
+        "language",
+        "level",
+        "user",
+        "isbn",
+        "text_status",
+        "created_at",
+    ]
+    list_filter = [("user", admin.EmptyFieldListFilter), "language", "level"]
     search_fields = ["title", "isbn"]
-    autocomplete_fields = ["user"]
-    readonly_fields = ["id", "text_status", "created_at", "updated_at"]
+    # Books added here are catalog books (no owner); user books come only from the API
+    readonly_fields = ["id", "user", "text_status", "created_at", "updated_at"]
     fields = [
         "id",
         "user",
@@ -40,6 +49,7 @@ class BookAdmin(admin.ModelAdmin):
         "authors",
         "description",
         "language",
+        "level",
         "tags",
         "isbn",
         "publisher",
@@ -165,3 +175,18 @@ class BookContentAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         # Created automatically when a file is uploaded
         return False
+
+
+@admin.register(ReadingState)
+class ReadingStateAdmin(admin.ModelAdmin):
+    list_display = [
+        "user",
+        "book",
+        "is_favorite",
+        "progress",
+        "last_read_at",
+        "finished_at",
+    ]
+    list_filter = ["is_favorite"]
+    search_fields = ["user__email", "book__title"]
+    raw_id_fields = ["user", "book"]

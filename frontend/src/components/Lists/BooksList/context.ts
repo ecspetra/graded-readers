@@ -15,6 +15,7 @@ export interface BooksListContextValue {
 	isLoading: boolean
 	isInitialLoading: boolean
 	isEmpty: boolean
+	isError: boolean
 	isFiltered: boolean
 	canExpand: boolean
 	expand: () => void

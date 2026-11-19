@@ -12,14 +12,23 @@ export interface LegacyWord {
 // Источник текста в прогрессе: id версии или ORIGINAL_TEXT_SOURCE для оригинала книги
 export const ORIGINAL_TEXT_SOURCE = 'original'
 
-export interface BookData {
+// Позиция в одном тексте книги (оригинале или версии)
+export interface SourcePosition {
 	// Доля прочитанного текста, 0..1
+	progress: number
+	page: number
+}
+
+export interface BookData {
+	// Доля прочитанного в тексте, открытом последним, 0..1
 	progress: number
 	// Номер текущей страницы, с 1. Страницы собирает бэкенд по ровно N слов,
 	// поэтому номер не зависит от размера шрифта и устройства.
 	page: number
 	// Из какого текста позиция: у оригинала и у каждой версии свои блоки
 	source: string
+	// Позиция в каждом открытом тексте: ключ — id версии или ORIGINAL_TEXT_SOURCE
+	positions: Record<string, SourcePosition>
 }
 
 export interface ReaderPosition {
@@ -39,7 +48,10 @@ export const EMPTY_BOOK_DATA: BookData = {
 	progress: 0,
 	page: 1,
 	source: ORIGINAL_TEXT_SOURCE,
+	positions: {},
 }
+
+const EMPTY_SOURCE_POSITION: SourcePosition = { progress: 0, page: 1 }
 
 // Совместимость с данными старых версий приложения: позиция в другом формате
 // (currentPage, blockIndex) сбрасывается, слова переносятся в pendingWords (см. migrate)
@@ -50,12 +62,20 @@ export const getBookData = (
 ): BookData => {
 	const saved = progressMap[bookId]
 	if (!saved) return EMPTY_BOOK_DATA
+	const progress = saved.progress ?? 0
+	const page = saved.page ?? 1
+	const source = saved.source ?? ORIGINAL_TEXT_SOURCE
 	return {
-		progress: saved.progress ?? 0,
-		page: saved.page ?? 1,
-		source: saved.source ?? ORIGINAL_TEXT_SOURCE,
+		progress,
+		page,
+		source,
+		// Старые данные хранили одну позицию — считаем её позицией последнего текста
+		positions: saved.positions ?? { [source]: { progress, page } },
 	}
 }
+
+export const getSourcePosition = (bookData: BookData, source: string): SourcePosition =>
+	bookData.positions[source] ?? EMPTY_SOURCE_POSITION
 
 interface ReaderState {
 	userId: string | null
@@ -125,10 +145,18 @@ export const useReaderStore = create<ReaderState>()(
 
 			setPosition: (bookId, position) => {
 				const { progressMap } = get()
+				const saved = getBookData(progressMap, bookId)
 				set({
 					progressMap: {
 						...progressMap,
-						[bookId]: { ...getBookData(progressMap, bookId), ...position },
+						[bookId]: {
+							...saved,
+							...position,
+							positions: {
+								...saved.positions,
+								[position.source]: { progress: position.progress, page: position.page },
+							},
+						},
 					},
 				})
 			},

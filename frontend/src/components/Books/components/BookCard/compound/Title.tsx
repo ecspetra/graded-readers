@@ -13,7 +13,7 @@ const BookCardTitle: React.FC<BookCardTitleProps> = ({ renderAs = 'heading', cla
 	if (renderAs === 'paragraph') {
 		return (
 			<p
-				className={`line-clamp-2 font-bold text-sm overflow-hidden text-ellipsis break-all leading-normal ${classNames}`}
+				className={`line-clamp-2 font-bold text-sm overflow-hidden text-ellipsis break-words leading-normal ${classNames}`}
 			>
 				{book.title}
 			</p>
@@ -23,7 +23,7 @@ const BookCardTitle: React.FC<BookCardTitleProps> = ({ renderAs = 'heading', cla
 	return (
 		<Title
 			titleType="h5"
-			classNames={`line-clamp-2 overflow-hidden text-ellipsis break-all ${classNames}`}
+			classNames={`line-clamp-2 overflow-hidden text-ellipsis break-words ${classNames}`}
 		>
 			{book.title}
 		</Title>

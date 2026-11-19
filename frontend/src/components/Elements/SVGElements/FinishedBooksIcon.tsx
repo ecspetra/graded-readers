@@ -1,25 +1,38 @@
-const FinishedBooksIcon = ({ color = 'currentColor', classNames = '' }) => {
+import { useId } from 'react'
+
+// Как FavoritesIcon: в кнопке с isButtonActivated контур сменяется градиентом
+// при наведении, а isFilledIcon закрашивает флажок градиентом постоянно
+const FinishedBooksIcon = ({ classNames = '', isFilledIcon = false }) => {
+	const gradientId = useId()
+
 	return (
 		<svg
 			xmlns="http://www.w3.org/2000/svg"
 			width={24}
 			height={24}
 			viewBox="0 0 24 24"
-			className={classNames}
+			style={{ '--gradient': `url(#${gradientId})` } as React.CSSProperties}
+			className={`gradient-icon ${isFilledIcon ? 'gradient-icon--filled' : ''} ${classNames}`}
 		>
+			<defs>
+				<linearGradient id={gradientId} x1="0%" y1="100%" x2="100%" y2="0">
+					<stop offset="0%" stopColor="var(--palette-light-blue)" />
+					<stop offset="40%" stopColor="var(--accent)" />
+					<stop offset="100%" stopColor="var(--palette-sunset-glow)" />
+				</linearGradient>
+			</defs>
 			<path
 				fill="none"
-				stroke={color}
+				stroke="currentColor"
 				strokeWidth={2}
 				strokeLinecap="round"
 				strokeLinejoin="round"
 				d="M5 3v18M5 4h16l-4 4 4 4H5"
 				className="icon-outline"
 			/>
-
 			<path
 				fill="none"
-				stroke={color}
+				stroke="currentColor"
 				strokeWidth={2}
 				strokeLinecap="round"
 				strokeLinejoin="round"

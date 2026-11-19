@@ -23,8 +23,6 @@ export const getActiveSectionTitle = ({
 	bookPageTitle,
 }: GetActiveSectionTitleParams): string => {
 	switch (true) {
-		case pathname === ROUTES.HOME:
-			return 'Home'
 		case pathname === ROUTES.LIBRARY:
 			return LIBRARY_LIST_TITLES[libraryListParam ?? ''] ?? 'Public Library'
 		case pathname === ROUTES.VOCABULARY:
@@ -39,10 +37,8 @@ export const getActiveSectionTitle = ({
 			return 'Convert Book'
 		case pathname === ROUTES.PROFILE:
 			return 'Profile'
-		case pathname === ROUTES.UPGRADE_TO_PRO:
-			return 'Upgrade to PRO'
-		case pathname === ROUTES.BUY_CREDITS:
-			return 'Buy Credits'
+		case pathname === ROUTES.CONVERSIONS:
+			return 'Free Conversions'
 		case pathname.startsWith(ROUTES.VERIFY_EMAIL):
 		case doesPathMatchRoute(pathname, ROUTES.VERIFY_EMAIL_CALLBACK):
 			return 'Verify Email'

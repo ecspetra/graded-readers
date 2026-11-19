@@ -1,26 +1,38 @@
+import { useNavigate } from 'react-router-dom'
+import { ROUTES } from '../../../constants/routes'
 import { useAuth } from '../../../hooks/useAuth'
 import { useOpenModal } from '../../../hooks/useOpenModal'
 import Button from '../../Elements/Button/Button'
 import CreditsIndicator from '../../Elements/CreditsIndicator/CreditsIndicator'
-import ProLabel from '../../Elements/ProLabel/ProLabel'
 import ProfileAccountActions from '../../Elements/ProfileAccountActions/ProfileAccountActions'
 import EditIcon from '../../Elements/SVGElements/EditIcon'
 import UserIcon from '../../Elements/UserIcon/UserIcon'
 
 const ProfileCard: React.FC = () => {
-	const { firstName, lastName, email, isProSubscribed, changePassword, updateProfile, logout } =
+	const { firstName, lastName, email, changePassword, updateProfile, logout, deleteAccount } =
 		useAuth()
 	const openModal = useOpenModal()
+	const navigate = useNavigate()
+
+	const handleSignOut = async () => {
+		await logout()
+		navigate(ROUTES.AUTH)
+	}
+
+	const handleDeleteAccount = async () => {
+		await deleteAccount()
+		navigate(ROUTES.AUTH, { replace: true })
+	}
 
 	return (
-		<div className="relative flex-none p-6 w-full max-w-xs overflow-hidden card">
+		<div className="relative grow basis-[320px] p-6 overflow-hidden card">
 			<Button
 				buttonType="neutral"
 				buttonSize="small"
 				buttonIcon={<EditIcon classNames="size-4" />}
 				onClick={() =>
 					openModal('editProfile', {
-						initialValues: { firstName, lastName, email },
+						initialValues: { firstName, lastName },
 						onSubmit: updateProfile,
 					})
 				}
@@ -33,14 +45,14 @@ const ProfileCard: React.FC = () => {
 						<span className="font-bold text-lg leading-tight">
 							{firstName} {lastName}
 						</span>
-						{isProSubscribed && <ProLabel />}
 					</div>
 				</div>
-				<p className="font-medium text-ink-muted">{email}</p>
+				<p className="font-medium text-ink-muted break-all">{email}</p>
 				<CreditsIndicator isShowInProfile />
 				<ProfileAccountActions
 					onChangePassword={() => openModal('changePassword', { onSubmit: changePassword })}
-					onSignOut={logout}
+					onSignOut={handleSignOut}
+					onDeleteAccount={() => openModal('deleteProfile', { onConfirm: handleDeleteAccount })}
 				/>
 			</div>
 		</div>

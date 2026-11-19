@@ -27,12 +27,23 @@ export type BOOKS_LIST_TYPES = (typeof BOOKS_LISTS)[keyof typeof BOOKS_LISTS]['v
 
 export type BOOKS_LIST_LAYOUTS = 'largeGrid' | 'compactGrid' | 'verticalList'
 
-export interface GradedVersionSummary {
+export type GradedVersionStatus = 'pending' | 'processing' | 'done' | 'failed'
+
+export interface GradedVersion {
+	id: string
 	level: LANGUAGE_LEVEL_KEY
-	status: string
+	language: string
+	status: GradedVersionStatus
+	progress: number
+	file: string | null
+	createdAt: string
+	updatedAt: string
 }
 
-// Элемент списка GET /api/books/ (BookSerializer)
+// Достаточно для бейджа уровня
+export type GradedVersionSummary = Pick<GradedVersion, 'level' | 'status'>
+
+// Элемент списка GET /api/books/ (BookListSerializer; ключи уже в camelCase)
 export interface ApiBook {
 	id: string
 	title: string
@@ -40,80 +51,67 @@ export interface ApiBook {
 	authors: string[]
 	tags: string[]
 	cover: string | null
-	// В API пока нет: уровни приходят только из моков
-	gradedVersions?: GradedVersionSummary[]
+	// Готовые версии видны всем, незаконченные — только владельцу
+	gradedVersions: GradedVersion[]
+	isOwner: boolean
+	isFavorite: boolean
+	isFinished: boolean
+	// Доля прочитанного, 0..1
+	readingProgress: number
 	createdAt: string
 }
 
-// GET /api/books/{id}/ (BookSerializer)
-export interface ApiBookDetail extends Omit<ApiBook, 'gradedVersions'> {
+// GET /api/books/{id}/ (BookDetailSerializer)
+export interface ApiBookDetail extends ApiBook {
 	description: string
 	publisher: string
 	publishDate: string | null
 	copyright: string
 	isbn: string | null
 	originalFile: string
+	readingTimeMinutes: number | null
+	// Прогресс каждого открытого текста: ключ — id версии или 'original'
+	sourceProgress: Record<string, number>
+	// CEFR-уровень оригинала, определяется при разборе текста; '' — ещё не определён
+	level: string
+	// Разбор текста оригинала: pending | processing | done | failed
+	textStatus: string
 	updatedAt: string
-	// В API пока нет
-	gradedVersions?: GradedVersion[]
 }
 
-export interface BookUiState {
-	languages?: string[]
-	levels?: Record<string, string[]>
-	levelInProcessing?: Record<string, string[]> | null
-	filteredLanguageLevels?: string[]
-	isCurrentlyReading?: boolean
-	isFinished?: boolean
-	isFavoriteBook?: boolean
-	isBookLevelsUpdated?: boolean
-	readingTime?: string
-	previewImages?: string[]
-}
-
-export type BookListItem = ApiBook & BookUiState
-export type BookDetailItem = ApiBookDetail & BookUiState
+export type BookListItem = ApiBook
+export type BookDetailItem = ApiBookDetail
 export type AnyBook = BookListItem | BookDetailItem
 
-export interface PaginatedResponse<T> {
-	data: T[]
-	links: {
-		first: string | null
-		last: string | null
-		prev: string | null
-		next: string | null
-	}
-	meta: {
-		currentPage: number
-		from: number | null
-		lastPage: number
-		links: { url: string | null; label: string; active: boolean }[]
-		path: string
-		perPage: number
-		to: number | null
-		total: number
-	}
-}
-
 export interface GetBooksParams {
+	list?: BOOKS_LIST_TYPES
+	search?: string
+	language?: string
+	level?: string
+	tag?: string
 	page?: number
-	perPage?: number
-}
-
-export interface GradedVersion {
-	id: string
-	level: LANGUAGE_LEVEL_KEY
-	language: string
-	status: 'pending' | 'processing' | 'done' | 'failed'
-	progress: number
-	file: string
-	createdAt: string
-	updatedAt: string
+	pageSize?: number
 }
 
 export interface RequestGradedVersionParams {
 	level: string
 	language: string
+}
+
+export interface ReadingStateUpdate {
+	isFavorite?: boolean
+	isFinished?: boolean
+	progress?: number
+	// К какому тексту относится progress: id версии или 'original'
+	source?: string
+}
+
+export interface ReadingState {
+	isFavorite: boolean
+	isFinished: boolean
+	progress: number
+	lastReadAt: string | null
+	finishedAt: string | null
 }
 
 // ── Текст книги для читалки (GET .../content/ и .../content/blocks/) ──────────
@@ -141,22 +139,6 @@ export interface BookContentMeta {
 	totalLength: number
 	toc: BookTocEntry[]
 	parsedAt: string | null
-}
-
-export type BookTextBlockType = 'paragraph' | 'heading' | 'image' | 'divider'
-
-export interface BookTextBlock {
-	index: number
-	type: BookTextBlockType
-	html: string
-	textLength: number
-	previousTextLength: number
-}
-
-export interface BookTextBlocksPage {
-	blocks: BookTextBlock[]
-	nextFrom: number | null
-	totalBlocks: number
 }
 
 export interface BookTextPage {
