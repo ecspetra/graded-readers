@@ -1,4 +1,4 @@
-import React, { type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import FileIcon from '../SVGElements/FileIcon'
 import GlobeIcon from '../SVGElements/GlobeIcon'
 import MagicIcon from '../SVGElements/MagicIcon'
@@ -10,12 +10,7 @@ interface LabelProps {
 	iconClassNames?: string
 }
 
-const Label: React.FC<LabelProps> = ({
-	labelType = 'genre',
-	children,
-	classNames = '',
-	iconClassNames,
-}) => {
+const Label = ({ labelType, children, classNames = '', iconClassNames }: LabelProps) => {
 	const getLabelIcon = () => {
 		switch (labelType) {
 			case 'language':
@@ -37,10 +32,7 @@ const Label: React.FC<LabelProps> = ({
 				return <FileIcon classNames="size-4" color="var(--accent)" />
 			case 'bookLevelBadge':
 				return (
-					<MagicIcon
-						isFilled
-						classNames={iconClassNames ?? 'mr-1 flex-none text-accent size-4'}
-					/>
+					<MagicIcon isFilled classNames={iconClassNames ?? 'mr-1 flex-none text-accent size-4'} />
 				)
 		}
 	}

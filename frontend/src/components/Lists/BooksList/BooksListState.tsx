@@ -1,4 +1,4 @@
-import { type JSX } from 'react'
+import type { JSX, ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ROUTES } from '../../../constants/routes'
 import { useAuth } from '../../../hooks/useAuth'
@@ -10,7 +10,7 @@ import ListState, { type ListVariant } from '../ListState/ListState'
 import { useBooksListContext } from './context'
 
 interface BooksListStateProps {
-	children: React.ReactNode
+	children: ReactNode
 	variant?: ListVariant
 	listTitle?: string
 	icon?: JSX.Element
@@ -19,7 +19,7 @@ interface BooksListStateProps {
 	classNames?: string
 }
 
-const BooksListState: React.FC<BooksListStateProps> = ({
+const BooksListState = ({
 	children,
 	variant,
 	listTitle,
@@ -27,7 +27,7 @@ const BooksListState: React.FC<BooksListStateProps> = ({
 	listTotal,
 	listButton,
 	classNames,
-}) => {
+}: BooksListStateProps) => {
 	const { books, total, isInitialLoading, isEmpty, isError, isFiltered, listType } =
 		useBooksListContext()
 	const { user, isLoading: isAuthLoading } = useAuth()
@@ -37,8 +37,8 @@ const BooksListState: React.FC<BooksListStateProps> = ({
 	const isGuest = !isAuthLoading && !user
 	const emptyConfig = getBooksListEmptyConfig(listType, { isFiltered, isError, isGuest })
 	const handleEmptyButtonClick = () => {
-		if (isGuest) navigate(ROUTES.AUTH)
-		else if (listType === BOOKS_LISTS.my_books.value) navigate(ROUTES.ADD_BOOK)
+		if (isGuest) void navigate(ROUTES.AUTH)
+		else if (listType === BOOKS_LISTS.my_books.value) void navigate(ROUTES.ADD_BOOK)
 	}
 	const isShowIcon = !!icon
 	const isShowListHeader = !!listTitle || !!resolvedListTotal || !!listButton
@@ -48,15 +48,13 @@ const BooksListState: React.FC<BooksListStateProps> = ({
 			{isShowListHeader && (
 				<span className="flex flex-wrap justify-between items-center gap-2 mb-4">
 					{listTitle && (
-						<span className="flex justify-start items-center gap-2">
+						<span className="flex items-center gap-2">
 							{isShowIcon && icon}
 							<Title titleType="h5">{listTitle}</Title>
 						</span>
 					)}
 					{resolvedListTotal && (
-						<span className="font-medium text-ink-muted text-sm">
-							{resolvedListTotal}
-						</span>
+						<span className="font-medium text-ink-muted text-sm">{resolvedListTotal}</span>
 					)}
 					{listButton && (
 						<Button buttonType="neutral" buttonSize="small">

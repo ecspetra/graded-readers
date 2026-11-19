@@ -7,8 +7,7 @@ interface ThemeSwitcherProps {
 	classNames?: string
 }
 
-// Тёмной темы нет: переключатель только визуальный и всегда в светлом положении
-const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ isSimpleIcon = false, classNames = '' }) => {
+const ThemeSwitcher = ({ isSimpleIcon = false, classNames = '' }: ThemeSwitcherProps) => {
 	const switcher = (
 		<Switch.Root
 			id="theme-switcher"
@@ -29,10 +28,7 @@ const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ isSimpleIcon = false, cla
 				</Tooltip>
 			) : (
 				<div className={`flex justify-between items-center w-full ${classNames}`}>
-					<label
-						htmlFor="theme-switcher"
-						className="font-bold text-ink-muted cursor-pointer"
-					>
+					<label htmlFor="theme-switcher" className="font-bold text-ink-muted cursor-pointer">
 						Light mode
 					</label>
 					{switcher}

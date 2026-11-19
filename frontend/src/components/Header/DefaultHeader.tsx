@@ -11,11 +11,7 @@ import NotificationsPopover from '../Elements/NotificationsPopover/Notifications
 import Loader from '../Elements/SVGElements/Loader'
 import MagicIcon from '../Elements/SVGElements/MagicIcon'
 import UserIcon from '../Elements/UserIcon/UserIcon'
-import {
-	doesPathMatchRoute,
-	getActiveSectionTitle,
-	getRouteParamId,
-} from './Header.utils'
+import { doesPathMatchRoute, getActiveSectionTitle, getRouteParamId } from './Header.utils'
 import MobileMenuButton from './MobileMenuButton'
 import { useUserMenuItems } from './useUserMenuItems'
 
@@ -31,8 +27,8 @@ interface DefaultHeaderProps {
 	sidebarWidth: number
 }
 
-const DefaultHeader: React.FC<DefaultHeaderProps> = ({ sidebarWidth }) => {
-	const { isLoading, user, conversionsLeft, logout } = useAuth()
+const DefaultHeader = ({ sidebarWidth }: DefaultHeaderProps) => {
+	const { isLoading, user, conversionsLeft } = useAuth()
 	const navigate = useNavigate()
 	const location = useLocation()
 	const [searchParams] = useSearchParams()
@@ -56,13 +52,12 @@ const DefaultHeader: React.FC<DefaultHeaderProps> = ({ sidebarWidth }) => {
 		[location.pathname, searchParams, bookPageBook],
 	)
 
-	const menuItems = useUserMenuItems({ user, conversionsLeft, logout })
+	const menuItems = useUserMenuItems({ user, conversionsLeft })
 
 	const isDesktop = useIsDesktop()
 	const headerPositionClassNames = isHeaderFixed
 		? 'fixed top-2 lg:top-4 right-2 lg:right-4'
 		: 'absolute right-2 lg:right-4 mt-2 lg:mt-4'
-	// На мобильных фон шапки всегда виден: под ней прокручивается контент на всю ширину
 	const headerBackgroundClassNames =
 		isHeaderBackgroundActive || (!isDesktop && isHeaderFixed)
 			? 'card card--top-mask'
@@ -91,7 +86,7 @@ const DefaultHeader: React.FC<DefaultHeaderProps> = ({ sidebarWidth }) => {
 					buttonType="primary"
 					buttonSize={isDesktop ? 'regular' : 'small'}
 					buttonIcon={<MagicIcon classNames="size-5 lg:size-6" />}
-					onClick={() => navigate(ROUTES.ADD_BOOK)}
+					onClick={() => void navigate(ROUTES.ADD_BOOK)}
 					aria-label="Convert book"
 				>
 					<span className="hidden sm:inline">Convert book</span>
@@ -102,9 +97,7 @@ const DefaultHeader: React.FC<DefaultHeaderProps> = ({ sidebarWidth }) => {
 					<>
 						<NotificationsPopover />
 						<Dropdown
-							trigger={
-								<UserIcon classNames="rounded-full cursor-pointer duration-300" />
-							}
+							trigger={<UserIcon classNames="rounded-full cursor-pointer duration-300" />}
 							items={menuItems}
 							sideOffset={6}
 							dropdownClassNames="p-6 min-w-[260px] max-w-[calc(100vw-1rem)] !mt-5"

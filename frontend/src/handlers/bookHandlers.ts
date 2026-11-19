@@ -7,7 +7,5 @@ export const formatTag = (tag: string): string => {
 	return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
-// gradedVersions в API списка пока нет — такая книга не в процессе конвертации
-export const isBookInConversionProcess = (book: { gradedVersions?: GradedVersionSummary[] }) =>
-	(book.gradedVersions ?? []).some((v) => v.status === 'processing' || v.status === 'pending')
-
+export const isBookInConversionProcess = (book: { gradedVersions: GradedVersionSummary[] }) =>
+	book.gradedVersions.some((v) => v.status === 'processing' || v.status === 'pending')

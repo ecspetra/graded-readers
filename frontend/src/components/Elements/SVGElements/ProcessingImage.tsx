@@ -9,8 +9,7 @@ interface ProcessingImageProps {
 	classNames?: string
 }
 
-const ProcessingImage: React.FC<ProcessingImageProps> = ({ classNames = '' }) => {
-
+const ProcessingImage = ({ classNames = '' }: ProcessingImageProps) => {
 	return (
 		<div
 			className={`relative max-w-[480px] max-h-[380px] w-full h-full mx-auto my-10 ${classNames}`}

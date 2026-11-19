@@ -1,7 +1,6 @@
 import { api } from './axios.ts'
 import { type DrfPaginatedResponse } from './books'
 
-// Ключи ответа уже в camelCase (см. api/axios.ts)
 export interface ApiVocabularyItem {
 	id: string
 	word: string
@@ -14,7 +13,7 @@ export interface ApiVocabularyItem {
 
 export interface ApiVocabularyStats {
 	totalWords: number
-	books: Array<{ id: string; title: string }>
+	books: { id: string; title: string }[]
 	languages: string[]
 }
 
@@ -28,11 +27,10 @@ export interface GetVocabularyParams {
 export interface AddVocabularyWordParams {
 	word: string
 	usageExample?: string
-	// Язык бэкенд берёт из книги
 	book: string
 }
 
-const MAX_PAGE_SIZE = 100 // StandardResultsSetPagination.max_page_size на бэкенде
+const MAX_PAGE_SIZE = 100
 
 export const getVocabularyApi = async (
 	params: GetVocabularyParams = {},
@@ -43,7 +41,6 @@ export const getVocabularyApi = async (
 	return data
 }
 
-// Все слова одной книги: ридеру нужен полный список, чтобы подчёркивать сохранённые слова
 export const getBookVocabularyApi = async (bookId: string): Promise<ApiVocabularyItem[]> => {
 	const items: ApiVocabularyItem[] = []
 	for (let page = 1; ; page++) {
@@ -53,7 +50,6 @@ export const getBookVocabularyApi = async (bookId: string): Promise<ApiVocabular
 	}
 }
 
-// Весь словарь пользователя, для экспорта
 export const getAllVocabularyApi = async (): Promise<ApiVocabularyItem[]> => {
 	const items: ApiVocabularyItem[] = []
 	for (let page = 1; ; page++) {

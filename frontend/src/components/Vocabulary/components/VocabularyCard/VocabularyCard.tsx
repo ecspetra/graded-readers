@@ -1,4 +1,3 @@
-import React from 'react'
 import { type VocabularyListItem, type VocabularyListLayout } from '../../model/types'
 import VocabularyCardInCompactGrid from './layouts/VocabularyCardInCompactGrid'
 import VocabularyCardInLargeGrid from './layouts/VocabularyCardInLargeGrid'
@@ -11,12 +10,7 @@ interface VocabularyCardProps {
 	showLanguage?: boolean
 }
 
-const VocabularyCard: React.FC<VocabularyCardProps> = ({
-	word,
-	onRemove,
-	layout,
-	showLanguage,
-}) => {
+const VocabularyCard = ({ word, onRemove, layout, showLanguage }: VocabularyCardProps) => {
 	switch (layout) {
 		case 'compactGrid':
 			return (

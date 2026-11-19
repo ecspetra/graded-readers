@@ -1,4 +1,4 @@
-import React from 'react'
+import type { ComponentType } from 'react'
 import { type BOOKS_LIST_TYPES } from '../../../types/book'
 import CompactEmptyListFavoritesImage from '../../Elements/SVGElements/CompactEmptyListFavoritesImage'
 import CompactEmptyListInProgressImage from '../../Elements/SVGElements/CompactEmptyListInProgressImage'
@@ -10,8 +10,8 @@ type EmptyListLayout = 'large' | 'compact'
 export interface EmptyListConfig {
 	layout?: EmptyListLayout
 	image?: {
-		large: React.ComponentType<{ classNames?: string }>
-		compact: React.ComponentType<{ classNames?: string }>
+		large: ComponentType<{ classNames?: string }>
+		compact: ComponentType<{ classNames?: string }>
 	}
 	title?: string
 	text?: string

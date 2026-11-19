@@ -9,7 +9,7 @@ interface DeleteProfileModalProps {
 	onClose: () => void
 }
 
-const DeleteProfileModal: React.FC<DeleteProfileModalProps> = ({ onConfirm, onClose }) => {
+const DeleteProfileModal = ({ onConfirm, onClose }: DeleteProfileModalProps) => {
 	const [isDeleting, setIsDeleting] = useState(false)
 	const [errors, setErrors] = useState<string[]>([])
 
@@ -34,7 +34,7 @@ const DeleteProfileModal: React.FC<DeleteProfileModalProps> = ({ onConfirm, onCl
 					<Button buttonType="default" onClick={onClose}>
 						Cancel
 					</Button>
-					<Button buttonType="primary" onClick={handleDelete} isLoading={isDeleting}>
+					<Button buttonType="primary" onClick={() => void handleDelete()} isLoading={isDeleting}>
 						Delete
 					</Button>
 				</>

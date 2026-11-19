@@ -7,7 +7,7 @@ import FavoritesIcon from '../../Elements/SVGElements/FavoritesIcon'
 import FinishedBooksIcon from '../../Elements/SVGElements/FinishedBooksIcon'
 import { useBookPageContext } from '../context/BookPageContext'
 
-const BookCoverPanel: React.FC = () => {
+const BookCoverPanel = () => {
 	const book = useBookPageContext()
 	const runGuarded = useGuardedAction()
 	const { updateReadingState, isSaving } = useReadingState()

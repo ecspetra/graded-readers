@@ -1,12 +1,9 @@
-import React from 'react'
-
 interface WordTitleProps {
 	word: string
 	language: string
 }
 
-// Подложка как на странице книги: градиент растянут на ширину заголовка, каждая строка со своей подложкой
-const WordTitle: React.FC<WordTitleProps> = ({ word, language }) => (
+const WordTitle = ({ word, language }: WordTitleProps) => (
 	<div className="@container flex-1 min-w-0">
 		<h4 className="font-headline font-bold text-ink text-2xl/12">
 			<span

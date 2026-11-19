@@ -9,11 +9,7 @@ interface EditProfileModalProps {
 	onSubmit: (values: EditProfileFormValues) => Promise<void>
 }
 
-const EditProfileModal: React.FC<EditProfileModalProps> = ({
-	onClose,
-	initialValues,
-	onSubmit,
-}) => {
+const EditProfileModal = ({ onClose, initialValues, onSubmit }: EditProfileModalProps) => {
 	const handleSubmit = async (values: EditProfileFormValues) => {
 		await onSubmit(values)
 		onClose()

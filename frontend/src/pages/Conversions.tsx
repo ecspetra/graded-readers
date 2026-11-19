@@ -15,8 +15,7 @@ const FACTS = [
 	'Deleting a book or a version does not give the conversion back.',
 ]
 
-// Бесплатный лимит конвертаций (оплаты пока нет)
-const Conversions: React.FC = () => {
+const Conversions = () => {
 	const navigate = useNavigate()
 	const { conversionsLeft, conversionsLimit, account } = useAuth()
 	const used = account?.conversionsUsed ?? 0
@@ -57,7 +56,7 @@ const Conversions: React.FC = () => {
 					<Button
 						buttonType="primary"
 						buttonIcon={<MagicIcon classNames="size-5" />}
-						onClick={() => navigate(ROUTES.ADD_BOOK)}
+						onClick={() => void navigate(ROUTES.ADD_BOOK)}
 						classNames="w-full"
 					>
 						Convert a book
@@ -66,7 +65,7 @@ const Conversions: React.FC = () => {
 					<Button
 						buttonType="primary"
 						buttonIcon={<MyBooksIcon classNames="size-5" />}
-						onClick={() => navigate(`${ROUTES.LIBRARY}?list=${BOOKS_LISTS.my_books.value}`)}
+						onClick={() => void navigate(`${ROUTES.LIBRARY}?list=${BOOKS_LISTS.my_books.value}`)}
 						classNames="w-full"
 					>
 						Go to My Books

@@ -1,4 +1,5 @@
-import React, { useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 
 interface DraggerProps {
 	accept?: string
@@ -6,22 +7,22 @@ interface DraggerProps {
 	classNames?: string
 	onFileSelect: (file: File) => void
 	hasUploadedFiles?: boolean
-	children: React.ReactNode
+	children: ReactNode
 }
 
-const Dragger: React.FC<DraggerProps> = ({
+const Dragger = ({
 	accept,
 	disabled,
 	classNames = '',
 	onFileSelect,
 	hasUploadedFiles,
 	children,
-}) => {
+}: DraggerProps) => {
 	const inputRef = useRef<HTMLInputElement>(null)
 	const [, setIsDragging] = useState(false)
 
 	const handleFiles = (files: FileList | null) => {
-		if (!files || !files[0]) return
+		if (!files?.[0]) return
 		onFileSelect(files[0])
 	}
 

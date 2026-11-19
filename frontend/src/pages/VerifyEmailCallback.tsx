@@ -7,13 +7,12 @@ import Title from '../components/Title/Title'
 import { ROUTES } from '../constants/routes'
 import { useAuth } from '../hooks/useAuth'
 
-const VerifyEmailCallback: React.FC = () => {
+const VerifyEmailCallback = () => {
 	const { verifyEmail } = useAuth()
 	const { key } = useParams()
 	const navigate = useNavigate()
 	const [status, setStatus] = useState<'loading' | 'success' | 'error'>(key ? 'loading' : 'error')
 	const [isAuthenticated, setIsAuthenticated] = useState(false)
-	// StrictMode запускает эффект дважды, а ключ подтверждения одноразовый
 	const isRequestSent = useRef(false)
 
 	useEffect(() => {
@@ -37,14 +36,14 @@ const VerifyEmailCallback: React.FC = () => {
 			{isAuthenticated ? (
 				<>
 					<p className="mb-6">Your email has been successfully confirmed.</p>
-					<Button buttonType="primary" onClick={() => navigate(ROUTES.LIBRARY)}>
+					<Button buttonType="primary" onClick={() => void navigate(ROUTES.LIBRARY)}>
 						Go to Library
 					</Button>
 				</>
 			) : (
 				<>
 					<p className="mb-6">Your email has been successfully confirmed. You can now log in.</p>
-					<Button buttonType="primary" onClick={() => navigate(ROUTES.AUTH)}>
+					<Button buttonType="primary" onClick={() => void navigate(ROUTES.AUTH)}>
 						Back to Log in
 					</Button>
 				</>
@@ -60,7 +59,7 @@ const VerifyEmailCallback: React.FC = () => {
 			<p className="mb-6">
 				This link is invalid or expired. Log in to receive a new confirmation email.
 			</p>
-			<Button buttonType="primary" onClick={() => navigate(ROUTES.AUTH)}>
+			<Button buttonType="primary" onClick={() => void navigate(ROUTES.AUTH)}>
 				Back to Log in
 			</Button>
 		</>

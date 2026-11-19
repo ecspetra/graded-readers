@@ -1,4 +1,6 @@
-const PublicLibraryIcon = ({ color = 'currentColor', classNames = '' }) => (
+import type { IconProps } from './types'
+
+const PublicLibraryIcon = ({ color = 'currentColor', classNames = '' }: IconProps) => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
 		width={800}

@@ -1,7 +1,7 @@
-import { type JSX } from 'react'
+import type { JSX } from 'react'
 import {
 	LANGUAGE_LEVEL,
-	type LANGUAGE_LEVEL_KEY,
+	type LanguageLevel,
 	LANGUAGE_LEVEL_RADIO_OPTIONS,
 } from '../../../config/languageLevelFilters'
 import Label from '../Label/Label'
@@ -9,16 +9,16 @@ import RadioOptions from '../RadioOptions/RadioOptions'
 import './LevelRadioOptions.scss'
 
 interface LevelRadioOptionsProps {
-	selectedLevel: LANGUAGE_LEVEL_KEY
-	value?: LANGUAGE_LEVEL_KEY
-	defaultValue?: LANGUAGE_LEVEL_KEY
-	onChange?: (value: LANGUAGE_LEVEL_KEY) => void
-	disabledOption?: LANGUAGE_LEVEL_KEY
+	selectedLevel: LanguageLevel
+	value?: LanguageLevel
+	defaultValue?: LanguageLevel
+	onChange?: (value: LanguageLevel) => void
+	disabledOption?: LanguageLevel
 	label?: string
 	labelIcon?: JSX.Element
 }
 
-const LevelRadioOptions: React.FC<LevelRadioOptionsProps> = ({
+const LevelRadioOptions = ({
 	selectedLevel,
 	value,
 	defaultValue,
@@ -26,7 +26,7 @@ const LevelRadioOptions: React.FC<LevelRadioOptionsProps> = ({
 	disabledOption,
 	label = '',
 	labelIcon,
-}) => {
+}: LevelRadioOptionsProps) => {
 	return (
 		<div className="mb-6 w-full">
 			<span className="flex justify-between items-center gap-2 mb-3 w-full">
@@ -42,7 +42,7 @@ const LevelRadioOptions: React.FC<LevelRadioOptionsProps> = ({
 					</Label>
 				)}
 			</span>
-			<RadioOptions<LANGUAGE_LEVEL_KEY>
+			<RadioOptions<LanguageLevel>
 				options={LANGUAGE_LEVEL_RADIO_OPTIONS}
 				defaultValue={defaultValue}
 				value={value}

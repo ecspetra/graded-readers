@@ -1,19 +1,17 @@
-import React from 'react'
+import type { ReactNode } from 'react'
 
 interface BookCardBodyProps {
-	children: React.ReactNode
+	children: ReactNode
 	pinFooterToBottom?: boolean
 	classNames?: string
 }
 
-const BookCardBody: React.FC<BookCardBodyProps> = ({
+const BookCardBody = ({
 	children,
 	pinFooterToBottom = false,
 	classNames = '',
-}) => (
-	<span
-		className={`flex flex-col flex-1 px-2 pt-4 pb-2 ${classNames}`}
-	>
+}: BookCardBodyProps) => (
+	<span className={`flex flex-col flex-1 px-2 pt-4 pb-2 ${classNames}`}>
 		{pinFooterToBottom ? <span className="flex flex-col h-full">{children}</span> : children}
 	</span>
 )

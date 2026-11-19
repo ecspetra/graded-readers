@@ -1,7 +1,16 @@
-import React from 'react'
+import { useId } from 'react'
+import type { IconProps } from './types'
 
-const BooksFinishedIcon = ({ color = '', gradientColor = '', classNames = '' }) => {
-	const id = React.useId().replace(/:/g, '')
+interface BooksFinishedIconProps extends IconProps {
+	gradientColor?: string
+}
+
+const BooksFinishedIcon = ({
+	color = '',
+	gradientColor = '',
+	classNames = '',
+}: BooksFinishedIconProps) => {
+	const id = useId().replace(/:/g, '')
 	const useGradient = Boolean(gradientColor)
 
 	const fill = (gradientId: string) => (useGradient ? `url(#${gradientId}_${id})` : color)

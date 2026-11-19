@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import Button from '../../Elements/Button/Button'
 import VocabularyFilters from '../../Vocabulary/components/VocabularyFilters'
 import VocabularyGrid from '../../Vocabulary/components/VocabularyGrid'
@@ -15,11 +15,7 @@ interface VocabularyListProps {
 	bookId?: string
 }
 
-const VocabularyList: React.FC<VocabularyListProps> = ({
-	variant = 'fullSize',
-	isShowFilters,
-	bookId,
-}) => {
+const VocabularyList = ({ variant = 'fullSize', isShowFilters, bookId }: VocabularyListProps) => {
 	const { removeWord } = useVocabularyMutations()
 
 	const { filters, setFilters, isFiltered } = useVocabularyListFilters(bookId)
@@ -58,7 +54,7 @@ const VocabularyList: React.FC<VocabularyListProps> = ({
 						buttonType="default"
 						buttonSize="small"
 						classNames="w-fit mx-auto mt-4"
-						onClick={loadMore}
+						onClick={() => void loadMore()}
 						isDisabled={isFetchingMore}
 						isLoading={isFetchingMore}
 					>

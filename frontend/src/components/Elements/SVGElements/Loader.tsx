@@ -1,4 +1,14 @@
 import { useId } from 'react'
+import type { IconProps } from './types'
+
+interface LoaderProps extends IconProps {
+	text?: string
+	isSmallLoader?: boolean
+	textClassNames?: string
+	loaderStartColor?: string
+	loaderMidColor?: string
+	loaderFinishColor?: string
+}
 
 const Loader = ({
 	text = '',
@@ -8,7 +18,7 @@ const Loader = ({
 	loaderStartColor = 'color-mix(in oklab, var(--palette-light-blue) 10%, transparent)',
 	loaderMidColor = 'var(--accent)',
 	loaderFinishColor = 'var(--palette-blush-pink)',
-}) => {
+}: LoaderProps) => {
 	const gradientId = useId()
 
 	const size = isSmallLoader ? 22 : 36

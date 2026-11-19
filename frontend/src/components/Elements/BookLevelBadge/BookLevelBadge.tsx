@@ -12,13 +12,13 @@ interface BookLevelBadgeProps {
 	isHeaderLevelBadge?: boolean
 }
 
-const BookLevelBadge: React.FC<BookLevelBadgeProps> = ({
-	level = [],
+const BookLevelBadge = ({
+	level,
 	classNames = '',
 	isBookLevelsUpdated = false,
 	isShowBackground = false,
 	isHeaderLevelBadge = false,
-}) => {
+}: BookLevelBadgeProps) => {
 	const completedLevels = level
 		.filter((version) => version.status === 'done')
 		.map((version) => version.level)

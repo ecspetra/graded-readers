@@ -1,4 +1,3 @@
-import React from 'react'
 import { highlightWordInSentence } from '../../../../../handlers/vocabularyHandlers'
 import { type VocabularyListItem } from '../../../model/types'
 import RemoveWordButton from '../shared/RemoveWordButton'
@@ -11,14 +10,13 @@ interface VocabularyCardInCompactGridProps {
 	showLanguage?: boolean
 }
 
-const VocabularyCardInCompactGrid: React.FC<VocabularyCardInCompactGridProps> = ({
+const VocabularyCardInCompactGrid = ({
 	word,
 	onRemove,
 	showLanguage = true,
-}) => (
+}: VocabularyCardInCompactGridProps) => (
 	<li className="group flex flex-col bg-card shadow-card p-5 border border-line rounded-3xl">
 		<div className="flex justify-between items-center gap-4 mb-4">
-			{/* Градиент растянут на ширину заголовка, а не каждой строки: при переносе цвета совпадают по горизонтали */}
 			<Title titleType="h4" classNames="@container flex-1 min-w-0 text-ink leading-[150%]">
 				<span
 					lang={word.language}
@@ -38,7 +36,6 @@ const VocabularyCardInCompactGrid: React.FC<VocabularyCardInCompactGridProps> = 
 				“{highlightWordInSentence(word.sentence, word.word)}”
 			</p>
 		) : null}
-		{/* На странице книги язык и книга известны, в общем словаре — нет */}
 		{showLanguage && (
 			<WordSource
 				language={word.language}

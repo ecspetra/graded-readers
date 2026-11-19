@@ -1,7 +1,16 @@
-import React from 'react'
+import { useId } from 'react'
+import type { IconProps } from './types'
 
-const EarthIcon = ({ color = 'currentColor', gradientColor = '', classNames = '' }) => {
-	const id = React.useId().replace(/:/g, '')
+interface EarthIconProps extends IconProps {
+	gradientColor?: string
+}
+
+const EarthIcon = ({
+	color = 'currentColor',
+	gradientColor = '',
+	classNames = '',
+}: EarthIconProps) => {
+	const id = useId().replace(/:/g, '')
 	const useGradient = Boolean(gradientColor)
 
 	const fill = (gradientId: string) => (useGradient ? `url(#${gradientId}_${id})` : color)

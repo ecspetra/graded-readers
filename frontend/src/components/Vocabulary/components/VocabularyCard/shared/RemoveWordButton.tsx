@@ -1,4 +1,4 @@
-import React from 'react'
+import type { ReactNode } from 'react'
 import Button from '../../../../Elements/Button/Button'
 import DeleteIcon from '../../../../Elements/SVGElements/DeleteIcon'
 
@@ -6,15 +6,10 @@ interface RemoveWordButtonProps {
 	word: string
 	onClick: () => void
 	classNames?: string
-	children?: React.ReactNode
+	children?: ReactNode
 }
 
-const RemoveWordButton: React.FC<RemoveWordButtonProps> = ({
-	word,
-	onClick,
-	classNames = '',
-	children,
-}) => (
+const RemoveWordButton = ({ word, onClick, classNames = '', children }: RemoveWordButtonProps) => (
 	<Button
 		buttonType="default"
 		buttonSize="small"

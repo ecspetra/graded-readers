@@ -1,18 +1,18 @@
-import { type JSX } from 'react'
+import type { JSX } from 'react'
 import { BOOKS_LISTS } from '../../../types/book'
 import BooksList from '../BooksList/BooksList'
 
-type UserProgressBooksListProps = {
+interface UserProgressBooksListProps {
 	listTitle: string
 	classNames?: string
 	icon?: JSX.Element
 }
 
-const UserProgressBooksList: React.FC<UserProgressBooksListProps> = ({
+const UserProgressBooksList = ({
 	listTitle,
 	classNames = '',
 	icon,
-}) => (
+}: UserProgressBooksListProps) => (
 	<BooksList.Root
 		listType={BOOKS_LISTS.currently_reading.value}
 		layout="verticalList"

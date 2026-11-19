@@ -1,4 +1,3 @@
-import React from 'react'
 import BookLevelBadge from '../../../../Elements/BookLevelBadge/BookLevelBadge'
 import { useBookCardContext } from './BookCardContext'
 
@@ -9,18 +8,18 @@ interface BookCardLevelBadgeProps {
 	isAbsolutePositioned?: boolean
 }
 
-const BookCardLevelBadge: React.FC<BookCardLevelBadgeProps> = ({
+const BookCardLevelBadge = ({
 	classNames = '',
 	isBookLevelsUpdated = false,
 	isShowBackground = true,
 	isAbsolutePositioned,
-}) => {
+}: BookCardLevelBadgeProps) => {
 	const book = useBookCardContext()
 	const badgePosition = isAbsolutePositioned ? 'top-3 left-3 absolute' : ''
 
 	return (
 		<BookLevelBadge
-			level={book.gradedVersions || []}
+			level={book.gradedVersions}
 			classNames={`${badgePosition} ${classNames}`}
 			isBookLevelsUpdated={isBookLevelsUpdated}
 			isShowBackground={isShowBackground}

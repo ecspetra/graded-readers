@@ -1,4 +1,3 @@
-import React from 'react'
 import { type VocabularyListItem, type VocabularyListLayout } from '../model/types'
 import VocabularyCard from './VocabularyCard/VocabularyCard'
 
@@ -9,12 +8,7 @@ interface VocabularyGridProps {
 	showLanguage?: boolean
 }
 
-const VocabularyGrid: React.FC<VocabularyGridProps> = ({
-	filtered,
-	onRemove,
-	layout,
-	showLanguage,
-}) => {
+const VocabularyGrid = ({ filtered, onRemove, layout, showLanguage }: VocabularyGridProps) => {
 	const getVocabularyCard = (layout: VocabularyListLayout) => {
 		return filtered.map((word) => (
 			<VocabularyCard

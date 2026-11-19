@@ -12,7 +12,6 @@ import type {
 } from '../types/book'
 import { api } from './axios.ts'
 
-// Ответ DRF PageNumberPagination (ключи уже в camelCase, см. api/axios.ts)
 export interface DrfPaginatedResponse<T> {
 	count: number
 	next: string | null
@@ -24,13 +23,11 @@ export interface DrfPaginatedResponse<T> {
 export const getBooksApi = async (
 	params: GetBooksParams = {},
 ): Promise<DrfPaginatedResponse<ApiBook>> => {
-	// Пустые фильтры не отправляем: axios пропускает только undefined
 	const query = Object.fromEntries(Object.entries(params).filter(([, value]) => value !== ''))
 	const { data } = await api.get<DrfPaginatedResponse<ApiBook>>('/books/', { params: query })
 	return data
 }
 
-// POST /api/books/ — только файл: название, авторов, язык и обложку бэкенд берёт из EPUB
 export const uploadBookApi = async (document: File): Promise<ApiBookDetail> => {
 	const formData = new FormData()
 	formData.append('original_file', document)
@@ -47,7 +44,6 @@ export const deleteBookApi = async (bookId: string): Promise<void> => {
 	await api.delete(`/books/${bookId}/`)
 }
 
-// Повторный запрос той же версии не создаёт дубль и не тратит конвертацию
 export const requestGradedVersionApi = async (
 	bookId: string,
 	params: RequestGradedVersionParams,

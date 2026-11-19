@@ -3,11 +3,11 @@ import ConfettiIcon from '../components/Elements/SVGElements/ConfettiIcon'
 
 export type ConversionStep = 1 | 2 | 3
 
-type TitleParams = {
+interface TitleParams {
 	name?: string
 }
 
-type BookConversionSteps = {
+interface BookConversionSteps {
 	title: (params?: TitleParams) => ReactNode
 	description: (params?: TitleParams) => ReactNode
 }
@@ -46,8 +46,7 @@ export const BOOK_CONVERSION_SEPS: Record<ConversionStep, BookConversionSteps> =
 
 			return (
 				<>
-					A new version of{' '}
-					<span className="font-semibold text-ink">{params.name}</span> has been
+					A new version of <span className="font-semibold text-ink">{params.name}</span> has been
 					added to your Library
 				</>
 			)

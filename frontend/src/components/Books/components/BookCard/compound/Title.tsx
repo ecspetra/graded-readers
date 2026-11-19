@@ -1,4 +1,3 @@
-import React from 'react'
 import Title from '../../../../Title/Title'
 import { useBookCardContext } from './BookCardContext'
 
@@ -7,7 +6,7 @@ interface BookCardTitleProps {
 	classNames?: string
 }
 
-const BookCardTitle: React.FC<BookCardTitleProps> = ({ renderAs = 'heading', classNames = '' }) => {
+const BookCardTitle = ({ renderAs = 'heading', classNames = '' }: BookCardTitleProps) => {
 	const book = useBookCardContext()
 
 	if (renderAs === 'paragraph') {

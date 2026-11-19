@@ -9,10 +9,8 @@ export interface VocabularyListFiltersState {
 
 export interface VocabularyListItem {
 	id: string
-	// Для показа: первая буква заглавная. В БД слово хранится как в тексте
 	word: string
 	sentence: string
-	// Пустая строка, если книгу удалили
 	bookId: string
 	bookName: string
 	language: string

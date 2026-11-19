@@ -3,7 +3,6 @@ import { getLevelLabel } from '../../../../config/languageLevelFilters'
 import { ORIGINAL_TEXT_SOURCE } from '../../../../store/useReaderStore'
 import { type BookDetailItem } from '../../../../types/book'
 
-// Значение уровня для оригинального текста книги (у оригинала уровня нет)
 const ORIGINAL_LEVEL = 'original'
 
 interface ReadingOption {
@@ -14,17 +13,16 @@ interface ReadingOption {
 	file: string | null
 }
 
-// Что можно читать: оригинал книги и все готовые версии.
-// lastSource — текст, открытый последним: он выбран при заходе на страницу
 export const useReadingOptions = (book: BookDetailItem, lastSource?: string) => {
+	const original: ReadingOption = {
+		versionId: null,
+		language: book.language,
+		level: ORIGINAL_LEVEL,
+		label: 'Original',
+		file: book.originalFile,
+	}
 	const options: ReadingOption[] = [
-		{
-			versionId: null,
-			language: book.language,
-			level: ORIGINAL_LEVEL,
-			label: 'Original',
-			file: book.originalFile,
-		},
+		original,
 		...book.gradedVersions
 			.filter((v) => v.status === 'done')
 			.map((v) => ({
@@ -37,7 +35,7 @@ export const useReadingOptions = (book: BookDetailItem, lastSource?: string) => 
 	]
 
 	const initialOption =
-		options.find((o) => (o.versionId ?? ORIGINAL_TEXT_SOURCE) === lastSource) ?? options[0]
+		options.find((o) => (o.versionId ?? ORIGINAL_TEXT_SOURCE) === lastSource) ?? original
 	const [selectedLanguage, setSelectedLanguage] = useState(initialOption.language)
 	const [selectedLevel, setSelectedLevel] = useState(initialOption.level)
 
@@ -47,8 +45,7 @@ export const useReadingOptions = (book: BookDetailItem, lastSource?: string) => 
 		.map((o) => ({ value: o.level, label: o.label }))
 
 	const selectedOption =
-		options.find((o) => o.language === selectedLanguage && o.level === selectedLevel) ??
-		options[0]
+		options.find((o) => o.language === selectedLanguage && o.level === selectedLevel) ?? original
 
 	const handleLanguageChange = (language: string) => {
 		setSelectedLanguage(language)

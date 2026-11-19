@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react'
 import * as RadioGroup from '@radix-ui/react-radio-group'
 
 interface Option<T extends string> {
 	value: T
-	label: React.ReactNode
+	label: ReactNode
 	disabled?: boolean
 }
 
@@ -52,7 +53,7 @@ const RadioOptions = <T extends string>({
 			className={`w-full ${classNames}`}
 		>
 			{options.map((item) => {
-				const isDisabled = item.disabled || item.value === disabledOption
+				const isDisabled = Boolean(item.disabled) || item.value === disabledOption
 
 				return (
 					<RadioGroup.Item

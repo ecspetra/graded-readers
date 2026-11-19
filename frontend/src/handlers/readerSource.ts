@@ -1,8 +1,6 @@
 import { ORIGINAL_TEXT_SOURCE } from '../store/useReaderStore'
 import { type BookTextSource } from '../types/book'
 
-// Какой текст открыть в читалке: версия из ?version=..., иначе та, на которой
-// пользователь остановился в прошлый раз, иначе оригинал книги.
 export const resolveReaderSource = (
 	bookId: string,
 	versionParam: string | null,

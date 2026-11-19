@@ -1,4 +1,3 @@
-import React from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { isPendingFlow } from '../../api/auth'
 import { ROUTES } from '../../constants/routes'
@@ -12,7 +11,7 @@ interface AuthFormProps {
 	isShowTitle?: boolean
 }
 
-const AuthForm: React.FC<AuthFormProps> = ({ isShowTitle = true }) => {
+const AuthForm = ({ isShowTitle = true }: AuthFormProps) => {
 	const location = useLocation()
 	const navigate = useNavigate()
 
@@ -23,9 +22,9 @@ const AuthForm: React.FC<AuthFormProps> = ({ isShowTitle = true }) => {
 
 	const handleAuthResponse = (response: AuthResponse, email: string) => {
 		if (response.meta?.isAuthenticated) {
-			navigate(ROUTES.LIBRARY)
+			void navigate(ROUTES.LIBRARY)
 		} else if (isPendingFlow(response, 'verify_email')) {
-			navigate(ROUTES.VERIFY_EMAIL, { state: { email } })
+			void navigate(ROUTES.VERIFY_EMAIL, { state: { email } })
 		}
 	}
 
@@ -43,21 +42,21 @@ const AuthForm: React.FC<AuthFormProps> = ({ isShowTitle = true }) => {
 		await forgotPassword(email)
 	}
 
-	const toggleForm = () => navigate(isLoginForm ? ROUTES.SIGNUP : ROUTES.AUTH)
+	const toggleForm = () => void navigate(isLoginForm ? ROUTES.SIGNUP : ROUTES.AUTH)
 
 	return (
 		<div className="flex flex-col items-center justify-center max-w-md w-full h-full">
 			{isForgotPassword ? (
 				<ForgotPasswordForm
 					onSubmit={handleForgotPassword}
-					backToLogin={() => navigate(ROUTES.AUTH)}
+					backToLogin={() => void navigate(ROUTES.AUTH)}
 					isShowTitle={isShowTitle}
 				/>
 			) : isLoginForm ? (
 				<LoginForm
 					onSubmit={handleLogin}
 					toggleForm={toggleForm}
-					forgotPassword={() => navigate(ROUTES.FORGOT_PASSWORD)}
+					forgotPassword={() => void navigate(ROUTES.FORGOT_PASSWORD)}
 					isShowTitle={isShowTitle}
 				/>
 			) : (

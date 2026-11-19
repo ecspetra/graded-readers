@@ -1,4 +1,4 @@
-import { type JSX } from 'react'
+import type { JSX } from 'react'
 import { getLanguageName } from '../../../handlers/languageHandlers'
 import SelectField from '../SelectField/SelectField'
 
@@ -13,7 +13,7 @@ interface LanguageSelectProps {
 	allowClear?: boolean
 }
 
-const LanguageSelect: React.FC<LanguageSelectProps> = ({
+const LanguageSelect = ({
 	availableLanguages,
 	selectedLanguage,
 	classNames = '',
@@ -22,10 +22,10 @@ const LanguageSelect: React.FC<LanguageSelectProps> = ({
 	label = '',
 	labelIcon,
 	allowClear = true,
-}) => {
+}: LanguageSelectProps) => {
 	const languageOptions = availableLanguages.map((lang) => ({
 		value: lang,
-		label: getLanguageName(lang, availableLanguages!),
+		label: getLanguageName(lang, availableLanguages),
 	}))
 
 	return (

@@ -16,16 +16,17 @@ interface ReaderModeHeaderProps {
 	sidebarWidth: number
 }
 
-const ReaderModeHeader: React.FC<ReaderModeHeaderProps> = ({ bookId, sidebarWidth }) => {
+const ReaderModeHeader = ({ bookId, sidebarWidth }: ReaderModeHeaderProps) => {
 	const navigate = useNavigate()
 	const location = useLocation()
 	const [searchParams] = useSearchParams()
-	const { progressMap, pageInfo } = useReaderStore()
+	const progressMap = useReaderStore((s) => s.progressMap)
+	const pageInfo = useReaderStore((s) => s.pageInfo)
 	const { data: book } = useBookQuery(bookId)
 
 	const bookData = getBookData(progressMap, bookId)
 	const { versionId } = resolveReaderSource(bookId, searchParams.get('version'), bookData.source)
-	const version = versionId ? book?.gradedVersions?.find((v) => v.id === versionId) : undefined
+	const version = versionId ? book?.gradedVersions.find((v) => v.id === versionId) : undefined
 	const bookLevel = version ? [{ level: version.level, status: version.status }] : []
 
 	const currentPageInfo = pageInfo?.bookId === bookId ? pageInfo : null

@@ -1,18 +1,18 @@
-import React from 'react'
+import type { ReactNode } from 'react'
 import { type BookListItem } from '../../../../../types/book'
 import BookCardParts from '../compound/BookCardParts'
 
 interface BookCardInCompactGridProps {
 	book: BookListItem
 	isShowLevelBadge?: boolean
-	children?: React.ReactNode
+	children?: ReactNode
 }
 
-const BookCardInCompactGrid: React.FC<BookCardInCompactGridProps> = ({
+const BookCardInCompactGrid = ({
 	book,
 	isShowLevelBadge = false,
 	children,
-}) => {
+}: BookCardInCompactGridProps) => {
 	return (
 		<BookCardParts.Root book={book} isUseTransition linkClassNames="block w-full">
 			<BookCardParts.Cover>

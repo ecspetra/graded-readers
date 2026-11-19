@@ -1,29 +1,29 @@
+import type { ReactNode } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 
-export type DropdownItem = {
+export interface DropdownItem {
 	key: string | number
-	label: React.ReactNode
+	label: ReactNode
 	onSelect?: () => void
 	disabled?: boolean
 	itemClassNames?: string
 }
 
 interface DropdownProps {
-	trigger: React.ReactNode
+	trigger: ReactNode
 	items: DropdownItem[]
 	sideOffset?: number
 	align?: 'start' | 'center' | 'end'
 	dropdownClassNames?: string
 }
 
-const Dropdown: React.FC<DropdownProps> = ({
+const Dropdown = ({
 	trigger,
 	items,
 	sideOffset = 4,
 	align = 'end',
 	dropdownClassNames = '',
-}) => {
-
+}: DropdownProps) => {
 	return (
 		<DropdownMenu.Root modal={false}>
 			<DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>

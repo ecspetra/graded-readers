@@ -1,18 +1,23 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { getApiErrorMessages } from '../../../api/auth'
 import { deleteBookApi, requestGradedVersionApi, uploadBookApi } from '../../../api/books'
 import { useToastApi } from '../../../api/toast-api'
 import {
 	getLevelLabel,
 	LANGUAGE_LEVEL,
-	type LANGUAGE_LEVEL_KEY,
-	LANGUAGE_LEVEL_RADIO_OPTIONS,
+	type LanguageLevel,
+	DEFAULT_LANGUAGE_LEVEL,
 } from '../../../config/languageLevelFilters'
-import { compose, requireAuth, requireConversionsLeft, requireVerifiedEmail } from '../../../config/modalGuards'
+import {
+	compose,
+	requireAuth,
+	requireConversionsLeft,
+	requireVerifiedEmail,
+} from '../../../config/modalGuards'
 import { getConvertibleLanguageCodes, getLanguageName } from '../../../handlers/languageHandlers'
-import { ACCOUNT_QUERY_KEY, useAuth } from '../../../hooks/useAuth'
+import { useAuth } from '../../../hooks/useAuth'
 import { useBookLevel } from '../../../hooks/useBookLevel'
 import { useGuardedAction } from '../../../hooks/useGuardedAction'
 import { useModalStore } from '../../../store/useModalStore'
@@ -32,22 +37,26 @@ import MagicIcon from '../../Elements/SVGElements/MagicIcon'
 import MulticolorIcon from '../../Elements/SVGElements/MulticolorIcon'
 import TickIcon from '../../Elements/SVGElements/TickIcon'
 import Title from '../../Title/Title'
+import { authQueryKeys, bookQueryKeys } from '../../../api/queryKeys'
 
-type UploadBookFormProps = {
-	// Книга, уже загруженная раньше: шаг загрузки пропускается (конвертация со страницы книги)
+interface UploadBookFormProps {
 	existingBook?: ApiBookDetail | null
 	onNext: (bookId: string, gradedVersionId: string) => void
 }
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024 // MAX_EPUB_SIZE на бэкенде
+const MAX_FILE_SIZE = 10 * 1024 * 1024
 
-const requireConversionAllowance = compose(requireAuth, requireVerifiedEmail, requireConversionsLeft)
+const requireConversionAllowance = compose(
+	requireAuth,
+	requireVerifiedEmail,
+	requireConversionsLeft,
+)
 
-const UploadBookForm: React.FC<UploadBookFormProps> = ({ existingBook = null, onNext }) => {
+const UploadBookForm = ({ existingBook = null, onNext }: UploadBookFormProps) => {
 	const { toast } = useToastApi()
 	const queryClient = useQueryClient()
 	const runGuarded = useGuardedAction()
-	const openModal = useModalStore((s) => s.openModal)
+	const openPropslessModal = useModalStore((s) => s.openPropslessModal)
 	const { user } = useAuth()
 
 	const [uploadedBook, setUploadedBook] = useState<ApiBookDetail | null>(null)
@@ -56,9 +65,7 @@ const UploadBookForm: React.FC<UploadBookFormProps> = ({ existingBook = null, on
 	const [isConverting, setIsConverting] = useState(false)
 	const { level: sourceLevel, isDetecting: isDetectingLevel } = useBookLevel(book)
 
-	const [selectedLevel, setSelectedLevel] = useState<LANGUAGE_LEVEL_KEY>(
-		LANGUAGE_LEVEL_RADIO_OPTIONS[0].value,
-	)
+	const [selectedLevel, setSelectedLevel] = useState<LanguageLevel>(DEFAULT_LANGUAGE_LEVEL)
 	const [targetLanguage, setTargetLanguage] = useState('en')
 
 	const handleConversion = async () => {
@@ -70,18 +77,17 @@ const UploadBookForm: React.FC<UploadBookFormProps> = ({ existingBook = null, on
 				level: selectedLevel,
 				language: targetLanguage,
 			})
-			queryClient.invalidateQueries({ queryKey: ACCOUNT_QUERY_KEY })
-			queryClient.invalidateQueries({ queryKey: ['books'] })
-			queryClient.invalidateQueries({ queryKey: ['book', book.id] })
+			void queryClient.invalidateQueries({ queryKey: authQueryKeys.account })
+			void queryClient.invalidateQueries({ queryKey: bookQueryKeys.lists })
+			void queryClient.invalidateQueries({ queryKey: bookQueryKeys.detail(book.id) })
 			onNext(book.id, gradedVersion.id)
 		} catch (error) {
-			// Лимит мог закончиться в другой вкладке: показываем ту же модалку, что и guard
 			if (
-				isAxiosError<{ code?: string }>(error) &&
+				isAxiosError<{ code?: string } | undefined>(error) &&
 				error.response?.data?.code === 'conversion_limit_reached'
 			) {
-				queryClient.invalidateQueries({ queryKey: ACCOUNT_QUERY_KEY })
-				openModal('outOfCredits')
+				void queryClient.invalidateQueries({ queryKey: authQueryKeys.account })
+				openPropslessModal('outOfCredits')
 			} else {
 				toast.error(getApiErrorMessages(error).join(' '))
 			}
@@ -107,8 +113,11 @@ const UploadBookForm: React.FC<UploadBookFormProps> = ({ existingBook = null, on
 		try {
 			const book = await uploadBookApi(file)
 			setUploadedBook(book)
-			queryClient.invalidateQueries({ queryKey: ['books'] })
-			toast.success({ title: 'Upload complete', description: `${book.title} was added to My Books.` })
+			void queryClient.invalidateQueries({ queryKey: bookQueryKeys.lists })
+			toast.success({
+				title: 'Upload complete',
+				description: `${book.title} was added to My Books.`,
+			})
 		} catch (error) {
 			toast.error(getApiErrorMessages(error).join(' '))
 		} finally {
@@ -116,20 +125,18 @@ const UploadBookForm: React.FC<UploadBookFormProps> = ({ existingBook = null, on
 		}
 	}
 
-	// Загрузка — тоже действие аккаунта: гость сначала входит
 	const handleFileSelect = (file: File) =>
 		runGuarded(compose(requireAuth, requireVerifiedEmail), () => uploadFile(file))
 
-	// Убрать загруженную книгу: она ещё не сконвертирована, поэтому удаляем её с сервера
 	const handleRemoveUploaded = async () => {
 		if (!uploadedBook) return
 		const bookId = uploadedBook.id
 		setUploadedBook(null)
 		try {
 			await deleteBookApi(bookId)
-			queryClient.invalidateQueries({ queryKey: ['books'] })
+			void queryClient.invalidateQueries({ queryKey: bookQueryKeys.lists })
 		} catch {
-			// Книга останется в My Books, оттуда её можно удалить вручную
+			// The book stays in My Books and can be deleted there manually
 		}
 	}
 
@@ -137,7 +144,7 @@ const UploadBookForm: React.FC<UploadBookFormProps> = ({ existingBook = null, on
 		<div className="z-10 flex flex-col items-center w-full max-w-3xl">
 			<div className="flex flex-col w-full">
 				<div className="bg-card shadow-panel mb-8 card-border rounded-3xl">
-					<div className="flex justify-start items-center gap-4 bg-subtle/50 p-4 sm:p-6 border-line border-b rounded-t-3xl">
+					<div className="flex items-center gap-4 bg-subtle/50 p-4 sm:p-6 border-line border-b rounded-t-3xl">
 						<MulticolorIcon icon={<MagicIcon />} />
 						<div>
 							<Title titleType="h5">Book Transformer</Title>
@@ -185,7 +192,7 @@ const UploadBookForm: React.FC<UploadBookFormProps> = ({ existingBook = null, on
 										<Button
 											buttonType="transparent"
 											buttonIcon={<DeleteIcon color="var(--ink-muted)" />}
-											onClick={handleRemoveUploaded}
+											onClick={() => void handleRemoveUploaded()}
 											buttonSize="small"
 											classNames="absolute top-[8px] right-[8px]"
 											aria-label="Remove the uploaded book"
@@ -212,24 +219,24 @@ const UploadBookForm: React.FC<UploadBookFormProps> = ({ existingBook = null, on
 							)}
 						</Dragger>
 						{book && (
-							<div className="flex flex-col justify-start items-center">
+							<div className="flex flex-col items-center">
 								<div className="relative flex sm:flex-row flex-col justify-between sm:items-center gap-4 sm:gap-8 mb-7 p-4 border border-line rounded-2xl w-full">
 									<div className="flex flex-col w-full">
-										<div className="flex justify-start items-center gap-2 mb-1 w-full text-ink-muted">
+										<div className="flex items-center gap-2 mb-1 w-full text-ink-muted">
 											<LanguageIcon classNames="size-5" />
 											<span className="font-semibold">Source Language</span>
 										</div>
-										<div className="flex flex-wrap justify-start items-center gap-x-1 min-h-10">
+										<div className="flex flex-wrap items-center gap-x-1 min-h-10">
 											<span className="font-semibold">
 												{getLanguageName(book.language, [book.language])}
 											</span>
 											<span className="text-ink-muted text-sm">(Detected automatically)</span>
 										</div>
-										<div className="flex justify-start items-center gap-2 mt-3 mb-1 w-full text-ink-muted">
+										<div className="flex items-center gap-2 mt-3 mb-1 w-full text-ink-muted">
 											<LevelIcon classNames="size-5" />
 											<span className="font-semibold">Source Level</span>
 										</div>
-										<div className="flex flex-wrap justify-start items-center gap-x-1 min-h-10">
+										<div className="flex flex-wrap items-center gap-x-1 min-h-10">
 											{isDetectingLevel ? (
 												<span className="font-medium text-ink-muted">Detecting…</span>
 											) : sourceLevel ? (

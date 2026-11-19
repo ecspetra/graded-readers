@@ -8,14 +8,13 @@ import CustomRadioOptions from '../RadioOptions/RadioOptions'
 
 interface DeleteBookModalProps {
 	book: AnyBook
-	// null — удалить книгу целиком, иначе одну её версию
 	onConfirm: (versionId: string | null) => Promise<void>
 	onClose: () => void
 }
 
 const WHOLE_BOOK = 'whole-book'
 
-const DeleteBookModal: React.FC<DeleteBookModalProps> = ({ book, onConfirm, onClose }) => {
+const DeleteBookModal = ({ book, onConfirm, onClose }: DeleteBookModalProps) => {
 	const versions = book.gradedVersions
 	const [step, setStep] = useState<1 | 2>(versions.length ? 1 : 2)
 	const [selected, setSelected] = useState<string>(WHOLE_BOOK)
@@ -79,7 +78,7 @@ const DeleteBookModal: React.FC<DeleteBookModalProps> = ({ book, onConfirm, onCl
 					<Button buttonType="default" onClick={onClose}>
 						Cancel
 					</Button>
-					<Button buttonType="primary" onClick={handleDelete} isLoading={isDeleting}>
+					<Button buttonType="primary" onClick={() => void handleDelete()} isLoading={isDeleting}>
 						Delete
 					</Button>
 				</>

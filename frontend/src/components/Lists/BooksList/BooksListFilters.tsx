@@ -6,9 +6,9 @@ import SelectField from '../../Elements/SelectField/SelectField'
 import SearchIcon from '../../Elements/SVGElements/SearchIcon'
 import BooksListActiveFilters from './BooksListActiveFilters'
 import { useBooksListContext } from './context'
-import Title from "../../Title/Title.tsx";
+import Title from '../../Title/Title.tsx'
 
-const BooksListFilters: React.FC = () => {
+const BooksListFilters = () => {
 	const { total, isInitialLoading, filters, setFilters, listType } = useBooksListContext()
 	const { availableLanguages, levelOptions, genreOptions } = useGetBooksListFilters()
 
@@ -20,7 +20,6 @@ const BooksListFilters: React.FC = () => {
 	}
 
 	return (
-		// Шапка из сохранённого варианта; на сером фоне исходной страницы поиск белый, а не цвета mist
 		<div className="mb-8 font-trail text-tr-ink">
 			<div className="flex lg:flex-row flex-col lg:justify-between lg:items-end gap-6 mb-6">
 				<div>
@@ -43,35 +42,34 @@ const BooksListFilters: React.FC = () => {
 				</label>
 			</div>
 			<div className="flex flex-wrap items-center gap-3 w-full">
-					<LanguageSelect
-                        classNames="sm:max-w-[200px]"
-						availableLanguages={availableLanguages}
-						selectedLanguage={filters.language}
-						onChange={(lang: string) => {
-							setFilters({
-								...filters,
-								language: lang,
-								level: '',
-							})
-						}}
-					/>
-					<SelectField
-                        classNames="sm:max-w-[200px]"
-						options={levelOptions}
-						placeholder="All Levels"
-						value={filters.level}
-						onChange={(v) => set('level', String(v))}
-					/>
-					<SelectField
-                        classNames="sm:max-w-[200px]"
-						options={genreOptions}
-						placeholder="All Genres"
-						value={filters.genre}
-						onChange={(v) => set('genre', String(v))}
-					/>
+				<LanguageSelect
+					classNames="sm:max-w-[200px]"
+					availableLanguages={availableLanguages}
+					selectedLanguage={filters.language}
+					onChange={(lang: string) => {
+						setFilters({
+							...filters,
+							language: lang,
+							level: '',
+						})
+					}}
+				/>
+				<SelectField
+					classNames="sm:max-w-[200px]"
+					options={levelOptions}
+					placeholder="All Levels"
+					value={filters.level}
+					onChange={(v) => set('level', String(v))}
+				/>
+				<SelectField
+					classNames="sm:max-w-[200px]"
+					options={genreOptions}
+					placeholder="All Genres"
+					value={filters.genre}
+					onChange={(v) => set('genre', String(v))}
+				/>
 			</div>
 			<BooksListActiveFilters />
-			{/* Количество найденных книг — под фильтрами, чтобы не теснить селекты */}
 			{!isInitialLoading && total > 0 && (
 				<p className="mt-4 font-medium text-[15px] text-tr-soft tabular-nums">
 					{total} {total === 1 ? 'book' : 'books'}

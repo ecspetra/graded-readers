@@ -19,7 +19,6 @@ type ListPages = InfiniteData<DrfPaginatedResponse<ApiVocabularyItem>>
 
 const TEMP_ID_PREFIX = 'temp-'
 
-// Первое сообщение из ответа DRF вида {"word": ["..."]}, иначе общий текст
 const getErrorMessage = (error: unknown, fallback: string): string => {
 	if (isAxiosError(error) && error.response?.data && typeof error.response.data === 'object') {
 		const first = Object.values(error.response.data as Record<string, unknown>)[0]
@@ -29,8 +28,6 @@ const getErrorMessage = (error: unknown, fallback: string): string => {
 	return fallback
 }
 
-// Добавление и удаление слова. Списки книги обновляются сразу (оптимистично),
-// чтобы подчёркивание в ридере не ждало ответа сервера; потом всё сверяется с API
 export const useVocabularyMutations = () => {
 	const queryClient = useQueryClient()
 	const { toast } = useToastApi()
@@ -95,7 +92,6 @@ export const useVocabularyMutations = () => {
 
 	return {
 		addWord: (variables: AddWordVariables) => addMutation.mutate(variables),
-		// Слово ещё не сохранено на сервере: удалять нечего, дождёмся ответа
 		removeWord: (id: string) => {
 			if (!id.startsWith(TEMP_ID_PREFIX)) removeMutation.mutate(id)
 		},

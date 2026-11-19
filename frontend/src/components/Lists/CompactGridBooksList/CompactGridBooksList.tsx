@@ -1,18 +1,14 @@
-import { type JSX } from 'react'
+import type { JSX } from 'react'
 import { BOOKS_LISTS } from '../../../types/book'
 import BooksList from '../BooksList/BooksList'
 
-type CompactGridBooksListProps = {
+interface CompactGridBooksListProps {
 	listTitle: string
 	classNames?: string
 	icon?: JSX.Element
 }
 
-const CompactGridBooksList: React.FC<CompactGridBooksListProps> = ({
-	listTitle,
-	classNames = '',
-	icon,
-}) => (
+const CompactGridBooksList = ({ listTitle, classNames = '', icon }: CompactGridBooksListProps) => (
 	<BooksList.Root
 		listType={BOOKS_LISTS.favorites.value}
 		layout="compactGrid"

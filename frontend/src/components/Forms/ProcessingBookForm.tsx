@@ -7,7 +7,7 @@ import LanguageIcon from '../Elements/SVGElements/LanguageIcon'
 import LevelIcon from '../Elements/SVGElements/LevelIcon'
 import ProcessingImage from '../Elements/SVGElements/ProcessingImage'
 
-type ProcessingBookFormProps = {
+interface ProcessingBookFormProps {
 	bookId: string
 	gradedVersionId: string
 	onNext: (book: ApiBookDetail) => void
@@ -18,17 +18,13 @@ const PROCESSING_INFO_ICON_TYPES = {
 	level: LevelIcon,
 } as const
 
-type ProcessingInfoField = {
+interface ProcessingInfoField {
 	label: string
 	value: string
 	iconType: 'language' | 'level'
 }
 
-const ProcessingBookForm: React.FC<ProcessingBookFormProps> = ({
-	bookId,
-	gradedVersionId,
-	onNext = () => {},
-}) => {
+const ProcessingBookForm = ({ bookId, gradedVersionId, onNext }: ProcessingBookFormProps) => {
 	const { gradedVersion, displayedProgress } = useBookConversionProgress(bookId, gradedVersionId, {
 		onDone: onNext,
 	})
@@ -62,8 +58,8 @@ const ProcessingBookForm: React.FC<ProcessingBookFormProps> = ({
 
 					return (
 						<div className="w-1/2" key={item.label}>
-							<span className="block flex justify-start items-start gap-2 mb-1 font-bold text-ink-muted text-sm">
-								{Icon && <Icon classNames="size-5" />}
+							<span className="flex items-start gap-2 mb-1 font-bold text-ink-muted text-sm">
+								<Icon classNames="size-5" />
 								{item.label}
 							</span>
 							<span className="block font-bold">{item.value}</span>

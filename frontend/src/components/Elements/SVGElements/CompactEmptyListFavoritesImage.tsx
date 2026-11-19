@@ -1,14 +1,12 @@
-import React from 'react'
 import compactEmptyListFavoritesImageLight from '../../../assets/compact-empty-list-favorites-image-light.svg'
 
-type CompactEmptyListFavoritesImageProps = {
+interface CompactEmptyListFavoritesImageProps {
 	classNames?: string
 }
 
-const CompactEmptyListFavoritesImage: React.FC<CompactEmptyListFavoritesImageProps> = ({
+const CompactEmptyListFavoritesImage = ({
 	classNames = '',
-}) => {
-
+}: CompactEmptyListFavoritesImageProps) => {
 	return (
 		<img
 			src={compactEmptyListFavoritesImageLight}

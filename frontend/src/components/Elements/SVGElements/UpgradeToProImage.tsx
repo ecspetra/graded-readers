@@ -1,7 +1,7 @@
 import upgradeToProImageLight from '../../../assets/upgrade-to-pro-image-light.svg'
+import type { IconProps } from './types'
 
-const UpgradeToProImage = ({ classNames = '' }) => {
-
+const UpgradeToProImage = ({ classNames = '' }: IconProps) => {
 	return (
 		<img
 			src={upgradeToProImageLight}

@@ -1,9 +1,9 @@
-import { useAuth } from '../hooks/useAuth'
-import { type ModalName } from './modalNames'
+import type { useAuth } from '../hooks/useAuth'
+import { type PropslessModalName } from './modalNames'
 
 type AuthState = ReturnType<typeof useAuth>
 
-export type ModalGuard = (auth: AuthState) => ModalName | null
+export type ModalGuard = (auth: AuthState) => PropslessModalName | null
 
 export const compose =
 	(...guards: ModalGuard[]): ModalGuard =>
@@ -20,7 +20,6 @@ export const requireAuth: ModalGuard = (auth) => (!auth.user ? 'auth' : null)
 export const requireVerifiedEmail: ModalGuard = (auth) =>
 	!auth.isVerifiedUser ? 'verifyEmail' : null
 
-// Бесплатные конвертации закончились (оплаты пока нет)
 export const requireConversionsLeft: ModalGuard = (auth) =>
 	auth.isOutOfConversions ? 'outOfCredits' : null
 

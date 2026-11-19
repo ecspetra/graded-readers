@@ -7,8 +7,7 @@ interface ConversionsLeftNoteProps {
 	classNames?: string
 }
 
-// «Осталось N из 2 бесплатных конвертаций» под формой конвертации
-const ConversionsLeftNote: React.FC<ConversionsLeftNoteProps> = ({ classNames = '' }) => {
+const ConversionsLeftNote = ({ classNames = '' }: ConversionsLeftNoteProps) => {
 	const { isAccountLoaded, conversionsLeft, conversionsLimit } = useAuth()
 
 	if (!isAccountLoaded) return null

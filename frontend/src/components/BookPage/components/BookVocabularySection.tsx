@@ -9,7 +9,7 @@ import { useVocabularyMutations } from '../../Vocabulary/hooks/useVocabularyMuta
 
 const WORDS_PAGE_SIZE = 6
 
-const BookVocabularySection: React.FC = () => {
+const BookVocabularySection = () => {
 	const { bookId } = useParams<{ bookId: string }>()
 	const { words, isLoading } = useBookVocabulary(bookId)
 	const { removeWord: onRemove } = useVocabularyMutations()
@@ -17,10 +17,10 @@ const BookVocabularySection: React.FC = () => {
 
 	const isEmpty = !isLoading && words.length === 0
 	const wordsSaved = `${words.length} word${words.length === 1 ? '' : 's'} saved`
-	// У версии книги один язык, поэтому он указан один раз в шапке, а не в каждой строке
-	const listTotal = !words.length
-		? wordsSaved
-		: `${wordsSaved} · ${getLanguageName(words[0].language, [words[0].language])}`
+	const language = words[0]?.language
+	const listTotal = language
+		? `${wordsSaved} · ${getLanguageName(language, [language])}`
+		: wordsSaved
 	const hasMore = visibleCount < words.length
 	const nextCount = Math.min(WORDS_PAGE_SIZE, words.length - visibleCount)
 	const items = words.slice(0, visibleCount)

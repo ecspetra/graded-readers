@@ -30,16 +30,11 @@ const Tooltip = ({
 						side={side}
 						align={align}
 						sideOffset={sideOffset}
-						className={`bg-card z-20 rounded-lg px-3 py-2 text-sm card-shadow font-medium
-              animate-in fade-in zoom-in-95
-              data-[state=closed]:animate-out data-[state=closed]:fade-out
-              ${className}`}
+						className={`bg-card z-20 rounded-lg px-3 py-2 text-sm card-shadow font-medium ${className}`}
 					>
 						{content}
 
-						<TooltipPrimitive.Arrow
-							className={`fill-card`}
-						/>
+						<TooltipPrimitive.Arrow className={`fill-card`} />
 					</TooltipPrimitive.Content>
 				</TooltipPrimitive.Portal>
 			</TooltipPrimitive.Root>

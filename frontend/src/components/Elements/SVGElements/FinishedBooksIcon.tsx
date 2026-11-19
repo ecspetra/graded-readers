@@ -1,8 +1,12 @@
 import { useId } from 'react'
+import type { CSSProperties } from 'react'
+import type { IconProps } from './types'
 
-// Как FavoritesIcon: в кнопке с isButtonActivated контур сменяется градиентом
-// при наведении, а isFilledIcon закрашивает флажок градиентом постоянно
-const FinishedBooksIcon = ({ classNames = '', isFilledIcon = false }) => {
+interface FinishedBooksIconProps extends IconProps {
+	isFilledIcon?: boolean
+}
+
+const FinishedBooksIcon = ({ classNames = '', isFilledIcon = false }: FinishedBooksIconProps) => {
 	const gradientId = useId()
 
 	return (
@@ -11,7 +15,7 @@ const FinishedBooksIcon = ({ classNames = '', isFilledIcon = false }) => {
 			width={24}
 			height={24}
 			viewBox="0 0 24 24"
-			style={{ '--gradient': `url(#${gradientId})` } as React.CSSProperties}
+			style={{ '--gradient': `url(#${gradientId})` } as CSSProperties}
 			className={`gradient-icon ${isFilledIcon ? 'gradient-icon--filled' : ''} ${classNames}`}
 		>
 			<defs>

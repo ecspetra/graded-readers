@@ -1,10 +1,9 @@
 import { matchPath, useLocation } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
 
-const Footer: React.FC = () => {
+const Footer = () => {
 	const location = useLocation()
 
-	// В читалке и на странице сброса пароля футер не нужен
 	const isHidden =
 		Boolean(matchPath(ROUTES.RESET_PASSWORD, location.pathname)) ||
 		Boolean(matchPath(ROUTES.READER_PAGE, location.pathname))

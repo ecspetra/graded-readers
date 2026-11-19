@@ -1,5 +1,5 @@
 import * as Popover from '@radix-ui/react-popover'
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useReaderStore } from '../../../store/useReaderStore'
 import { useBookVocabulary } from '../../Vocabulary/hooks/useBookVocabulary'
@@ -8,10 +8,17 @@ import Button from '../Button/Button'
 import CloseIcon from '../SVGElements/CloseIcon'
 import EmptyVocabularyImage from '../SVGElements/EmptyVocabularyListImage'
 import VocabularyIcon from '../SVGElements/VocabularyIcon'
+import { useShallow } from 'zustand/react/shallow'
 
-const VocabularyBlock: React.FC = () => {
+const VocabularyBlock = () => {
 	const { bookId } = useParams<{ bookId: string }>()
-	const { isVocabularyOpen, openVocabulary, closeVocabulary } = useReaderStore()
+	const { isVocabularyOpen, openVocabulary, closeVocabulary } = useReaderStore(
+		useShallow((s) => ({
+			isVocabularyOpen: s.isVocabularyOpen,
+			openVocabulary: s.openVocabulary,
+			closeVocabulary: s.closeVocabulary,
+		})),
+	)
 	const { words: newWords, isLoading } = useBookVocabulary(bookId)
 	const { removeWord } = useVocabularyMutations()
 
@@ -19,7 +26,6 @@ const VocabularyBlock: React.FC = () => {
 	const listRef = useRef<HTMLDivElement | null>(null)
 	const [isScrollEnd, setIsScrollEnd] = useState(false)
 	const [isBadgeBumping, setIsBadgeBumping] = useState(false)
-	// null до первой загрузки: приход слов с сервера не считается добавлением
 	const prevWordsCountRef = useRef<number | null>(null)
 
 	useEffect(() => {
@@ -73,9 +79,7 @@ const VocabularyBlock: React.FC = () => {
 						data-[state=open]:animate-fadeIn`}
 				>
 					{/* Header */}
-					<div
-						className={`flex justify-between items-center px-4 py-3 border-b border-line`}
-					>
+					<div className={`flex justify-between items-center px-4 py-3 border-b border-line`}>
 						<span className="flex items-center gap-2 font-bold text-sm">
 							<VocabularyIcon classNames="size-4" />
 							Vocabulary ({newWords.length})

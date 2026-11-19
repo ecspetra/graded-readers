@@ -1,7 +1,7 @@
 import changePasswordImageLight from '../../../assets/change-password-image-light.svg'
+import type { IconProps } from './types'
 
-const ChangePasswordImage = ({ classNames = '' }) => {
-
+const ChangePasswordImage = ({ classNames = '' }: IconProps) => {
 	return (
 		<img
 			src={changePasswordImageLight}

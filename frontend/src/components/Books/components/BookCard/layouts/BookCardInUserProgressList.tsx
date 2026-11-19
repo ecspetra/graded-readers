@@ -1,4 +1,4 @@
-import React from 'react'
+import type { MouseEvent } from 'react'
 import { type BOOKS_LIST_LAYOUTS, type BookListItem } from '../../../../../types/book'
 import Button from '../../../../Elements/Button/Button'
 import ArrowIcon from '../../../../Elements/SVGElements/ArrowIcon'
@@ -16,20 +16,21 @@ interface BookCardInUserProgressListProps {
 interface BookCardInUserProgressListLayoutProps {
 	book: BookListItem
 	bookProgress: number
-	handleCardClick: (e: React.MouseEvent) => void
+	handleCardClick: (e: MouseEvent) => void
 	handleContinueReading: () => void
 }
 
-// Прогресс под автором: полоса, процент и переход в ридер. Остальная карточка та же, что в других списках
-const GridBookCardProgress: React.FC<{
+const GridBookCardProgress = ({
+	bookProgress,
+	handleContinueReading,
+}: {
 	bookProgress: number
 	handleContinueReading: () => void
-}> = ({ bookProgress = 0, handleContinueReading }) => {
+}) => {
 	const progressPercent = Math.round(bookProgress * 100)
 	const isStarted = progressPercent > 0
 
-	const handleClick = (e: React.MouseEvent) => {
-		// Кнопка внутри ссылки на страницу книги: ведём в ридер, а не на страницу книги
+	const handleClick = (e: MouseEvent) => {
 		e.preventDefault()
 		e.stopPropagation()
 		handleContinueReading()
@@ -54,12 +55,12 @@ const GridBookCardProgress: React.FC<{
 	)
 }
 
-const VerticalListBookCard: React.FC<BookCardInUserProgressListLayoutProps> = ({
+const VerticalListBookCard = ({
 	book,
 	bookProgress,
 	handleCardClick,
 	handleContinueReading,
-}) => (
+}: BookCardInUserProgressListLayoutProps) => (
 	<BookCardParts.Root
 		book={book}
 		onClick={handleCardClick}
@@ -71,7 +72,6 @@ const VerticalListBookCard: React.FC<BookCardInUserProgressListLayoutProps> = ({
 		<span className="w-full min-w-0">
 			<span className="flex justify-between items-start gap-3 sm:gap-4">
 				<span className="mb-3 sm:mb-4 w-full min-w-0">
-					{/* На узком экране бейдж уровня уходит под название, а не сжимает его */}
 					<span className="flex flex-wrap justify-start items-center gap-x-2 gap-y-1 w-full">
 						<BookCardParts.Title classNames="min-w-0" />
 						<BookCardParts.LevelBadge isShowBackground={false} />
@@ -95,11 +95,11 @@ const VerticalListBookCard: React.FC<BookCardInUserProgressListLayoutProps> = ({
 	</BookCardParts.Root>
 )
 
-const BookCardInUserProgressList: React.FC<BookCardInUserProgressListProps> = ({
+const BookCardInUserProgressList = ({
 	book,
-	layout = 'largeGrid',
+	layout,
 	isShowLevelBadge = false,
-}) => {
+}: BookCardInUserProgressListProps) => {
 	const { bookProgress, handleCardClick, handleContinueReading } =
 		useBookCardInUserProgressList(book)
 
@@ -117,7 +117,7 @@ const BookCardInUserProgressList: React.FC<BookCardInUserProgressListProps> = ({
 			return (
 				<BookCardInCompactGrid book={book} isShowLevelBadge={isShowLevelBadge}>
 					<BookCardParts.Progress
-						progress={bookProgress ?? 0}
+						progress={bookProgress}
 						variant="readingProgressInHeader"
 						classNames="block mt-2"
 						isStaticStyle

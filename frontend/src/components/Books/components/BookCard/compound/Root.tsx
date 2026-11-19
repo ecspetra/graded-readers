@@ -1,4 +1,4 @@
-import React from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ROUTE_PATHS } from '../../../../../constants/routes'
 import { type BookListItem } from '../../../../../types/book'
@@ -6,18 +6,18 @@ import { BookCardContext } from './BookCardContext'
 
 interface BookCardRootProps {
 	book: BookListItem
-	children: React.ReactNode
+	children: ReactNode
 	cardClassNames?: string
 	linkClassNames?: string
 	disableLink?: boolean
 	fromList?: string | null
-	onClick?: (e: React.MouseEvent) => void
+	onClick?: (e: MouseEvent) => void
 	isHorizontalCardLayout?: boolean
 	isUsePadding?: boolean
 	isUseTransition?: boolean
 }
 
-const BookCardRoot: React.FC<BookCardRootProps> = ({
+const BookCardRoot = ({
 	book,
 	children,
 	cardClassNames = '',
@@ -28,7 +28,7 @@ const BookCardRoot: React.FC<BookCardRootProps> = ({
 	isHorizontalCardLayout,
 	isUsePadding,
 	isUseTransition,
-}) => {
+}: BookCardRootProps) => {
 	const cardLayout = isHorizontalCardLayout ? 'justify-between items-center gap-4' : 'flex-col'
 	const cardPadding = isUsePadding && 'p-2'
 	const cardTransition = isUseTransition && 'duration-300 cursor-pointer'

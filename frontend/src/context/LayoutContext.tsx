@@ -1,7 +1,7 @@
-import React, { createContext, useContext, useState } from 'react'
+import type { ReactNode } from 'react'
+import { createContext, useContext, useState } from 'react'
 
 interface LayoutContextProps {
-	// Ширина сайдбара на десктопе; на мобильных сайдбар выезжает поверх страницы
 	sidebarWidth: number
 	setSidebarWidth: (width: number) => void
 	isMobileMenuOpen: boolean
@@ -10,7 +10,7 @@ interface LayoutContextProps {
 
 const LayoutContext = createContext<LayoutContextProps | undefined>(undefined)
 
-export const LayoutProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const LayoutProvider = ({ children }: { children: ReactNode }) => {
 	const [sidebarWidth, setSidebarWidth] = useState(300)
 	const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
@@ -23,7 +23,7 @@ export const LayoutProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 	)
 }
 
-// eslint-disable-next-line react-refresh/only-export-components -- хук живёт рядом со своим провайдером
+// eslint-disable-next-line react-refresh/only-export-components
 export const useLayoutContext = () => {
 	const ctx = useContext(LayoutContext)
 	if (!ctx) throw new Error('useLayoutContext must be used inside LayoutProvider')

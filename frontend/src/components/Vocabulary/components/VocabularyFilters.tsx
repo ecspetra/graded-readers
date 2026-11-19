@@ -1,11 +1,13 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { getAllVocabularyApi } from '../../../api/vocabulary'
 import { useToastApi } from '../../../api/toast-api'
 import { downloadVocabularyCsv } from '../../../handlers/exportVocabulary'
 import Button from '../../Elements/Button/Button'
 import LanguageSelect from '../../Elements/LanguageSelect/LanguageSelect'
 import SelectField from '../../Elements/SelectField/SelectField'
-import StatisticsItem from '../../Elements/StatisticsItem/StatisticsItem'
+import StatisticsItem, {
+	type StatisticsItemData,
+} from '../../Elements/StatisticsItem/StatisticsItem'
 import BooksFinishedIcon from '../../Elements/SVGElements/BooksFinishedIcon'
 import DownloadIcon from '../../Elements/SVGElements/DownloadIcon'
 import EarthIcon from '../../Elements/SVGElements/EarthIcon'
@@ -24,13 +26,12 @@ interface VocabularyFiltersProps {
 	value: VocabularyListFiltersState
 	onChange: (next: VocabularyListFiltersState) => void
 	stats: VocabularyStats
-	// Сколько слов подходит под фильтры; null — список ещё грузится
 	total: number | null
 	layout: VocabularyListLayout
 	onLayoutChange: (layout: VocabularyListLayout) => void
 }
 
-const STATS_CONFIG = (stats: VocabularyStats) => [
+const getVocabularyStatistics = (stats: VocabularyStats): StatisticsItemData[] => [
 	{
 		title: 'Saved Words',
 		iconColor: 'var(--palette-sunset-glow)',
@@ -57,14 +58,14 @@ const STATS_CONFIG = (stats: VocabularyStats) => [
 	},
 ]
 
-const VocabularyFilters: React.FC<VocabularyFiltersProps> = ({
+const VocabularyFilters = ({
 	value,
 	onChange,
 	stats,
 	total,
 	layout,
 	onLayoutChange,
-}) => {
+}: VocabularyFiltersProps) => {
 	const { bookOptions, languages } = useVocabularyFilterOptions()
 
 	const set = <K extends keyof VocabularyListFiltersState>(
@@ -103,7 +104,7 @@ const VocabularyFilters: React.FC<VocabularyFiltersProps> = ({
 					buttonIcon={<DownloadIcon />}
 					isDisabled={stats.totalWords === 0}
 					isLoading={isExporting}
-					onClick={handleExport}
+					onClick={() => void handleExport()}
 					classNames="flex-none"
 				>
 					Export Vocabulary
@@ -111,11 +112,9 @@ const VocabularyFilters: React.FC<VocabularyFiltersProps> = ({
 			</div>
 
 			{stats.totalWords > 0 && (
-				// Три колонки или одна, без раскладки 2 + 1. Считается по ширине блока
-				// (container query), а не экрана: рядом сайдбар
 				<div className="@container mb-8">
 					<div className="items-start gap-6 grid grid-cols-1 @min-[708px]:grid-cols-3">
-						{STATS_CONFIG(stats).map((item) => (
+						{getVocabularyStatistics(stats).map((item) => (
 							<StatisticsItem key={item.title} item={item} />
 						))}
 					</div>

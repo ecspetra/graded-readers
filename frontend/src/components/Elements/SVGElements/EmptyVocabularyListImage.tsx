@@ -5,7 +5,6 @@ interface EmptyVocabularyListImageProps {
 }
 
 const EmptyVocabularyListImage = ({ classNames = '' }: EmptyVocabularyListImageProps) => {
-
 	return (
 		<img
 			src={emptyVocabularyListImageLight}

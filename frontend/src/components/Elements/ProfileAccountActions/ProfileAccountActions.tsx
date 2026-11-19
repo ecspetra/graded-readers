@@ -1,4 +1,4 @@
-import { type JSX } from 'react'
+import type { JSX } from 'react'
 import ChevronIcon from '../SVGElements/ChevronIcon'
 import DeleteIcon from '../SVGElements/DeleteIcon'
 import PasswordIcon from '../SVGElements/PasswordIcon'
@@ -10,7 +10,7 @@ interface AccountActionRowProps {
 	onClick: () => void
 }
 
-const AccountActionRow: React.FC<AccountActionRowProps> = ({ icon, label, onClick }) => (
+const AccountActionRow = ({ icon, label, onClick }: AccountActionRowProps) => (
 	<button
 		onClick={onClick}
 		className={`flex items-center gap-3 px-4 py-3 w-full text-left text-ink-muted hover:bg-subtle duration-300`}
@@ -27,11 +27,11 @@ interface ProfileAccountActionsProps {
 	onDeleteAccount: () => void
 }
 
-const ProfileAccountActions: React.FC<ProfileAccountActionsProps> = ({
+const ProfileAccountActions = ({
 	onChangePassword,
 	onSignOut,
 	onDeleteAccount,
-}) => {
+}: ProfileAccountActionsProps) => {
 	return (
 		<div className="card-border rounded-2xl overflow-hidden">
 			<AccountActionRow

@@ -1,24 +1,24 @@
 import { useQueryClient } from '@tanstack/react-query'
-import React from 'react'
 import emptyBookImage from '../../../../../assets/empty-book-image.svg'
 import { useBookConversionProgress } from '../../../../../hooks/useBookConversionProgress'
 import { type BookListItem } from '../../../../../types/book'
 import LogoAnimatedIcon from '../../../../Elements/SVGElements/LogoAnimatedIcon/LogoAnimatedIcon'
 import BookCardParts from '../compound/BookCardParts'
+import { bookQueryKeys } from '../../../../../api/queryKeys'
 
 interface BookCardInConversionProcessProps {
 	book: BookListItem
 	isShowLevelBadge?: boolean
 }
 
-const BookCardInConversionProcess: React.FC<BookCardInConversionProcessProps> = ({
+const BookCardInConversionProcess = ({
 	book,
 	isShowLevelBadge = false,
-}) => {
+}: BookCardInConversionProcessProps) => {
 	const queryClient = useQueryClient()
 
 	const { displayedProgress } = useBookConversionProgress(book.id, undefined, {
-		onDone: () => queryClient.invalidateQueries({ queryKey: ['books'] }),
+		onDone: () => void queryClient.invalidateQueries({ queryKey: bookQueryKeys.lists }),
 	})
 
 	return (

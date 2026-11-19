@@ -19,7 +19,7 @@ const schema = Yup.object({
 	lastName: Yup.string().required('This field is required'),
 })
 
-const EditProfileForm: React.FC<EditProfileFormProps> = ({ initialValues, onSubmit, onCancel }) => {
+const EditProfileForm = ({ initialValues, onSubmit, onCancel }: EditProfileFormProps) => {
 	const [formMessage, setFormMessage] = useState<FormMessageTypes | null>(null)
 
 	const handleSubmit = async (values: EditProfileFormValues) => {

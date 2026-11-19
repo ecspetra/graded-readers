@@ -34,9 +34,7 @@ const NotificationsPopover = () => {
 					className={`z-30 w-80 max-w-[calc(100vw-1rem)] mt-4 rounded-2xl card overflow-hidden
 						data-[state=open]:animate-fadeIn`}
 				>
-					<div
-						className={`flex justify-between items-center px-4 py-3 border-b border-line`}
-					>
+					<div className={`flex justify-between items-center px-4 py-3 border-b border-line`}>
 						<span className="font-bold text-sm">Notifications</span>
 						{unreadCount > 0 && (
 							<button
@@ -56,9 +54,7 @@ const NotificationsPopover = () => {
 						) : notifications.length === 0 ? (
 							<div className="flex flex-col justify-center items-center gap-2 px-4 py-10">
 								<EmptyNotificationsImage />
-								<p className="font-medium text-ink-muted text-base">
-									No notifications yet
-								</p>
+								<p className="font-medium text-ink-muted text-base">No notifications yet</p>
 							</div>
 						) : (
 							<div className="p-2">

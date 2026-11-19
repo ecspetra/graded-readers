@@ -29,7 +29,7 @@ const schema = Yup.object({
 		.required('This field is required'),
 })
 
-const ChangePasswordForm: React.FC<ChangePasswordFormProps> = ({ onSubmit, onCancel }) => {
+const ChangePasswordForm = ({ onSubmit, onCancel }: ChangePasswordFormProps) => {
 	const [formMessage, setFormMessage] = useState<FormMessageTypes | null>(null)
 
 	const handleSubmit = async (values: ChangePasswordFormValues) => {

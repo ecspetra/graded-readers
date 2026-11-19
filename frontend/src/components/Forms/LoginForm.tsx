@@ -18,12 +18,12 @@ interface LoginFormProps {
 	isShowTitle?: boolean
 }
 
-const LoginForm: React.FC<LoginFormProps> = ({
+const LoginForm = ({
 	onSubmit,
-	toggleForm = () => {},
-	forgotPassword = () => {},
+	toggleForm,
+	forgotPassword,
 	isShowTitle = true,
-}) => {
+}: LoginFormProps) => {
 	const [formMessage, setFormMessage] = useState<FormMessageTypes | null>(null)
 	const [isLoading, setIsLoading] = useState<boolean>(false)
 	const initialValues: LoginFormValues = { email: '', password: '' }

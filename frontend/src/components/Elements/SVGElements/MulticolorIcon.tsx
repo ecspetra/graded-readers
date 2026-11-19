@@ -1,4 +1,5 @@
-import React, { type JSX } from 'react'
+import { cloneElement } from 'react'
+import type { JSX } from 'react'
 
 interface MulticolorIconProps {
 	backgroundColor?: string
@@ -8,13 +9,13 @@ interface MulticolorIconProps {
 	classNames?: string
 }
 
-const MulticolorIcon: React.FC<MulticolorIconProps> = ({
+const MulticolorIcon = ({
 	backgroundColor = 'bg-raised',
 	iconColor = 'var(--accent)',
 	icon,
 	iconSize = 'small',
 	classNames = '',
-}) => {
+}: MulticolorIconProps) => {
 	const blockSize = iconSize === 'small' ? 'size-12' : 'size-16'
 	const svgSize = iconSize === 'small' ? 'size-8' : 'size-12'
 
@@ -22,7 +23,7 @@ const MulticolorIcon: React.FC<MulticolorIconProps> = ({
 		<span
 			className={`${backgroundColor} ${blockSize} ${iconSize === 'small' && 'card-shadow'} flex flex-none justify-center items-center rounded-xl ${classNames}`}
 		>
-			{React.cloneElement(icon, {
+			{cloneElement(icon, {
 				color: iconColor,
 				classNames: svgSize,
 			})}

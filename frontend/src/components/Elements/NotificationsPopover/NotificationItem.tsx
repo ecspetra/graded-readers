@@ -26,7 +26,7 @@ interface NotificationItemProps {
 	onRead: (id: string) => void
 }
 
-const NotificationItem: React.FC<NotificationItemProps> = ({ notification, onRead }) => {
+const NotificationItem = ({ notification, onRead }: NotificationItemProps) => {
 	const { id, type, title, message, isRead, createdAt } = notification
 
 	return (
@@ -42,14 +42,10 @@ const NotificationItem: React.FC<NotificationItemProps> = ({ notification, onRea
 			<span className="flex-1 min-w-0">
 				<span className="flex justify-between items-start gap-2">
 					<span className="font-semibold text-sm leading-tight">{title}</span>
-					{!isRead && (
-						<span className="flex-none bg-accent mt-1 rounded-full size-2" />
-					)}
+					{!isRead && <span className="flex-none bg-accent mt-1 rounded-full size-2" />}
 				</span>
 				{message && (
-					<span className="block mt-0.5 text-ink-muted text-xs leading-snug">
-						{message}
-					</span>
+					<span className="block mt-0.5 text-ink-muted text-xs leading-snug">{message}</span>
 				)}
 				<span className="block mt-1 text-ink-muted text-xs">{timeAgo(createdAt)}</span>
 			</span>

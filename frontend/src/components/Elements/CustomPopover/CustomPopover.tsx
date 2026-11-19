@@ -1,5 +1,5 @@
 import * as Popover from '@radix-ui/react-popover'
-import { type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 interface PopoverProps {
 	trigger: ReactNode
@@ -10,14 +10,14 @@ interface PopoverProps {
 	contentClassName?: string
 }
 
-const CustomPopover: React.FC<PopoverProps> = ({
+const CustomPopover = ({
 	trigger,
 	content,
 	side = 'bottom',
 	align = 'center',
 	sideOffset = 8,
 	contentClassName = '',
-}) => {
+}: PopoverProps) => {
 	return (
 		<Popover.Root>
 			<Popover.Trigger asChild>{trigger}</Popover.Trigger>

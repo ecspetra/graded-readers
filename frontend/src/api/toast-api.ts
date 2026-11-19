@@ -1,6 +1,6 @@
 import { useToast } from '../hooks/useToast'
 
-type ToastPayload = {
+interface ToastPayload {
 	title?: string
 	description: string
 }

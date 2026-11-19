@@ -1,4 +1,4 @@
-import { type JSX } from 'react'
+import type { JSX } from 'react'
 import { Navigate } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
 import { useAuth } from '../../hooks/useAuth'
@@ -8,7 +8,7 @@ interface ProtectedVerifiedRouteProps {
 	children: JSX.Element
 }
 
-const ProtectedVerifiedRoute: React.FC<ProtectedVerifiedRouteProps> = ({ children }) => {
+const ProtectedVerifiedRoute = ({ children }: ProtectedVerifiedRouteProps) => {
 	const { user, isVerifiedUser, isLoading } = useAuth()
 
 	if (isLoading)

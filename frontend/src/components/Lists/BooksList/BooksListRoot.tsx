@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useBooksQuery } from '../../../hooks/useBooksQuery'
 import { useExpandableList } from '../../../hooks/useExpandableList'
 import { type BOOKS_LIST_LAYOUTS, type BOOKS_LIST_TYPES } from '../../../types/book'
@@ -6,19 +7,19 @@ import { BooksListContext } from './context'
 
 interface BooksListRootProps {
 	listType: BOOKS_LIST_TYPES
-	children: React.ReactNode
+	children: ReactNode
 	layout?: BOOKS_LIST_LAYOUTS
 	booksToRenderCount?: number
 	classNames?: string
 }
 
-const BooksListRoot: React.FC<BooksListRootProps> = ({
+const BooksListRoot = ({
 	listType,
 	children,
 	layout = 'largeGrid',
 	booksToRenderCount,
 	classNames = '',
-}) => {
+}: BooksListRootProps) => {
 	const { filters, setFilters, isFiltered } = useBooksListFilters()
 
 	const { books, total, isLoading, isError, hasNextPage, loadMore } = useBooksQuery({
@@ -35,7 +36,6 @@ const BooksListRoot: React.FC<BooksListRootProps> = ({
 	const isInitialLoading = isLoading && books.length === 0
 	const isEmpty = !isLoading && books.length === 0
 
-
 	return (
 		<BooksListContext.Provider
 			value={{
@@ -51,7 +51,7 @@ const BooksListRoot: React.FC<BooksListRootProps> = ({
 				isFiltered,
 				canExpand,
 				expand,
-				hasNextPage: Boolean(hasNextPage),
+				hasNextPage,
 				loadMore,
 				filters,
 				setFilters,

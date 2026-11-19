@@ -5,19 +5,19 @@ import { useAuth } from './useAuth'
 
 export const useGuardedAction = () => {
 	const auth = useAuth()
-	const openModalRaw = useModalStore((state) => state.openModal)
+	const openPropslessModal = useModalStore((state) => state.openPropslessModal)
 
 	return useCallback(
-		(guard: ModalGuard, action: () => void) => {
+		(guard: ModalGuard, action: () => void | Promise<void>) => {
 			const substitute = guard(auth)
 
 			if (substitute) {
-				openModalRaw(substitute, {})
+				openPropslessModal(substitute)
 				return
 			}
 
-			action()
+			void action()
 		},
-		[auth, openModalRaw],
+		[auth, openPropslessModal],
 	)
 }

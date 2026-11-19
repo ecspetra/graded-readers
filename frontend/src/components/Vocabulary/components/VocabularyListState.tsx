@@ -1,4 +1,4 @@
-import React from 'react'
+import type { ReactNode } from 'react'
 import { getVocabularyEmptyConfig } from '../../Books/model/emptyListsConfig'
 import VocabularyIcon from '../../Elements/SVGElements/VocabularyIcon'
 import ListState, { type ListVariant } from '../../Lists/ListState/ListState'
@@ -8,13 +8,13 @@ interface VocabularyListStateProps {
 	isLoading: boolean
 	isEmpty: boolean
 	isFiltered: boolean
-	children: React.ReactNode
+	children: ReactNode
 	listTotal: string
 	classNames?: string
 	variant?: ListVariant
 }
 
-const VocabularyListState: React.FC<VocabularyListStateProps> = ({
+const VocabularyListState = ({
 	isLoading,
 	isEmpty,
 	isFiltered,
@@ -22,14 +22,14 @@ const VocabularyListState: React.FC<VocabularyListStateProps> = ({
 	listTotal,
 	classNames = '',
 	variant,
-}) => {
+}: VocabularyListStateProps) => {
 	const emptyConfig = getVocabularyEmptyConfig(isFiltered)
 
 	return (
 		<div className={`flex flex-col flex-1 h-full ${classNames}`}>
 			{variant === 'card' && (
 				<span className="flex justify-between items-center gap-2 mb-4">
-					<span className="flex justify-start items-center gap-2">
+					<span className="flex items-center gap-2">
 						<VocabularyIcon classNames="size-5" />
 						<Title titleType="h5">Saved Vocabulary</Title>
 					</span>

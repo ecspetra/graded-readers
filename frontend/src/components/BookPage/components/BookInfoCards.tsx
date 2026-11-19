@@ -11,7 +11,7 @@ const formatReadingTime = (minutes: number | null): string => {
 	return rest ? `${hours} h ${rest} min` : `${hours} h`
 }
 
-const BookInfoCards: React.FC = () => {
+const BookInfoCards = () => {
 	const book = useBookPageContext()
 
 	const cards = [
@@ -39,7 +39,7 @@ const BookInfoCards: React.FC = () => {
 		<div className="flex sm:flex-row flex-col justify-between items-stretch gap-4 mb-12">
 			{cards.map(({ label, icon, content }) => (
 				<div key={label} className="flex flex-col p-6 w-full sm:max-w-[calc(100%/2)] card">
-					<div className="flex justify-start items-center mb-6">
+					<div className="flex items-center mb-6">
 						{icon}
 						<span className="block font-extrabold text-ink-muted text-xs uppercase tracking-wider">
 							{label}

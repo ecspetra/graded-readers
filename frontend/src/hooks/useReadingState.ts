@@ -2,9 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { updateReadingStateApi } from '../api/books'
 import { useToastApi } from '../api/toast-api'
 import { type ReadingStateUpdate } from '../types/book'
-import { ACCOUNT_QUERY_KEY } from './useAuth'
+import { authQueryKeys, bookQueryKeys } from '../api/queryKeys'
 
-// Избранное, «прочитано» и прогресс книги для текущего пользователя (PATCH reading-state)
 export const useReadingState = () => {
 	const queryClient = useQueryClient()
 	const { toast } = useToastApi()
@@ -13,9 +12,11 @@ export const useReadingState = () => {
 		mutationFn: ({ bookId, update }: { bookId: string; update: ReadingStateUpdate }) =>
 			updateReadingStateApi(bookId, update),
 		onSuccess: (_state, { bookId, update }) => {
-			queryClient.invalidateQueries({ queryKey: ['books'] })
-			queryClient.invalidateQueries({ queryKey: ['book', bookId] })
-			if ('isFinished' in update) queryClient.invalidateQueries({ queryKey: ACCOUNT_QUERY_KEY })
+			void queryClient.invalidateQueries({ queryKey: bookQueryKeys.lists })
+			void queryClient.invalidateQueries({ queryKey: bookQueryKeys.detail(bookId) })
+			if ('isFinished' in update) {
+				void queryClient.invalidateQueries({ queryKey: authQueryKeys.account })
+			}
 		},
 		onError: () => toast.error('Could not save the change. Please try again.'),
 	})

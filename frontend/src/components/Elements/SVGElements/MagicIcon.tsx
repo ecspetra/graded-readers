@@ -1,4 +1,13 @@
 import { useId } from 'react'
+import type { IconProps } from './types'
+
+interface MagicIconProps extends IconProps {
+	isFilled?: boolean
+	useGradient?: boolean
+	gradientColorOne?: string
+	gradientColorTwo?: string
+	gradientColorThree?: string
+}
 
 const MagicIcon = ({
 	color = 'currentColor',
@@ -8,7 +17,7 @@ const MagicIcon = ({
 	gradientColorTwo = 'var(--accent)',
 	gradientColorThree = 'var(--palette-sunset-glow)',
 	classNames = '',
-}) => {
+}: MagicIconProps) => {
 	const id = useId()
 	const gradientId = `magicGradient-${id}`
 

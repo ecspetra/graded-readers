@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react'
 
-// Совпадает с брейкпоинтом lg в Tailwind: шире — сайдбар сбоку, уже — выезжающее меню
 const DESKTOP_QUERY = '(min-width: 1024px)'
 
 const subscribe = (onChange: () => void) => {

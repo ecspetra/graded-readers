@@ -9,13 +9,13 @@ interface OutOfCreditsModalProps {
 	onClose: () => void
 }
 
-const OutOfCreditsModal: React.FC<OutOfCreditsModalProps> = ({ onClose }) => {
+const OutOfCreditsModal = ({ onClose }: OutOfCreditsModalProps) => {
 	const navigate = useNavigate()
 	const { conversionsLimit } = useAuth()
 
 	const handleLearnMore = () => {
 		onClose()
-		navigate(ROUTES.CONVERSIONS)
+		void navigate(ROUTES.CONVERSIONS)
 	}
 
 	return (

@@ -1,21 +1,9 @@
 @import 'tailwindcss';
 
-/*
- * Цвета в три слоя:
- * 1. Палитра (--palette-*) — сырые цвета. Темы их не меняют, компоненты напрямую их не берут.
- * 2. Роли (--surface-*, --ink, --line, --accent…) — что цвет значит в интерфейсе.
- *    Тёмная тема в будущем переопределит только этот слой: [data-theme='dark'] { --surface-card: …; }
- * 3. @theme inline — мост в Tailwind: роли становятся утилитами bg-card, text-ink-muted, border-line.
- *
- * Прозрачность — модификатором утилиты (bg-accent/10), в CSS — color-mix():
- * color-mix(in oklab, var(--accent) 10%, transparent).
- */
-
 @theme inline {
 	--font-basic: 'Manrope', sans-serif;
 	--font-headline: 'Fustat', sans-serif;
 
-	/* Роли интерфейса — меняются вместе с темой */
 	--color-page: var(--surface-page);
 	--color-card: var(--surface-card);
 	--color-subtle: var(--surface-subtle);
@@ -31,13 +19,11 @@
 	--color-accent: var(--accent);
 	--color-success: var(--success);
 	--color-danger: var(--danger);
-	/* Лавандовые подложки лендинга */
 	--color-tint: var(--surface-tint);
 	--color-tint-strong: var(--surface-tint-strong);
 	--color-skeleton: var(--skeleton);
 	--color-skeleton-strong: var(--skeleton-strong);
 	--color-line-tint: var(--line-tint);
-	/* Подложка сохранённого слова: градиент бренда, заранее смешанный с фоном карточки (непрозрачный) */
 	--color-word-backdrop-from: var(--word-backdrop-from);
 	--color-word-backdrop-via: var(--word-backdrop-via);
 	--color-word-backdrop-to: var(--word-backdrop-to);
@@ -45,7 +31,6 @@
 	--shadow-card: var(--elevation-card);
 	--shadow-panel: var(--elevation-panel);
 
-	/* Бренд и декор — от темы не зависят (градиент, свечения, иллюстрации) */
 	--color-light-blue: var(--palette-light-blue);
 	--color-royal-lilac: var(--palette-royal-lilac);
 	--color-blush-pink: var(--palette-blush-pink);
@@ -72,7 +57,6 @@
 	--color-deep-blue: var(--palette-deep-blue);
 	--color-rosewood: var(--palette-rosewood);
 
-	/* Токены сохранённого варианта (шапка списка книг): утилиты bg-tr-ink, text-tr-soft и т.д. */
 	--font-trail: 'Geist', 'Manrope', sans-serif;
 	--color-tr-ground: var(--tr-ground);
 	--color-tr-ink: var(--tr-ink);
@@ -88,14 +72,8 @@
 	--color-tr-level-c: var(--tr-level-c);
 }
 
-/* Вариант для редких исключений тёмной темы (dark:shadow-none). Основной механизм — роли выше */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-/*
- * Фокус: одно фирменное фиолетовое кольцо для всех интерактивных элементов.
- * Компоненты не задают свой фокус; если сам элемент скрыт (чекбокс, поле
- * внутри обёртки), кольцо рисует видимая обёртка с классом .focus-ring-within.
- */
 @layer base {
 	:root {
 		--focus-ring-color: var(--accent);
@@ -108,7 +86,6 @@
 		outline-offset: var(--focus-ring-offset);
 	}
 
-	/* Контейнеры, которые получают фокус программно (модалки, поповеры), — не интерактивные элементы */
 	[role='dialog']:focus-visible,
 	[role='menu']:focus-visible {
 		outline: none;
@@ -126,7 +103,6 @@
 	}
 }
 
-/* Tailwind v4 красит border в currentColor; в v3 был gray-200 — возвращаем, как было */
 @layer base {
 	*,
 	::after,
@@ -146,7 +122,6 @@
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 
-	/* 1. Палитра */
 	--palette-white: #ffffff;
 	--palette-card-white: #f8f8f8;
 	--palette-light-gray: #f2f2f2;
@@ -186,7 +161,6 @@
 	--palette-lavender-200: #e8e6f0;
 	--palette-lavender-250: #e0dcf0;
 
-	/* 2. Роли. Тёмная тема переопределяет только их */
 	--surface-page: var(--palette-white);
 	--surface-card: var(--palette-card-white);
 	--surface-subtle: var(--palette-light-gray);
@@ -196,7 +170,6 @@
 	--on-solid: var(--palette-white);
 	--ink: var(--palette-dark-navy);
 	--ink-muted: var(--palette-slate-blue);
-	/* Вторичный текст для длинных строк (цитаты, описания): slate blue для них слишком бледный */
 	--ink-soft: var(--palette-slate-ink);
 	--line: var(--palette-mist-gray);
 	--line-strong: var(--palette-pale-gray);
@@ -215,13 +188,8 @@
 	--elevation-card: 0 4px 8px color-mix(in oklab, var(--palette-slate-blue) 15%, transparent);
 	--elevation-panel: 0px 14px 30px color-mix(in oklab, var(--palette-slate-blue) 10%, transparent);
 
-
 	--z-sticky: 200;
 
-	/*
-	 * Новый мир: белая основа, чернильно-баклажановый текст, один «маркерный» лиловый,
-	 * уровни CEFR по группам A / B / C как сложность тропы.
-	 */
 	--tr-ground: #ffffff;
 	--tr-ink: #1b1622;
 	--tr-soft: #5c5568;
@@ -302,7 +270,6 @@ button {
 	border: 1px solid var(--line);
 }
 
-/* В исходнике .card собирался через SCSS @extend .card-bg-color, .card-shadow, .card-border */
 .card {
 	background-color: var(--surface-card);
 	box-shadow: var(--elevation-card);
@@ -318,8 +285,16 @@ button {
 
 	&.card--reading-settings {
 		background-image:
-			radial-gradient(at 80% -20%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 50%),
-			radial-gradient(at -20% 30%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 50%);
+			radial-gradient(
+				at 80% -20%,
+				color-mix(in oklab, var(--accent) 10%, transparent),
+				transparent 50%
+			),
+			radial-gradient(
+				at -20% 30%,
+				color-mix(in oklab, var(--accent) 10%, transparent),
+				transparent 50%
+			);
 	}
 }
 
@@ -346,7 +321,6 @@ input {
 	border: 1px solid var(--line-strong);
 }
 
-/* Анимации (бывший assets/scss/_animations.scss) */
 @property --gradient-angle {
 	syntax: '<angle>';
 	initial-value: 90deg;
@@ -463,7 +437,6 @@ input {
 	animation: badgeBump 0.4s ease-out;
 }
 
-/* Градиенты (бывший assets/scss/_gradients.scss) */
 .upgrade-to-pro-border {
 	background-image: linear-gradient(
 		var(--gradient-angle),

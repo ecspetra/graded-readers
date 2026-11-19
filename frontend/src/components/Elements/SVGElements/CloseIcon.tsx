@@ -1,4 +1,10 @@
-const CloseIcon = ({ onClick = () => {}, color = 'currentColor', classNames = '' }) => (
+import type { IconProps } from './types'
+
+interface CloseIconProps extends IconProps {
+	onClick?: () => void
+}
+
+const CloseIcon = ({ onClick, color = 'currentColor', classNames = '' }: CloseIconProps) => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
 		width={800}

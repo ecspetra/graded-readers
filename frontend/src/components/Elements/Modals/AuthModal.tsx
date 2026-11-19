@@ -11,7 +11,7 @@ interface AuthModalProps {
 	onClose: () => void
 }
 
-const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
+const AuthModal = ({ onClose }: AuthModalProps) => {
 	const { user } = useAuth()
 	const pendingModal = useModalStore((state) => state.pendingModal)
 	const setPendingModal = useModalStore((state) => state.setPendingModal)
@@ -23,7 +23,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
 	useEffect(() => {
 		if (!user || !pendingModal) return
 		setPendingModal(null)
-		openModal(pendingModal.name as never, pendingModal.props as never)
+		openModal(pendingModal.name, pendingModal.props)
 	}, [user, pendingModal, setPendingModal, openModal])
 
 	return (

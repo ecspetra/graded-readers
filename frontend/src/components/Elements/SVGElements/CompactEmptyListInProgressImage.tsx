@@ -1,14 +1,12 @@
-import React from 'react'
 import compactEmptyListInProgressLight from '../../../assets/compact-empty-list-in-progress-image-light.svg'
 
-type CompactEmptyListInProgressImageProps = {
+interface CompactEmptyListInProgressImageProps {
 	classNames?: string
 }
 
-const CompactEmptyListInProgressImage: React.FC<CompactEmptyListInProgressImageProps> = ({
+const CompactEmptyListInProgressImage = ({
 	classNames = '',
-}) => {
-
+}: CompactEmptyListInProgressImageProps) => {
 	return (
 		<img
 			src={compactEmptyListInProgressLight}

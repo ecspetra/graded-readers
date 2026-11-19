@@ -1,4 +1,4 @@
-import { type BOOKS_LIST_LAYOUTS, type BOOKS_LIST_TYPES, BOOKS_LISTS } from '../../../types/book'
+import type { BOOKS_LIST_LAYOUTS, BOOKS_LIST_TYPES } from '../../../types/book'
 import BooksList from '../BooksList/BooksList'
 
 interface LargeGridBooksListProps {
@@ -7,11 +7,11 @@ interface LargeGridBooksListProps {
 	layout?: BOOKS_LIST_LAYOUTS
 }
 
-const LargeGridBooksList: React.FC<LargeGridBooksListProps> = ({
-	listType = BOOKS_LISTS.public_library.value,
+const LargeGridBooksList = ({
+	listType,
 	isShowFilters = false,
 	layout = 'largeGrid',
-}) => (
+}: LargeGridBooksListProps) => (
 	<BooksList.Root listType={listType} layout={layout}>
 		{isShowFilters && <BooksList.Filters />}
 		<BooksList.State>

@@ -1,10 +1,11 @@
 import * as RovingFocus from '@radix-ui/react-roving-focus'
 import { useState } from 'react'
+import type { SubmitEvent } from 'react'
 import Button from '../Button/Button'
 import CustomPopover from '../CustomPopover/CustomPopover'
 import ChevronIcon from '../SVGElements/ChevronIcon'
 
-type PaginationProps = {
+interface PaginationProps {
 	current: number
 	total: number
 	onChange: (page: number) => void
@@ -15,7 +16,7 @@ const Pagination = ({ current, total, onChange }: PaginationProps) => {
 	const isLast = current === total
 	const [jumpValue, setJumpValue] = useState(String(current))
 
-	const handleJumpSubmit = (e: React.FormEvent) => {
+	const handleJumpSubmit = (e: SubmitEvent<HTMLFormElement>) => {
 		e.preventDefault()
 		const page = Number(jumpValue)
 		if (Number.isInteger(page) && page >= 1 && page <= total) {

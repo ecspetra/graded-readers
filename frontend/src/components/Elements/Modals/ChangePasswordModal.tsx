@@ -8,7 +8,7 @@ interface ChangePasswordModalProps {
 	onSubmit: (values: ChangePasswordFormValues) => Promise<void>
 }
 
-const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ onClose, onSubmit }) => {
+const ChangePasswordModal = ({ onClose, onSubmit }: ChangePasswordModalProps) => {
 	const handleSubmit = async (values: ChangePasswordFormValues) => {
 		await onSubmit(values)
 		onClose()

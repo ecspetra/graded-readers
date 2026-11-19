@@ -8,8 +8,7 @@ import { useBooksListContext } from './context'
 
 const EMPTY_FILTERS: BooksListFiltersState = { language: '', level: '', genre: '', search: '' }
 
-// Теги выбранных фильтров под селектами: каждый можно снять по отдельности или все сразу
-const BooksListActiveFilters: React.FC = () => {
+const BooksListActiveFilters = () => {
 	const { filters, setFilters, isFiltered } = useBooksListContext()
 
 	if (!isFiltered) return null

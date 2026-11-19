@@ -1,4 +1,5 @@
-import React, { type JSX } from 'react'
+import { cloneElement } from 'react'
+import type { JSX } from 'react'
 
 interface MonocolorIconProps {
 	backgroundColor?: string
@@ -8,13 +9,13 @@ interface MonocolorIconProps {
 	classNames?: string
 }
 
-const MonocolorIcon: React.FC<MonocolorIconProps> = ({
+const MonocolorIcon = ({
 	backgroundColor = 'bg-accent/10',
 	iconColor = 'var(--accent)',
 	icon,
 	iconSize = 'small',
 	classNames = '',
-}) => {
+}: MonocolorIconProps) => {
 	const blockSize = iconSize === 'small' ? 'size-9' : 'size-16'
 	const svgSize = iconSize === 'small' ? 'size-7' : 'size-12'
 
@@ -22,7 +23,7 @@ const MonocolorIcon: React.FC<MonocolorIconProps> = ({
 		<span
 			className={`${backgroundColor} ${blockSize} flex flex-none justify-center items-center rounded-xl ${classNames}`}
 		>
-			{React.cloneElement(icon, {
+			{cloneElement(icon, {
 				color: iconColor,
 				classNames: svgSize,
 			})}

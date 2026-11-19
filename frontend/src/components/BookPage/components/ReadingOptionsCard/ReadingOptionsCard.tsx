@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { requireAuthAndVerifiedEmail } from '../../../../config/modalGuards'
 import { useGuardedAction } from '../../../../hooks/useGuardedAction'
 import { useBookPageContext } from '../../context/BookPageContext'
@@ -16,11 +16,10 @@ import Title from '../../../Title/Title'
 import { ROUTE_PATHS } from '../../../../constants/routes'
 import { useReadingOptions } from './useReadingOptions'
 
-const ReadingOptionsCard: React.FC = () => {
-	const { bookId } = useParams<{ bookId: string }>()
+const ReadingOptionsCard = () => {
 	const navigate = useNavigate()
 	const book = useBookPageContext()
-	const { bookProgress } = useBookProgress(bookId)
+	const { bookProgress } = useBookProgress(book.id)
 	const {
 		selectedLanguage,
 		selectedLevel,
@@ -34,16 +33,15 @@ const ReadingOptionsCard: React.FC = () => {
 		pendingVersionsCount,
 		selectedSource,
 	} = useReadingOptions(book, bookProgress.source)
-	// Прогресс выбранного языка и уровня: у оригинала и каждой версии он свой.
-	// Локальный — с этого устройства, серверный — с любого; берём больший
 	const progress = Math.max(
 		getSourcePosition(bookProgress, selectedSource).progress,
 		book.sourceProgress[selectedSource] ?? 0,
 	)
-	const handleStartReading = () =>
-		navigate(ROUTE_PATHS.readerPage(bookId!, selectedVersionId), {
+	const handleStartReading = () => {
+		void navigate(ROUTE_PATHS.readerPage(book.id, selectedVersionId), {
 			state: { fromBookPage: true },
 		})
+	}
 	const runGuarded = useGuardedAction()
 	const handleDownloadClick = () => runGuarded(requireAuthAndVerifiedEmail, handleDownload)
 
@@ -76,11 +74,7 @@ const ReadingOptionsCard: React.FC = () => {
 					allowClear={false}
 				/>
 			</div>
-			<CustomProgress
-				isStaticStyle
-				progress={progress}
-				variant="readingProgressOnBookPage"
-			/>
+			<CustomProgress isStaticStyle progress={progress} variant="readingProgressOnBookPage" />
 			{book.isOwner && pendingVersionsCount > 0 && (
 				<p className="mb-4 font-medium text-ink-muted text-sm">
 					{pendingVersionsCount === 1

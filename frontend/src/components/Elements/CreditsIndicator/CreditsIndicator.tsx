@@ -1,4 +1,4 @@
-import React from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ROUTES } from '../../../constants/routes'
 import { useAuth } from '../../../hooks/useAuth'
@@ -11,14 +11,17 @@ interface CreditsIndicatorProps {
 	isShowInProfile?: boolean
 }
 
-const ConversionsLink: React.FC<{ children: React.ReactNode; isSimpleIcon?: boolean }> = ({
+const ConversionsLink = ({
 	children,
 	isSimpleIcon = false,
+}: {
+	children: ReactNode
+	isSimpleIcon?: boolean
 }) => {
 	const blockSizeClassNames = isSimpleIcon ? 'w-10 h-10' : 'w-full'
 	const blockPaddingClassNames = isSimpleIcon ? 'p-0' : 'p-4'
 
-	const promoLinkClassName = `${blockSizeClassNames} block before:top-0 before:left-0 before:absolute relative upgrade-to-pro-border before:bg-[linear-gradient(to_right,var(--palette-light-blue),var(--palette-royal-lilac),var(--palette-blush-pink),var(--palette-royal-lilac))] before:opacity-20 hover:before:opacity-40 before:blur-md p-[2px] rounded-2xl before:w-full before:h-full text-left before:duration-300 before`
+	const promoLinkClassName = `${blockSizeClassNames} block before:top-0 before:left-0 before:absolute relative upgrade-to-pro-border before:bg-[linear-gradient(to_right,var(--palette-light-blue),var(--palette-royal-lilac),var(--palette-blush-pink),var(--palette-royal-lilac))] before:opacity-20 hover:before:opacity-40 before:blur-md p-[2px] rounded-2xl before:w-full before:h-full text-left before:duration-300`
 
 	return (
 		<Link to={ROUTES.CONVERSIONS} className={promoLinkClassName}>
@@ -32,11 +35,10 @@ const ConversionsLink: React.FC<{ children: React.ReactNode; isSimpleIcon?: bool
 	)
 }
 
-// Сколько бесплатных конвертаций осталось (оплаты пока нет)
-const CreditsIndicator: React.FC<CreditsIndicatorProps> = ({
+const CreditsIndicator = ({
 	isSimpleIcon = false,
 	isShowInProfile = false,
-}) => {
+}: CreditsIndicatorProps) => {
 	const { user, isAccountLoaded, conversionsLeft, conversionsLimit } = useAuth()
 
 	if (!user || !isAccountLoaded) return null
@@ -70,7 +72,9 @@ const CreditsIndicator: React.FC<CreditsIndicatorProps> = ({
 		)
 	}
 
-	const title = isOut ? 'Free conversions used' : `${conversionsLeft} of ${conversionsLimit} conversions left`
+	const title = isOut
+		? 'Free conversions used'
+		: `${conversionsLeft} of ${conversionsLimit} conversions left`
 	const description = isOut
 		? 'You’ve converted your free books. More conversions are coming soon'
 		: 'Convert any EPUB to your language and level for free'

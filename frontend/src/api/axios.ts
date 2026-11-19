@@ -1,9 +1,6 @@
-import axios, { type AxiosInstance } from 'axios'
+import axios, { isAxiosError, type AxiosInstance } from 'axios'
 import { camelToSnake, snakeToCamel } from './caseConverter'
 
-// Django аутентифицирует по сессионной cookie, а на изменяющие запросы ждёт
-// заголовок X-CSRFToken со значением cookie csrftoken. Запросы идут на тот же
-// origin (в dev через proxy в vite.config.ts), поэтому axios подставит токен сам.
 const createClient = (baseURL: string): AxiosInstance => {
 	const client = axios.create({
 		baseURL,
@@ -34,19 +31,17 @@ const createClient = (baseURL: string): AxiosInstance => {
 			}
 			return response
 		},
-		(err) => {
-			if (err.response?.data) {
-				err.response.data = snakeToCamel(err.response.data)
+		(error: unknown) => {
+			if (isAxiosError(error) && error.response?.data) {
+				error.response.data = snakeToCamel(error.response.data)
 			}
-			return Promise.reject(err)
+			return Promise.reject(error instanceof Error ? error : new Error(String(error)))
 		},
 	)
 
 	return client
 }
 
-// django-allauth headless, browser-клиент (сессии + cookie)
 export const authApi = createClient('/_allauth/browser/v1')
 
-// Эндпоинты DRF проекта (config/api_router.py)
 export const api = createClient('/api')

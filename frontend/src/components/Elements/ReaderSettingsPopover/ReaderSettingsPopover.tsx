@@ -11,11 +11,10 @@ interface ReaderSettingsPopoverProps {
 	onFontSizeChange: (size: number) => void
 }
 
-const ReaderSettingsPopover: React.FC<ReaderSettingsPopoverProps> = ({
-	fontSize,
-	onFontSizeChange,
-}) => {
+const ReaderSettingsPopover = ({ fontSize, onFontSizeChange }: ReaderSettingsPopoverProps) => {
 	const currentFontIndex = FONT_SIZES.indexOf(fontSize)
+	const smallerFontSize = FONT_SIZES[currentFontIndex - 1]
+	const largerFontSize = FONT_SIZES[currentFontIndex + 1]
 
 	return (
 		<Popover.Root>
@@ -36,22 +35,21 @@ const ReaderSettingsPopover: React.FC<ReaderSettingsPopoverProps> = ({
 						<Button
 							buttonType="transparent"
 							buttonIcon={<MinusIcon />}
-							onClick={() =>
-								currentFontIndex > 0 && onFontSizeChange(FONT_SIZES[currentFontIndex - 1])
-							}
-							isDisabled={currentFontIndex === 0}
-						></Button>
+							onClick={() => {
+								if (smallerFontSize !== undefined) onFontSizeChange(smallerFontSize)
+							}}
+							isDisabled={smallerFontSize === undefined}
+						/>
 
 						<span className="font-semibold text-sm">{fontSize}px</span>
 						<Button
 							buttonType="transparent"
 							buttonIcon={<PlusIcon />}
-							onClick={() =>
-								currentFontIndex < FONT_SIZES.length - 1 &&
-								onFontSizeChange(FONT_SIZES[currentFontIndex + 1])
-							}
-							isDisabled={currentFontIndex === FONT_SIZES.length - 1}
-						></Button>
+							onClick={() => {
+								if (largerFontSize !== undefined) onFontSizeChange(largerFontSize)
+							}}
+							isDisabled={largerFontSize === undefined}
+						/>
 					</div>
 				</Popover.Content>
 			</Popover.Portal>

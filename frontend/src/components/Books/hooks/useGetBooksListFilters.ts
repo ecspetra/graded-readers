@@ -7,7 +7,6 @@ const LEVEL_OPTIONS = Object.keys(LANGUAGE_LEVEL).map((level) => ({
 	label: getLevelLabel(level),
 }))
 
-// Варианты фильтров не зависят от загруженной страницы: фильтрует сервер
 export const useGetBooksListFilters = () => ({
 	availableLanguages: SUPPORTED_LANGUAGE_CODES,
 	levelOptions: LEVEL_OPTIONS,

@@ -5,9 +5,7 @@ interface BooksListLoadMoreProps {
 	classNames?: string
 }
 
-const BooksListLoadMore: React.FC<BooksListLoadMoreProps> = ({
-	classNames = 'w-fit mx-auto mt-4',
-}) => {
+const BooksListLoadMore = ({ classNames = 'w-fit mx-auto mt-4' }: BooksListLoadMoreProps) => {
 	const { isLoading, canExpand, expand, hasNextPage, loadMore } = useBooksListContext()
 
 	if (!canExpand && !hasNextPage) {

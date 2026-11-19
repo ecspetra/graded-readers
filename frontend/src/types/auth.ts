@@ -28,9 +28,6 @@ export interface EditProfileFormValues {
 	lastName: string
 }
 
-// Ответы django-allauth headless (ключи уже переведены в camelCase, см. api/axios.ts)
-// Спецификация: http://localhost:8000/_allauth/openapi.html
-
 export interface AuthUser {
 	id: number
 	display: string

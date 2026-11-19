@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getApiErrorMessages } from '../api/auth'
 import CustomAlert from '../components/Elements/FormMessage/FormMessage'
@@ -10,7 +10,7 @@ import { useAuth } from '../hooks/useAuth'
 import type { PasswordFormValues } from '../types/auth'
 import type { FormMessageTypes } from '../types/formMessage'
 
-const ResetPassword: React.FC = () => {
+const ResetPassword = () => {
 	const { resetPassword } = useAuth()
 
 	const [isLoading, setIsLoading] = useState(false)

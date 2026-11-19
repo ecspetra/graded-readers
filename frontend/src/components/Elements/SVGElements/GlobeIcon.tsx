@@ -1,4 +1,6 @@
-const GlobeIcon = ({ color = 'currentColor', classNames = '' }) => (
+import type { IconProps } from './types'
+
+const GlobeIcon = ({ color = 'currentColor', classNames = '' }: IconProps) => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
 		xmlSpace="preserve"

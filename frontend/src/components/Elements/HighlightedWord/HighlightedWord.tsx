@@ -1,4 +1,3 @@
-import React from 'react'
 import { useParams } from 'react-router-dom'
 import { useBookVocabulary } from '../../Vocabulary/hooks/useBookVocabulary'
 import { useVocabularyMutations } from '../../Vocabulary/hooks/useVocabularyMutations'
@@ -12,16 +11,14 @@ interface HighlightedWordProps {
 	sentence?: string
 }
 
-const HighlightedWord: React.FC<HighlightedWordProps> = ({ word, sentence = '' }) => {
+const HighlightedWord = ({ word, sentence = '' }: HighlightedWordProps) => {
 	const { bookId } = useParams<{ bookId: string }>()
-	// Один запрос на книгу: React Query делит его между всеми словами страницы
 	const { words } = useBookVocabulary(bookId)
 	const { addWord, removeWord } = useVocabularyMutations()
 
 	const cleanedWord = word.replace(/[^\p{L}\p{M}\p{N}'-]+/gu, '')
 	const capitalizedClean = cleanedWord.charAt(0).toUpperCase() + cleanedWord.slice(1)
 
-	// Сервер считает «Casa» и «casa» одним словом, здесь так же
 	const savedWord = words.find((e) => e.word.toLowerCase() === cleanedWord.toLowerCase())
 
 	const handleAddToVocabulary = () => {

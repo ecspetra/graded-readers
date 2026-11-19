@@ -2,7 +2,6 @@ import { type ReactNode } from 'react'
 
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-// Слово в цитате помечается так же, как сохранённое слово в ридере: лиловое подчёркивание
 export const highlightWordInSentence = (sentence: string, word: string): ReactNode => {
 	const regex = new RegExp(`(${escapeRegExp(word)})`, 'i')
 	const parts = sentence.split(regex)

@@ -1,4 +1,3 @@
-import React from 'react'
 import { highlightWordInSentence } from '../../../../../handlers/vocabularyHandlers'
 import { type VocabularyListItem } from '../../../model/types'
 import RemoveWordButton from '../shared/RemoveWordButton'
@@ -10,10 +9,7 @@ interface VocabularyCardInLargeGridProps {
 	onRemove: (id: string) => void
 }
 
-const VocabularyCardInLargeGrid: React.FC<VocabularyCardInLargeGridProps> = ({
-	word,
-	onRemove,
-}) => (
+const VocabularyCardInLargeGrid = ({ word, onRemove }: VocabularyCardInLargeGridProps) => (
 	<div className="flex flex-col p-6 card">
 		<div className="flex justify-between items-start gap-3">
 			<WordTitle word={word.word} language={word.language} />
@@ -24,7 +20,6 @@ const VocabularyCardInLargeGrid: React.FC<VocabularyCardInLargeGridProps> = ({
 				“{highlightWordInSentence(word.sentence, word.word)}”
 			</p>
 		) : null}
-		{/* Футер прижат к низу, чтобы источники в одном ряду стояли на одной линии */}
 		<WordSource language={word.language} bookName={word.bookName} isStacked classNames="mt-auto" />
 	</div>
 )

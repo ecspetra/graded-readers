@@ -1,4 +1,4 @@
-import React from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { requireAuthAndVerifiedEmail } from '../../../../../config/modalGuards'
 import { useGuardedAction } from '../../../../../hooks/useGuardedAction'
 import { useOpenModal } from '../../../../../hooks/useOpenModal'
@@ -12,26 +12,26 @@ import BookCardParts from '../compound/BookCardParts'
 interface BookCardInLargeGridProps {
 	book: BookListItem
 	isShowLevelBadge?: boolean
-	children?: React.ReactNode
+	children?: ReactNode
 }
 
-const BookCardInLargeGrid: React.FC<BookCardInLargeGridProps> = ({
+const BookCardInLargeGrid = ({
 	book,
 	isShowLevelBadge = false,
 	children,
-}) => {
+}: BookCardInLargeGridProps) => {
 	const openModal = useOpenModal()
 	const runGuarded = useGuardedAction()
 	const { updateReadingState, isSaving } = useReadingState()
 	const hasDownloads = book.gradedVersions.some((v) => v.status === 'done' && v.file)
 
-	const handleDownloadClick = (e: React.MouseEvent) => {
+	const handleDownloadClick = (e: MouseEvent) => {
 		e.preventDefault()
 		e.stopPropagation()
 		openModal('downloadBook', { book })
 	}
 
-	const handleFavoritesClick = (e: React.MouseEvent) => {
+	const handleFavoritesClick = (e: MouseEvent) => {
 		e.preventDefault()
 		e.stopPropagation()
 		runGuarded(requireAuthAndVerifiedEmail, () =>
@@ -39,7 +39,7 @@ const BookCardInLargeGrid: React.FC<BookCardInLargeGridProps> = ({
 		)
 	}
 
-	const handleCardClick = (e: React.MouseEvent) => {
+	const handleCardClick = (e: MouseEvent) => {
 		const target = e.target as HTMLElement
 
 		if (target.closest('button')) {
@@ -58,11 +58,7 @@ const BookCardInLargeGrid: React.FC<BookCardInLargeGridProps> = ({
 		>
 			<BookCardParts.Cover classNames="block relative rounded-3xl overflow-hidden transition-shadow duration-300 group-hover:shadow-[0_12px_28px_-14px_color-mix(in_oklab,var(--palette-dark-navy)_45%,transparent)]">
 				<BookCardParts.CoverImage classNames="block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
-				{isShowLevelBadge && (
-					<BookCardParts.LevelBadge isAbsolutePositioned />
-				)}
-				{/* Та же кнопка, что «Add to Favorites» на странице книги, только без текста
-				    и белая с тенью, как соседняя кнопка скачивания на обложке */}
+				{isShowLevelBadge && <BookCardParts.LevelBadge isAbsolutePositioned />}
 				<Button
 					buttonType="default"
 					isButtonActivated={book.isFavorite}

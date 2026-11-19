@@ -1,7 +1,7 @@
 import { useBookPageContext } from '../context/BookPageContext'
 import Title from '../../Title/Title'
 
-const BookDescription: React.FC = () => {
+const BookDescription = () => {
 	const book = useBookPageContext()
 
 	return (

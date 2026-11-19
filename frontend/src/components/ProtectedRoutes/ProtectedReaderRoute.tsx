@@ -1,4 +1,4 @@
-import { type JSX } from 'react'
+import type { JSX } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
 import { useAuth } from '../../hooks/useAuth'
@@ -9,12 +9,9 @@ interface ProtectedReaderRouteProps {
 	children: JSX.Element
 }
 
-const CENTERED_LOADER =
-	'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full'
+const CENTERED_LOADER = 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full'
 
-// Читалка — для вошедших (словарь и прогресс сохраняются в аккаунт) и только для
-// доступных книг: своих и каталога. Чужая книга отвечает 404
-const ProtectedReaderRoute: React.FC<ProtectedReaderRouteProps> = ({ children }) => {
+const ProtectedReaderRoute = ({ children }: ProtectedReaderRouteProps) => {
 	const { bookId } = useParams<{ bookId: string }>()
 	const { user, isLoading: isAuthLoading } = useAuth()
 	const { data: book, isLoading: isBookLoading } = useBookQuery(user ? bookId : null)

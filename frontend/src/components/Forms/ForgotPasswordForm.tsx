@@ -14,11 +14,11 @@ interface ForgotPasswordFormProps {
 	isShowTitle?: boolean
 }
 
-const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
+const ForgotPasswordForm = ({
 	onSubmit,
 	backToLogin,
 	isShowTitle = true,
-}) => {
+}: ForgotPasswordFormProps) => {
 	const [isLoading, setIsLoading] = useState(false)
 	const [formMessage, setFormMessage] = useState<FormMessageTypes | null>(null)
 

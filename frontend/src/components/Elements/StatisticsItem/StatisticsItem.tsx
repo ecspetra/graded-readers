@@ -1,19 +1,23 @@
-import { type JSX } from 'react'
+import type { JSX } from 'react'
 import MulticolorIcon from '../SVGElements/MulticolorIcon'
 
-interface StatisticsItemProps {
-	item: {
-		icon: JSX.Element
-		backgroundIcon: JSX.Element
-		iconColor: string
-		backgroundColor: string
-		title: string
-		value: number
-	}
-    classNames?: string
+export type StatisticsBackgroundColor = 'royal-lilac' | 'sunset-glow' | 'light-blue'
+
+export interface StatisticsItemData {
+	icon: JSX.Element
+	backgroundIcon: JSX.Element
+	iconColor: string
+	backgroundColor: StatisticsBackgroundColor
+	title: string
+	value: number
 }
 
-const StatisticsItem: React.FC<StatisticsItemProps> = ({ item, classNames = "" }) => {
+interface StatisticsItemProps {
+	item: StatisticsItemData
+	classNames?: string
+}
+
+const StatisticsItem = ({ item, classNames = '' }: StatisticsItemProps) => {
 	return (
 		<div className={`relative p-6 overflow-hidden card ${classNames}`}>
 			<span
@@ -21,7 +25,7 @@ const StatisticsItem: React.FC<StatisticsItemProps> = ({ item, classNames = "" }
 			/>
 			<span className="-right-6 -bottom-4 absolute opacity-20 size-32">{item.backgroundIcon}</span>
 			<div className="z-10 relative">
-				<div className="flex justify-start items-center gap-4 mb-8">
+				<div className="flex items-center gap-4 mb-8">
 					<MulticolorIcon icon={item.icon} iconColor={item.iconColor} />
 					<span className="block font-bold text-base">{item.title}</span>
 				</div>

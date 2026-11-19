@@ -12,8 +12,9 @@ import DeleteIcon from '../../Elements/SVGElements/DeleteIcon'
 import DotsIcon from '../../Elements/SVGElements/DotsIcon'
 import Title from '../../Title/Title'
 import { useBookPageContext } from '../context/BookPageContext'
+import { bookQueryKeys } from '../../../api/queryKeys'
 
-const BookHeading: React.FC = () => {
+const BookHeading = () => {
 	const book = useBookPageContext()
 	const navigate = useNavigate()
 	const openModal = useOpenModal()
@@ -24,13 +25,13 @@ const BookHeading: React.FC = () => {
 		try {
 			if (versionId) {
 				await deleteGradedVersionApi(versionId)
-				await queryClient.invalidateQueries({ queryKey: ['book', book.id] })
+				await queryClient.invalidateQueries({ queryKey: bookQueryKeys.detail(book.id) })
 			} else {
 				await deleteBookApi(book.id)
-				queryClient.removeQueries({ queryKey: ['book', book.id] })
-				navigate(`${ROUTES.LIBRARY}?list=${BOOKS_LISTS.my_books.value}`, { replace: true })
+				queryClient.removeQueries({ queryKey: bookQueryKeys.detail(book.id) })
+				void navigate(`${ROUTES.LIBRARY}?list=${BOOKS_LISTS.my_books.value}`, { replace: true })
 			}
-			queryClient.invalidateQueries({ queryKey: ['books'] })
+			void queryClient.invalidateQueries({ queryKey: bookQueryKeys.lists })
 			toast.success(versionId ? 'The version was deleted' : 'The book was deleted')
 		} catch {
 			toast.error('Could not delete. Please try again.')
@@ -41,7 +42,7 @@ const BookHeading: React.FC = () => {
 		{
 			key: 'delete',
 			label: (
-				<span className="flex justify-start items-center w-full">
+				<span className="flex items-center w-full">
 					<DeleteIcon classNames="mr-2" />
 					Delete Book
 				</span>
@@ -57,7 +58,6 @@ const BookHeading: React.FC = () => {
 				<Title titleType="h2" classNames="!mb-0 break-words text-wrap min-w-0">
 					{book.title}
 				</Title>
-				{/* Удалять можно только свою книгу; книги каталога удаляют в админке */}
 				{book.isOwner && (
 					<Dropdown
 						trigger={

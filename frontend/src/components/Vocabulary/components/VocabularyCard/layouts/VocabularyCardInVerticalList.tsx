@@ -1,4 +1,3 @@
-import React from 'react'
 import { highlightWordInSentence } from '../../../../../handlers/vocabularyHandlers'
 import { type VocabularyListItem } from '../../../model/types'
 import RemoveWordButton from '../shared/RemoveWordButton'
@@ -10,10 +9,7 @@ interface VocabularyCardInVerticalListProps {
 	onRemove: (id: string) => void
 }
 
-const VocabularyCardInVerticalList: React.FC<VocabularyCardInVerticalListProps> = ({
-	word,
-	onRemove,
-}) => (
+const VocabularyCardInVerticalList = ({ word, onRemove }: VocabularyCardInVerticalListProps) => (
 	<div className="flex flex-col mb-6 p-6 card">
 		<div className="flex justify-between items-start gap-4">
 			<WordTitle word={word.word} language={word.language} />

@@ -1,11 +1,10 @@
-import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import Button from '../components/Elements/Button/Button'
 import NotFoundIcon from '../components/Elements/SVGElements/NotFoundIcon'
 import Title from '../components/Title/Title'
 import { ROUTES } from '../constants/routes'
 
-const NotFound: React.FC = () => {
+const NotFound = () => {
 	const navigate = useNavigate()
 
 	return (
@@ -14,7 +13,7 @@ const NotFound: React.FC = () => {
 			<Title titleType="h4" classNames="text-center !mb-6">
 				Page not found
 			</Title>
-			<Button buttonType="text" onClick={() => navigate(ROUTES.LIBRARY)} classNames="w-full">
+			<Button buttonType="text" onClick={() => void navigate(ROUTES.LIBRARY)} classNames="w-full">
 				Go to Home
 			</Button>
 		</div>

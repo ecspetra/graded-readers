@@ -1,6 +1,5 @@
 import { api } from './axios.ts'
 
-// GET /api/users/me/ (ключи уже в camelCase, см. api/axios.ts)
 export interface Account {
 	id: number
 	email: string
@@ -25,7 +24,6 @@ export const updateAccountApi = async (
 	return data
 }
 
-// Удаляет аккаунт вместе с книгами, версиями и словарём; сессия завершается
 export const deleteAccountApi = async (): Promise<void> => {
 	await api.delete('/users/me/')
 }

@@ -1,26 +1,21 @@
-import { forwardRef } from 'react'
+import type { HTMLAttributes, Ref } from 'react'
 import ProfileImage from '../SVGElements/ProfileImage'
 
-interface UserIconProps {
+interface UserIconProps extends HTMLAttributes<HTMLSpanElement> {
+	ref?: Ref<HTMLSpanElement>
 	size?: 'small' | 'large'
 	classNames?: string
 }
 
-const UserIcon = forwardRef<HTMLDivElement, UserIconProps>((props, ref) => {
-	const { size = 'small', classNames = '', ...rest } = props
-
-	const userIconSize = size === 'small' ? 'size-10' : 'size-28'
-
-	return (
-		<span
-			ref={ref}
-			tabIndex={0}
-			className={`${userIconSize} block relative rounded-full box-content ${classNames}`}
-			{...rest}
-		>
-			<ProfileImage classNames="w-full h-full" />
-		</span>
-	)
-})
+const UserIcon = ({ ref, size = 'small', classNames = '', ...rest }: UserIconProps) => (
+	<span
+		ref={ref}
+		tabIndex={0}
+		className={`${size === 'small' ? 'size-10' : 'size-28'} block relative rounded-full box-content ${classNames}`}
+		{...rest}
+	>
+		<ProfileImage classNames="w-full h-full" />
+	</span>
+)
 
 export default UserIcon

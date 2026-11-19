@@ -4,8 +4,8 @@ import { LIBRARY_LIST_TITLES } from './Header.constants'
 
 export const getRouteParamId = (pathname: string, routeTemplate: string): string | null => {
 	const prefix = routeTemplate.replace(/:[^/]+$/, '')
-	const match = pathname.match(new RegExp(`^${prefix}([^/]+)`))
-	return match ? match[1] : null
+	const match = new RegExp(`^${prefix}([^/]+)`).exec(pathname)
+	return match?.[1] ?? null
 }
 
 export const doesPathMatchRoute = (pathname: string, route: string): boolean =>
@@ -43,7 +43,7 @@ export const getActiveSectionTitle = ({
 		case doesPathMatchRoute(pathname, ROUTES.VERIFY_EMAIL_CALLBACK):
 			return 'Verify Email'
 		case !!bookPageTitle:
-			return bookPageTitle!
+			return bookPageTitle
 		default:
 			return ''
 	}

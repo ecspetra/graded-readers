@@ -27,7 +27,6 @@ export const useVocabularyList = (filters: VocabularyListFiltersState) => {
 			}),
 		initialPageParam: 1,
 		getNextPageParam: (lastPage, pages) => (lastPage.next ? pages.length + 1 : undefined),
-		// При смене фильтра показываем прошлый список, пока не пришёл новый
 		placeholderData: keepPreviousData,
 	})
 
@@ -42,11 +41,10 @@ export const useVocabularyList = (filters: VocabularyListFiltersState) => {
 		items,
 		total: data?.pages[0]?.count ?? 0,
 		stats,
-		// Пустой словарь или пустой результат фильтра: текст выбирает VocabularyListState по isFiltered
 		isEmpty: !isLoading && items.length === 0,
 		isLoading,
 		isFetchingMore: isFetchingNextPage,
-		hasMore: Boolean(hasNextPage),
+		hasMore: hasNextPage,
 		loadMore: () => fetchNextPage(),
 	}
 }

@@ -11,8 +11,7 @@ interface DownloadBookModalProps {
 	onClose: () => void
 }
 
-const DownloadBookModal: React.FC<DownloadBookModalProps> = ({ book, onClose }) => {
-	// Версии уже пришли вместе с книгой; скачать можно только готовые
+const DownloadBookModal = ({ book, onClose }: DownloadBookModalProps) => {
 	const versions = book.gradedVersions.filter((v) => v.status === 'done' && v.file)
 	const [selectedLanguage, setSelectedLanguage] = useState(versions[0]?.language ?? '')
 	const [selectedLevel, setSelectedLevel] = useState<string>(versions[0]?.level ?? '')

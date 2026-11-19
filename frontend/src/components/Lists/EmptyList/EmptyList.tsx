@@ -1,25 +1,24 @@
-import React from 'react'
 import { type EmptyListConfig } from '../../Books/model/emptyListsConfig'
 import Button from '../../Elements/Button/Button'
 import defaultEmptyImage from '../../Elements/SVGElements/EmptyBooksListImage'
 import Title from '../../Title/Title'
 
-const EmptyList: React.FC<EmptyListConfig> = ({
+const EmptyList = ({
 	layout = 'large',
 	image,
 	title = '',
 	text = '',
 	isShowButton = false,
 	buttonText = '',
-	onButtonClick = () => {},
+	onButtonClick,
 	classNames = '',
-}) => {
+}: EmptyListConfig) => {
 	const isCompactLayout = layout === 'compact'
-	const ImageComponent = image?.[isCompactLayout ? 'compact' : 'large'] || defaultEmptyImage
+	const ImageComponent = image?.[isCompactLayout ? 'compact' : 'large'] ?? defaultEmptyImage
 
 	return (
 		<div
-			className={` flex flex-col items-center justify-center flex-1 h-full ${isCompactLayout ? 'card p-6' : ''} ${classNames}`}
+			className={`flex flex-col items-center justify-center flex-1 h-full ${isCompactLayout ? 'card p-6' : ''} ${classNames}`}
 		>
 			<ImageComponent classNames="mb-4" />
 			<Title titleType="h5" classNames="mb-1">

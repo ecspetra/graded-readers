@@ -1,8 +1,7 @@
-import React from 'react'
 import { BrowserRouter as Router } from 'react-router-dom'
 import AppContent from './components/AppContent/AppContent'
 
-const App: React.FC = () => {
+const App = () => {
 	return (
 		<Router>
 			<AppContent />

@@ -9,7 +9,7 @@ interface FormMessageProps {
 	classNames?: string
 }
 
-const FormMessage: React.FC<FormMessageProps> = ({ type, message, classNames = '' }) => {
+const FormMessage = ({ type, message, classNames = '' }: FormMessageProps) => {
 	const getMessageIcon = () => {
 		switch (type) {
 			case 'success':

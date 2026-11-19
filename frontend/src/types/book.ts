@@ -1,4 +1,4 @@
-import { type LANGUAGE_LEVEL_KEY } from '../config/languageLevelFilters'
+import { type LanguageLevel } from '../config/languageLevelFilters'
 
 export const BOOKS_LISTS = {
 	public_library: {
@@ -31,7 +31,7 @@ export type GradedVersionStatus = 'pending' | 'processing' | 'done' | 'failed'
 
 export interface GradedVersion {
 	id: string
-	level: LANGUAGE_LEVEL_KEY
+	level: LanguageLevel
 	language: string
 	status: GradedVersionStatus
 	progress: number
@@ -40,10 +40,8 @@ export interface GradedVersion {
 	updatedAt: string
 }
 
-// Достаточно для бейджа уровня
 export type GradedVersionSummary = Pick<GradedVersion, 'level' | 'status'>
 
-// Элемент списка GET /api/books/ (BookListSerializer; ключи уже в camelCase)
 export interface ApiBook {
 	id: string
 	title: string
@@ -51,12 +49,10 @@ export interface ApiBook {
 	authors: string[]
 	tags: string[]
 	cover: string | null
-	// Готовые версии видны всем, незаконченные — только владельцу
 	gradedVersions: GradedVersion[]
 	isOwner: boolean
 	isFavorite: boolean
 	isFinished: boolean
-	// Доля прочитанного, 0..1
 	readingProgress: number
 	createdAt: string
 }
@@ -70,11 +66,8 @@ export interface ApiBookDetail extends ApiBook {
 	isbn: string | null
 	originalFile: string
 	readingTimeMinutes: number | null
-	// Прогресс каждого открытого текста: ключ — id версии или 'original'
 	sourceProgress: Record<string, number>
-	// CEFR-уровень оригинала, определяется при разборе текста; '' — ещё не определён
 	level: string
-	// Разбор текста оригинала: pending | processing | done | failed
 	textStatus: string
 	updatedAt: string
 }
@@ -102,7 +95,6 @@ export interface ReadingStateUpdate {
 	isFavorite?: boolean
 	isFinished?: boolean
 	progress?: number
-	// К какому тексту относится progress: id версии или 'original'
 	source?: string
 }
 
@@ -114,10 +106,10 @@ export interface ReadingState {
 	finishedAt: string | null
 }
 
-// ── Текст книги для читалки (GET .../content/ и .../content/blocks/) ──────────
-
-// Источник текста: оригинал книги или одна из её версий
-export type BookTextSource = { bookId: string; versionId: string | null }
+export interface BookTextSource {
+	bookId: string
+	versionId: string | null
+}
 
 export type BookContentStatus = 'pending' | 'processing' | 'done' | 'failed'
 
@@ -131,7 +123,6 @@ export interface BookTocEntry {
 export interface BookContentMeta {
 	status: BookContentStatus
 	error: string
-	// Страницы по ровно wordsPerPage слов (последняя может быть короче)
 	totalPages: number
 	totalWords: number
 	wordsPerPage: number

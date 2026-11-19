@@ -2,7 +2,7 @@ interface LogoAnimatedIconProps {
 	classNames?: string
 }
 
-const LogoAnimatedIcon: React.FC<LogoAnimatedIconProps> = ({ classNames = '' }) => (
+const LogoAnimatedIcon = ({ classNames = '' }: LogoAnimatedIconProps) => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
 		width={64}

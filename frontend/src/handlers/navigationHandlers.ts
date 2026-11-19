@@ -21,8 +21,8 @@ export const goTo = (
 	options?: NavigateOptions,
 ) => {
 	if (typeof target === 'number') {
-		navigate(target)
+		void navigate(target)
 	} else {
-		navigate(target, options)
+		void navigate(target, options)
 	}
 }

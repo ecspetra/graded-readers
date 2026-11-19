@@ -25,7 +25,9 @@ const ModalWrap = ({ title, subtitle, children, footer, onClose }: ModalWrapProp
 			</Dialog.Close>
 
 			{title ? (
-				<Dialog.Title className="max-w-[calc(100%-40px)] font-bold text-xl sm:text-2xl break-words">{title}</Dialog.Title>
+				<Dialog.Title className="max-w-[calc(100%-40px)] font-bold text-xl sm:text-2xl break-words">
+					{title}
+				</Dialog.Title>
 			) : (
 				<Dialog.Title className="sr-only">Dialog</Dialog.Title>
 			)}
@@ -36,7 +38,9 @@ const ModalWrap = ({ title, subtitle, children, footer, onClose }: ModalWrapProp
 
 			<div className="mt-4">{children}</div>
 
-			{footer && <div className="flex flex-wrap justify-end items-center gap-3 sm:gap-4 mt-6">{footer}</div>}
+			{footer && (
+				<div className="flex flex-wrap justify-end items-center gap-3 sm:gap-4 mt-6">{footer}</div>
+			)}
 		</>
 	)
 }

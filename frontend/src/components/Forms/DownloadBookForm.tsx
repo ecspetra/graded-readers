@@ -26,7 +26,7 @@ const CONVERSION_DETAILS_ICON_TYPES = {
 	level: LevelIcon,
 } as const
 
-type ConversionDetailsField = {
+interface ConversionDetailsField {
 	label: string
 	value: string
 	iconType: 'file' | 'language' | 'level'
@@ -37,11 +37,11 @@ interface DownloadBookFormProps {
 	gradedVersionId: string
 }
 
-const DownloadBookForm: React.FC<DownloadBookFormProps> = ({ book, gradedVersionId }) => {
+const DownloadBookForm = ({ book, gradedVersionId }: DownloadBookFormProps) => {
 	const navigate = useNavigate()
 	const { toast } = useToastApi()
 	const runGuarded = useGuardedAction()
-	const gradedVersion = book.gradedVersions?.find((v) => v.id === gradedVersionId)
+	const gradedVersion = book.gradedVersions.find((v) => v.id === gradedVersionId)
 
 	const handleDownload = () => {
 		if (!gradedVersion?.file) return
@@ -51,19 +51,20 @@ const DownloadBookForm: React.FC<DownloadBookFormProps> = ({ book, gradedVersion
 	const handleDownloadClick = () => runGuarded(requireAuthAndVerifiedEmail, handleDownload)
 
 	const handleStartReading = () => {
-		navigate(ROUTE_PATHS.readerPage(book.id, gradedVersionId))
+		void navigate(ROUTE_PATHS.readerPage(book.id, gradedVersionId))
 	}
 
 	const handleGoToBookPage = () => {
-		navigate(ROUTE_PATHS.bookPage(book.id))
+		void navigate(ROUTE_PATHS.bookPage(book.id))
 	}
 
 	const handleShare = async () => {
 		const url = `${window.location.origin}${ROUTE_PATHS.bookPage(book.id)}`
 
 		try {
-			if (navigator.share) {
-				await navigator.share({ title: book.title, url })
+			const { share } = navigator as Partial<Navigator>
+			if (share) {
+				await share.call(navigator, { title: book.title, url })
 			} else {
 				await navigator.clipboard.writeText(url)
 				toast.success('Link copied to clipboard')
@@ -76,7 +77,7 @@ const DownloadBookForm: React.FC<DownloadBookFormProps> = ({ book, gradedVersion
 	const CONVERSION_DETAILS_FIELDS: ConversionDetailsField[] = [
 		{
 			label: 'File Name',
-			value: gradedVersion?.file?.split('/').pop() || '—',
+			value: gradedVersion?.file?.split('/').pop() ?? '—',
 			iconType: 'file',
 		},
 		{
@@ -96,7 +97,7 @@ const DownloadBookForm: React.FC<DownloadBookFormProps> = ({ book, gradedVersion
 	return (
 		<div className="w-full max-w-2xl">
 			<div className="bg-card shadow-panel mb-10 card-border rounded-3xl w-full">
-				<div className="flex justify-start items-center gap-4 bg-subtle/50 p-6 border-line border-b rounded-t-3xl">
+				<div className="flex items-center gap-4 bg-subtle/50 p-6 border-line border-b rounded-t-3xl">
 					<MonocolorIcon icon={<ThinTickIcon />} />
 					<Title titleType="h5">Conversion Details</Title>
 				</div>
@@ -121,8 +122,8 @@ const DownloadBookForm: React.FC<DownloadBookFormProps> = ({ book, gradedVersion
 									key={field.label}
 									className="flex justify-between items-center gap-4 py-4 border-line [&:not(:last-child)]:border-b font-bold"
 								>
-									<span className="block flex justify-start items-center gap-2 text-ink-muted">
-										{Icon && <Icon classNames="size-5" />}
+									<span className="flex items-center gap-2 text-ink-muted">
+										<Icon classNames="size-5" />
 										<span className="block text-sm">{field.label}</span>
 									</span>
 									<span className="block min-w-0 text-right break-all">{field.value}</span>
@@ -130,7 +131,7 @@ const DownloadBookForm: React.FC<DownloadBookFormProps> = ({ book, gradedVersion
 							)
 						})}
 					</div>
-					<div className="flex sm:flex-row flex-col justify-between gap-4 center">
+					<div className="flex sm:flex-row flex-col justify-between gap-4">
 						<Button
 							buttonType="primary"
 							onClick={handleDownloadClick}
@@ -155,7 +156,7 @@ const DownloadBookForm: React.FC<DownloadBookFormProps> = ({ book, gradedVersion
 					buttonType="text"
 					classNames="text-ink-muted"
 					buttonIcon={<ShareIcon classNames="size-5" />}
-					onClick={handleShare}
+					onClick={() => void handleShare()}
 				>
 					Share result
 				</Button>

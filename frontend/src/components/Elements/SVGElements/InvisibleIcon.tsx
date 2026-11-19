@@ -1,4 +1,14 @@
-const InvisibleIcon = ({ color = 'currentColor', classNames = '', onClick = () => {} }) => (
+import type { IconProps } from './types'
+
+interface InvisibleIconProps extends IconProps {
+	onClick?: () => void
+}
+
+const InvisibleIcon = ({
+	color = 'currentColor',
+	classNames = '',
+	onClick,
+}: InvisibleIconProps) => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
 		width={800}

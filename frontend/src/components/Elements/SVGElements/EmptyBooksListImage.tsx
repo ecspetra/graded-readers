@@ -1,12 +1,10 @@
-import React from 'react'
 import emptyBooksListImageLight from '../../../assets/empty-books-list-image-light.svg'
 
-type EmptyBooksListImageProps = {
+interface EmptyBooksListImageProps {
 	classNames?: string
 }
 
-const EmptyBooksListImage: React.FC<EmptyBooksListImageProps> = ({ classNames = '' }) => {
-
+const EmptyBooksListImage = ({ classNames = '' }: EmptyBooksListImageProps) => {
 	return (
 		<img
 			src={emptyBooksListImageLight}

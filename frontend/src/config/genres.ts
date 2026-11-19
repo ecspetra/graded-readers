@@ -1,4 +1,3 @@
-// Значения совпадают с тегами книг на бэкенде (graded_readers/books/tags.py)
 export const GENRE = [
 	{ value: 'adventure', label: 'Adventure' },
 	{ value: 'biography', label: 'Biography' },

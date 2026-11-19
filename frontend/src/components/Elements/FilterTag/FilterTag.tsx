@@ -1,15 +1,13 @@
-import React, { type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import CloseIcon from '../SVGElements/CloseIcon'
 
 interface FilterTagProps {
 	children: ReactNode
 	onRemove: () => void
-	// Подпись для скринридера: «Remove filter: Spanish»
 	label: string
 }
 
-// Выбранный фильтр над списком: клик убирает фильтр
-const FilterTag: React.FC<FilterTagProps> = ({ children, onRemove, label }) => (
+const FilterTag = ({ children, onRemove, label }: FilterTagProps) => (
 	<button
 		type="button"
 		onClick={onRemove}

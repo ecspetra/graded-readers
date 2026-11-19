@@ -16,7 +16,7 @@ import { useBookQuery } from '../hooks/useBookQuery'
 import { useFromListParam } from '../hooks/useFromListParam'
 import NotFound from './NotFound'
 
-const BookPage: React.FC = () => {
+const BookPage = () => {
 	const { bookId } = useParams<{ bookId: string }>()
 	const navigate = useNavigate()
 	const fromList = useFromListParam()
@@ -46,7 +46,7 @@ const BookPage: React.FC = () => {
 			<div className="z-10 flex mx-auto w-full max-w-5xl">
 				<div className="flex lg:flex-row flex-col justify-between items-stretch gap-8 lg:gap-12 w-full">
 					<BookCoverPanel />
-					<div className="flex flex-col justify-start w-full min-w-0">
+					<div className="flex flex-col w-full min-w-0">
 						<BookHeading />
 						<BookDescription />
 						<BookInfoCards />

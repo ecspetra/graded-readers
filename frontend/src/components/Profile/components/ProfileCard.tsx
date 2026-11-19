@@ -2,26 +2,22 @@ import { useNavigate } from 'react-router-dom'
 import { ROUTES } from '../../../constants/routes'
 import { useAuth } from '../../../hooks/useAuth'
 import { useOpenModal } from '../../../hooks/useOpenModal'
+import { useSignOut } from '../../../hooks/useSignOut'
 import Button from '../../Elements/Button/Button'
 import CreditsIndicator from '../../Elements/CreditsIndicator/CreditsIndicator'
 import ProfileAccountActions from '../../Elements/ProfileAccountActions/ProfileAccountActions'
 import EditIcon from '../../Elements/SVGElements/EditIcon'
 import UserIcon from '../../Elements/UserIcon/UserIcon'
 
-const ProfileCard: React.FC = () => {
-	const { firstName, lastName, email, changePassword, updateProfile, logout, deleteAccount } =
-		useAuth()
+const ProfileCard = () => {
+	const { firstName, lastName, email, changePassword, updateProfile, deleteAccount } = useAuth()
 	const openModal = useOpenModal()
 	const navigate = useNavigate()
-
-	const handleSignOut = async () => {
-		await logout()
-		navigate(ROUTES.AUTH)
-	}
+	const signOut = useSignOut()
 
 	const handleDeleteAccount = async () => {
 		await deleteAccount()
-		navigate(ROUTES.AUTH, { replace: true })
+		void navigate(ROUTES.AUTH, { replace: true })
 	}
 
 	return (
@@ -51,7 +47,7 @@ const ProfileCard: React.FC = () => {
 				<CreditsIndicator isShowInProfile />
 				<ProfileAccountActions
 					onChangePassword={() => openModal('changePassword', { onSubmit: changePassword })}
-					onSignOut={handleSignOut}
+					onSignOut={() => void signOut()}
 					onDeleteAccount={() => openModal('deleteProfile', { onConfirm: handleDeleteAccount })}
 				/>
 			</div>

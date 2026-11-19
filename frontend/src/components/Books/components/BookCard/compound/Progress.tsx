@@ -1,9 +1,9 @@
-import React from 'react'
+import type { ComponentProps } from 'react'
 import CustomProgress from '../../../../Elements/CustomProgress/CustomProgress'
 
-type BookCardProgressProps = React.ComponentProps<typeof CustomProgress>
+type BookCardProgressProps = ComponentProps<typeof CustomProgress>
 
-const BookCardProgress: React.FC<BookCardProgressProps> = (props) => {
+const BookCardProgress = (props: BookCardProgressProps) => {
 	return <CustomProgress {...props} />
 }
 

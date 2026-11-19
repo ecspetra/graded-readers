@@ -13,12 +13,7 @@ interface PasswordFormProps {
 	onSubmit: (values: PasswordFormValues) => Promise<void>
 }
 
-const PasswordForm: React.FC<PasswordFormProps> = ({
-	isLoading,
-	formMessage,
-	okText = 'Reset Password',
-	onSubmit,
-}) => {
+const PasswordForm = ({ isLoading, formMessage, okText, onSubmit }: PasswordFormProps) => {
 	const initialValues: PasswordFormValues = {
 		password: '',
 		passwordConfirmation: '',

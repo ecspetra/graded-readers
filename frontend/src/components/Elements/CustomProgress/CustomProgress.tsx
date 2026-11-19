@@ -12,16 +12,15 @@ interface CustomProgressProps {
 	progress: number
 	classNames?: string
 	isStaticStyle?: boolean
-	variant?: CustomProgressVariant
+	variant: CustomProgressVariant
 }
 
-const CustomProgress: React.FC<CustomProgressProps> = ({
-	progress = 0,
+const CustomProgress = ({
+	progress,
 	classNames = '',
 	isStaticStyle = false,
-	variant = 'bookConversionPageForm',
-}) => {
-
+	variant,
+}: CustomProgressProps) => {
 	const isPrecomputedPercent =
 		variant === 'bookConversionProgressInForm' || variant === 'bookConversionProgressInCard'
 	const progressPercent = isPrecomputedPercent ? Math.round(progress) : Math.round(progress * 100)
@@ -51,9 +50,7 @@ const CustomProgress: React.FC<CustomProgressProps> = ({
 			return (
 				<span className={`block ${classNames}`}>
 					<span className="flex justify-between items-center gap-4 mb-2 w-full text-xs">
-						<span className="block font-semibold text-ink-muted">
-							Conversion progress
-						</span>
+						<span className="block font-semibold text-ink-muted">Conversion progress</span>
 						<span className="block font-bold">{progressPercent}%</span>
 					</span>
 					{progressBar}
@@ -76,9 +73,7 @@ const CustomProgress: React.FC<CustomProgressProps> = ({
 
 		case 'readingProgressOnBookPage':
 			return (
-				<span
-					className={`block rounded-2xl bg-card border border-line p-4 mb-6 ${classNames}`}
-				>
+				<span className={`block rounded-2xl bg-card border border-line p-4 mb-6 ${classNames}`}>
 					<span className="flex-col sm:flex-row flex justify-between items-center gap-4 w-full">
 						<ReadingProgressImage />
 						{progress === 0 ? (
@@ -94,24 +89,14 @@ const CustomProgress: React.FC<CustomProgressProps> = ({
 									<span className="font-bold text-lg leading-normal">
 										{getProgressLabel(progressPercent)}
 									</span>
-									<span className="font-extrabold text-accent">
-										{progressPercent}% completed
-									</span>
+									<span className="font-extrabold text-accent">{progressPercent}% completed</span>
 								</span>
 								{progressBar}
-								<span className="flex justify-between items-center gap-4 mt-3 w-full text-xs">
-									<span className="block font-semibold text-ink-muted">
-										Page 124 of 376
-									</span>
-								</span>
 							</span>
 						)}
 					</span>
 				</span>
 			)
-
-		default:
-			return null
 	}
 }
 

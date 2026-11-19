@@ -5,7 +5,7 @@ const camelToSnakeKey = (key: string) =>
 	key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)
 
 const snakeToCamelKey = (key: string) =>
-	key.replace(/_([a-z0-9])/g, (_, letter) => letter.toUpperCase())
+	key.replace(/_([a-z0-9])/g, (_match: string, letter: string) => letter.toUpperCase())
 
 const transformKeys = (value: unknown, convertKey: (key: string) => string): unknown => {
 	if (Array.isArray(value)) {

@@ -1,4 +1,4 @@
-import React from 'react'
+import type { ReactNode } from 'react'
 import { type EmptyListConfig } from '../../Books/model/emptyListsConfig'
 import Loader from '../../Elements/SVGElements/Loader'
 import EmptyList from '../EmptyList/EmptyList'
@@ -10,16 +10,16 @@ interface ListStateProps {
 	isEmpty: boolean
 	emptyConfig: EmptyListConfig
 	variant?: ListVariant
-	children: React.ReactNode
+	children: ReactNode
 }
 
-const ListState: React.FC<ListStateProps> = ({
+const ListState = ({
 	isLoading,
 	isEmpty,
 	emptyConfig,
 	variant = 'fullSize',
 	children,
-}) => {
+}: ListStateProps) => {
 	const isCard = variant === 'card'
 
 	if (isLoading) {

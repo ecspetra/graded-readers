@@ -1,5 +1,3 @@
-// Пути auth-страниц совпадают с HEADLESS_FRONTEND_URLS в config/settings/base.py:
-// по ним allauth строит ссылки в письмах (подтверждение email, сброс пароля).
 export const ROUTES = {
 	HOME: '/',
 	LIBRARY: '/books',
@@ -22,7 +20,6 @@ export type Route = (typeof ROUTES)[keyof typeof ROUTES]
 
 export const ROUTE_PATHS = {
 	bookPage: (bookId: string | number) => `/books/${bookId}`,
-	// Без versionId читалка откроет текст, на котором пользователь остановился
 	readerPage: (bookId: string | number, versionId?: string | null) =>
 		versionId ? `/reader/${bookId}?version=${versionId}` : `/reader/${bookId}`,
 }

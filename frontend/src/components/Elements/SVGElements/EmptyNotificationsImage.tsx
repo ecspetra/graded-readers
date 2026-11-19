@@ -1,12 +1,10 @@
-import React from 'react'
 import emptyNotificationsImageLight from '../../../assets/empty-notifications-image.svg'
 
-type EmptyNotificationsImageProps = {
+interface EmptyNotificationsImageProps {
 	classNames?: string
 }
 
-const EmptyNotificationsImage: React.FC<EmptyNotificationsImageProps> = ({ classNames = '' }) => {
-
+const EmptyNotificationsImage = ({ classNames = '' }: EmptyNotificationsImageProps) => {
 	return (
 		<img
 			src={emptyNotificationsImageLight}

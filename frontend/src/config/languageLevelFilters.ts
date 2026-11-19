@@ -7,17 +7,18 @@ export const LANGUAGE_LEVEL = {
 	C2: 'Proficient',
 } as const
 
-export type LANGUAGE_LEVEL_KEY = keyof typeof LANGUAGE_LEVEL
+export type LanguageLevel = keyof typeof LANGUAGE_LEVEL
+
+export const DEFAULT_LANGUAGE_LEVEL: LanguageLevel = 'A1'
+
+const isLanguageLevel = (level: string): level is LanguageLevel =>
+	Object.hasOwn(LANGUAGE_LEVEL, level)
 
 export const getLevelLabel = (level?: string): string => {
 	if (!level) return '—'
-	return [LANGUAGE_LEVEL[level as LANGUAGE_LEVEL_KEY], level].filter(Boolean).join(' ')
+	return isLanguageLevel(level) ? `${LANGUAGE_LEVEL[level]} ${level}` : level
 }
 
-export const LANGUAGE_LEVEL_RADIO_OPTIONS = Object.keys(LANGUAGE_LEVEL).map((key) => ({
-	label: key,
-	value: key,
-})) as {
-	label: LANGUAGE_LEVEL_KEY
-	value: LANGUAGE_LEVEL_KEY
-}[]
+export const LANGUAGE_LEVEL_RADIO_OPTIONS = (Object.keys(LANGUAGE_LEVEL) as LanguageLevel[]).map(
+	(level) => ({ label: level, value: level }),
+)

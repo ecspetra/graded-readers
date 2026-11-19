@@ -1,12 +1,13 @@
 import { useCallback } from 'react'
 import { MODAL_GUARDS } from '../config/modalGuardMap'
 import { type ModalName, type ModalPropsMap } from '../config/modalNames'
-import { useModalStore } from '../store/useModalStore'
+import { toModalState, useModalStore } from '../store/useModalStore'
 import { useAuth } from './useAuth'
 
 export const useOpenModal = () => {
 	const auth = useAuth()
 	const openModalRaw = useModalStore((state) => state.openModal)
+	const openPropslessModal = useModalStore((state) => state.openPropslessModal)
 	const setPendingModal = useModalStore((state) => state.setPendingModal)
 
 	return useCallback(
@@ -14,13 +15,13 @@ export const useOpenModal = () => {
 			const substitute = MODAL_GUARDS[name]?.(auth)
 
 			if (substitute) {
-				setPendingModal({ name, props: props as Record<string, unknown> })
-				openModalRaw(substitute, {})
+				setPendingModal(toModalState(name, props))
+				openPropslessModal(substitute)
 				return
 			}
 
-			openModalRaw(name, props as Record<string, unknown>)
+			openModalRaw(name, props)
 		},
-		[auth, openModalRaw, setPendingModal],
+		[auth, openModalRaw, openPropslessModal, setPendingModal],
 	)
 }

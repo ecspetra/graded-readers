@@ -17,11 +17,7 @@ interface SignupFormProps {
 	isShowTitle?: boolean
 }
 
-const SignupForm: React.FC<SignupFormProps> = ({
-	onSubmit,
-	toggleForm = () => {},
-	isShowTitle = true,
-}) => {
+const SignupForm = ({ onSubmit, toggleForm, isShowTitle = true }: SignupFormProps) => {
 	const [formMessage, setFormMessage] = useState<FormMessageTypes | null>(null)
 	const [isLoading, setIsLoading] = useState<boolean>(false)
 	const initialValues: SignupFormValues = {

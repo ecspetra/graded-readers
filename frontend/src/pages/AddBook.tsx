@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import DownloadBookForm from '../components/Forms/DownloadBookForm'
 import ProcessingBookForm from '../components/Forms/ProcessingBookForm'
@@ -9,8 +9,7 @@ import { BOOK_CONVERSION_SEPS, type ConversionStep } from '../config/bookConvers
 import { useBookQuery } from '../hooks/useBookQuery'
 import { type ApiBookDetail } from '../types/book'
 
-const AddBook: React.FC = () => {
-	// ?book=<id>: новая версия уже загруженной книги (кнопка на странице книги)
+const AddBook = () => {
 	const [searchParams] = useSearchParams()
 	const existingBookId = searchParams.get('book')
 	const { data: existingBook, isLoading: isExistingBookLoading } = useBookQuery(existingBookId)
@@ -32,7 +31,6 @@ const AddBook: React.FC = () => {
 				if (existingBookId && isExistingBookLoading) return <Loader classNames="flex-1" />
 				return (
 					<UploadBookForm
-						// Конвертировать можно только свою книгу
 						existingBook={existingBook?.isOwner ? existingBook : null}
 						onNext={(bookId, gradedVersionId) => {
 							setConversionInfo({ bookId, gradedVersionId })
