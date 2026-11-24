@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="203" height="203" viewBox="0 0 203 203" fill="none">
+<circle cx="101.5" cy="101.5" r="101.5" fill="url(#paint0_linear_394_224)"/>
+<path d="M39 114H165V193.764C165 193.764 85.3248 194.295 39 193.764V114Z" fill="url(#paint1_linear_394_224)"/>
+<path d="M102 88.5L40 114.5H164L102 88.5Z" fill="white" stroke="#1C293A"/>
+<path d="M15 30H188L140.565 190H62.4355L15 30Z" fill="url(#paint2_radial_394_224)"/>
+<path d="M164.5 193.267C164.383 193.267 164.247 193.269 164.091 193.27C163.496 193.273 162.618 193.278 161.483 193.285C159.214 193.299 155.921 193.318 151.824 193.339C143.631 193.38 132.224 193.43 119.37 193.463C93.8434 193.529 62.611 193.529 39.5 193.269V114.903L101.734 153.924L102 154.09L102.266 153.924L164.5 114.903V193.267Z" fill="white" stroke="#1C293A"/>
+<path d="M40 115L164 193" stroke="#1C293A"/>
+<path d="M164 115L40 193" stroke="#1C293A"/>
+<circle cx="101.5" cy="79.5" r="38.5" fill="white"/>
+<circle cx="101.5" cy="79.5" r="50.5" stroke="white" stroke-width="2"/>
+<circle cx="101.5" cy="79.5" r="23.5" fill="url(#paint3_linear_394_224)"/>
+<path d="M121 55L102.416 87.626C102.063 88.0601 101.638 88.4062 101.168 88.6426C100.697 88.8787 100.19 89 99.6776 89C99.1654 89 98.6584 88.8787 98.1877 88.6426C97.717 88.4062 97.2923 88.0601 96.9394 87.626L90 79.2857" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<defs>
+<linearGradient id="paint0_linear_394_224" x1="101.5" y1="0" x2="101.5" y2="203" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F5F8FF"/>
+<stop offset="0.261925" stop-color="#F8F0FD"/>
+<stop offset="0.712483" stop-color="#FFDEB9"/>
+<stop offset="1" stop-color="#FFDEB9" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint1_linear_394_224" x1="102" y1="114" x2="102" y2="194" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="#FF8858"/>
+</linearGradient>
+<radialGradient id="paint2_radial_394_224" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(101.5 148) rotate(-90) scale(118 127.587)">
+<stop stop-color="#7BDDDD"/>
+<stop offset="1" stop-color="#FBCC61" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="paint3_linear_394_224" x1="101.5" y1="56" x2="101.5" y2="103" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF8858"/>
+<stop offset="1" stop-color="#C496DA"/>
+</linearGradient>
+</defs>
+</svg>

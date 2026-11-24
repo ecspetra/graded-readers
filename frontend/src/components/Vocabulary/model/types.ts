@@ -1,0 +1,34 @@
+import { type ApiVocabularyItem } from '../../../api/vocabulary'
+
+export type VocabularyListLayout = 'verticalList' | 'largeGrid' | 'compactGrid'
+
+export interface VocabularyListFiltersState {
+	bookId: string
+	language: string
+}
+
+export interface VocabularyListItem {
+	id: string
+	word: string
+	sentence: string
+	bookId: string
+	bookName: string
+	language: string
+}
+
+export interface VocabularyStats {
+	totalWords: number
+	booksWithWords: number
+	uniqueLanguages: number
+}
+
+const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
+
+export const toVocabularyListItem = (item: ApiVocabularyItem): VocabularyListItem => ({
+	id: item.id,
+	word: capitalize(item.word),
+	sentence: item.usageExample,
+	bookId: item.book ?? '',
+	bookName: item.bookTitle ?? '',
+	language: item.language,
+})

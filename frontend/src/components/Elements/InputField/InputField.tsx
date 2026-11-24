@@ -1,0 +1,107 @@
+import { FormikContext, type FormikContextType } from 'formik'
+import { useContext, useState, type InputHTMLAttributes, type JSX, type Ref } from 'react'
+import EmailIcon from '../SVGElements/EmailIcon'
+import InvisibleIcon from '../SVGElements/InvisibleIcon'
+import PasswordIcon from '../SVGElements/PasswordIcon'
+import VisibleIcon from '../SVGElements/VisibleIcon'
+
+export type InputType = 'text' | 'email' | 'password'
+
+export interface InputFieldProps extends InputHTMLAttributes<HTMLInputElement> {
+	ref?: Ref<HTMLInputElement>
+	type: InputType
+	name: string
+	icon?: JSX.Element
+	id?: string
+	label?: string
+	placeholder?: string
+	classNames?: string
+	required?: boolean
+}
+
+const InputField = ({
+	ref,
+	type,
+	name,
+	icon,
+	id,
+	label,
+	placeholder,
+	classNames = '',
+	required = false,
+	...props
+}: InputFieldProps) => {
+	const formik = useContext(FormikContext) as FormikContextType<unknown> | undefined
+	const field = formik?.getFieldProps(name) ?? {}
+	const meta = formik?.getFieldMeta(name)
+	const inputId = id ?? name
+
+	const [isPasswordVisible, setIsPasswordVisible] = useState(false)
+	const isPasswordInput = type === 'password'
+	const isShowIcon = type === 'password' || type === 'email' || icon
+
+	const handleTogglePassword = () => setIsPasswordVisible((prev) => !prev)
+
+	const inputType = isPasswordInput && isPasswordVisible ? 'text' : type
+	const error = meta?.touched ? meta.error : undefined
+
+	const getInputIcon = () => {
+		switch (type) {
+			case 'password':
+				return <PasswordIcon classNames="size-5" />
+			case 'email':
+				return <EmailIcon classNames="size-5" />
+			default:
+				return icon
+		}
+	}
+
+	return (
+		<div className={`flex flex-col w-full ${classNames}`}>
+			{label && (
+				<label htmlFor={inputId} className="mb-1 w-full font-semibold text-ink-muted">
+					{label}
+				</label>
+			)}
+			<div className="relative w-full">
+				{isShowIcon && (
+					<span className="top-1/2 left-3 absolute text-ink-muted -translate-y-1/2">
+						{getInputIcon()}
+					</span>
+				)}
+				<input
+					ref={ref}
+					type={inputType}
+					id={inputId}
+					placeholder={`${placeholder} ${required ? '*' : ''}`}
+					required={required}
+					aria-required={required}
+					{...field}
+					{...props}
+					className={`w-full h-11 font-semibold card-bg-color border ${
+						error ? 'border-danger' : 'input-border'
+					} duration-300 hover:border-accent rounded-xl px-3 ${
+						isShowIcon ? 'pl-10' : ''
+					} ${isPasswordInput ? 'pr-10' : ''}`}
+				/>
+				{isPasswordInput && (
+					<button
+						type="button"
+						onClick={handleTogglePassword}
+						className="top-1/2 right-3 absolute text-ink-muted -translate-y-1/2"
+						tabIndex={-1}
+					>
+						{isPasswordVisible ? (
+							<InvisibleIcon classNames="size-5" />
+						) : (
+							<VisibleIcon classNames="size-5" />
+						)}
+					</button>
+				)}
+			</div>
+			{error && <span className="mt-1 text-danger text-sm">{error}</span>}
+		</div>
+	)
+}
+
+export default InputField

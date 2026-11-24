@@ -1,0 +1,15 @@
+<svg width="89" height="110" viewBox="0 0 89 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M88.4478 8H9.94775L0.947754 103.5C0.947754 103.5 3.65735 105.888 5.94775 107C8.00387 107.998 11.9478 109 11.9478 109H88.4478V8Z" fill="#C496DA" stroke="white"/>
+<path d="M85.4478 8L80.4478 5.5L3.44775 101.5L12.4478 106H85.4478V8Z" fill="white"/>
+<rect x="0.947754" y="0.5" width="79" height="103" fill="#C496DA" stroke="white"/>
+<path d="M23.9478 0.5V103M12.9478 0.5V103M45.4478 1V103.5M34.4478 1V103.5M67.4478 1V103.5M56.4478 1V103.5M1.44775 22H79.4478M1.44775 32H79.4478M1.44775 11.5H79.4478M1.44775 52.5H79.4478M1.44775 62.5H79.4478M1.44775 42H79.4478M1.44775 83.5H79.4478M1.44775 93.5H79.4478M1.44775 73H79.4478" stroke="url(#paint0_linear_183_179)"/>
+<path d="M5.44775 1V35.75L4.94775 103" stroke="white"/>
+<rect x="24.4478" y="11" width="43" height="11" fill="white"/>
+<rect x="24.4478" y="32" width="43" height="10" fill="white"/>
+<defs>
+<linearGradient id="paint0_linear_183_179" x1="40.4478" y1="48" x2="40.4478" y2="103.5" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0"/>
+<stop offset="1" stop-color="white"/>
+</linearGradient>
+</defs>
+</svg>

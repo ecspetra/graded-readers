@@ -1,0 +1,50 @@
+import { matchPath } from 'react-router-dom'
+import { ROUTES } from '../../constants/routes'
+import { LIBRARY_LIST_TITLES } from './Header.constants'
+
+export const getRouteParamId = (pathname: string, routeTemplate: string): string | null => {
+	const prefix = routeTemplate.replace(/:[^/]+$/, '')
+	const match = new RegExp(`^${prefix}([^/]+)`).exec(pathname)
+	return match?.[1] ?? null
+}
+
+export const doesPathMatchRoute = (pathname: string, route: string): boolean =>
+	Boolean(matchPath(route, pathname))
+
+interface GetActiveSectionTitleParams {
+	pathname: string
+	libraryListParam: string | null
+	bookPageTitle?: string
+}
+
+export const getActiveSectionTitle = ({
+	pathname,
+	libraryListParam,
+	bookPageTitle,
+}: GetActiveSectionTitleParams): string => {
+	switch (true) {
+		case pathname === ROUTES.LIBRARY:
+			return LIBRARY_LIST_TITLES[libraryListParam ?? ''] ?? 'Public Library'
+		case pathname === ROUTES.VOCABULARY:
+			return 'Vocabulary'
+		case pathname === ROUTES.AUTH:
+			return 'Log in'
+		case pathname === ROUTES.SIGNUP:
+			return 'Sign up'
+		case pathname === ROUTES.FORGOT_PASSWORD:
+			return 'Forgot Password'
+		case pathname === ROUTES.ADD_BOOK:
+			return 'Convert Book'
+		case pathname === ROUTES.PROFILE:
+			return 'Profile'
+		case pathname === ROUTES.CONVERSIONS:
+			return 'Free Conversions'
+		case pathname.startsWith(ROUTES.VERIFY_EMAIL):
+		case doesPathMatchRoute(pathname, ROUTES.VERIFY_EMAIL_CALLBACK):
+			return 'Verify Email'
+		case !!bookPageTitle:
+			return bookPageTitle
+		default:
+			return ''
+	}
+}

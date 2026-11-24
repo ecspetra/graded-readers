@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="57" height="95" viewBox="0 0 57 95" fill="none">
+  <style>
+    path {
+      stroke: white;
+      stroke-width: 1;
+      fill: none;
+      stroke-dasharray: 300;
+      stroke-dashoffset: 300;
+      animation: drawAndErase 10s ease-in-out infinite;
+    }
+
+    path:nth-child(2) {
+      animation-delay: 0.3s;
+    }
+
+    path:nth-child(3) {
+      animation-delay: 0.6s;
+    }
+
+    @keyframes drawAndErase {
+      0% {
+        stroke-dashoffset: 300;
+      }
+      40% {
+        stroke-dashoffset: 0;
+      }
+      100% {
+        stroke-dashoffset: 300;
+      }
+    }
+  </style>
+
+  <path d="M16.152 94.5C16.152 94.5 -5.34767 76 4.65213 53C10.6792 39.1375 24.8156 34.0242 23.1519 19C22.2002 10.4057 17.6523 1 17.6523 1"/>
+  <path d="M27.5 94.5001C21 86.6668 12.6297 68.4632 20.5 55.5001C28.9999 41.5001 41.9695 43.0817 48.5 47C56 51.4999 58.7301 61.9321 54 69.5001C49 77.5 34.5 77.5 30.4999 69.5001"/>
+  <path d="M6.00031 38C9.16698 36.1666 14.7003 30.1 15.5003 24.5C16.5003 17.5 11.0002 8.49998 4.50026 11C-1.99994 13.5001 0.999998 22.5 7.50007 20.5"/>
+</svg>
