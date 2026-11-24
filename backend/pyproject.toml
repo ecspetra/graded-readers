@@ -1,0 +1,56 @@
+[project]
+name = "graded-readers"
+version = "2.0.0"
+description = "Graded Readers API (FastAPI)"
+license = { text = "MIT" }
+requires-python = "==3.14.*"
+dependencies = [
+  "alembic",
+  "argon2-cffi",
+  "beautifulsoup4",
+  "celery[redis]",
+  "email-validator",
+  "fastapi",
+  "itsdangerous",
+  "lxml",
+  "nh3",
+  "openai",
+  "pillow",
+  "psycopg[binary]",
+  "pydantic-settings",
+  "python-multipart",
+  "python-slugify",
+  "redis",
+  "requests",
+  "sqladmin",
+  "sqlalchemy[asyncio]",
+  "tiktoken",
+  "uvicorn[standard]",
+  "wordfreq",
+]
+
+[dependency-groups]
+dev = [
+  "httpx",
+  "pytest",
+  "ruff",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["alembic/versions/*.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF012", "B008"]
+
+[tool.ruff.lint.isort]
+force-single-line = true
+
+[tool.pytest]
+minversion = "9.0"
+testpaths = ["tests"]
+python_files = ["test_*.py"]

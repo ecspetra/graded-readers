@@ -1,0 +1,98 @@
+# The whole app: docker compose up --build
+#   http://localhost:8080             the site (React app served by nginx)
+#   http://localhost:8000/api/docs/   API documentation
+#   http://localhost:8000/admin       staff admin
+#   http://localhost:8025             emails sent by the app (Mailpit)
+name: graded_readers_fastapi
+
+x-backend: &backend
+  build:
+    context: ./backend
+    args:
+      DEV: "1"
+  image: graded_readers_fastapi_backend
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    POSTGRES_HOST: postgres
+    POSTGRES_DB: ${POSTGRES_DB:-graded_readers}
+    POSTGRES_USER: ${POSTGRES_USER:-graded_readers}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-graded_readers}
+    REDIS_URL: redis://redis:6379/0
+    EMAIL_HOST: mailpit
+    EMAIL_PORT: "1025"
+    FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+    # docker compose run --rm api pytest  (a separate database, created by the tests)
+    TEST_DATABASE_URL: postgresql://${POSTGRES_USER:-graded_readers}:${POSTGRES_PASSWORD:-graded_readers}@postgres:5432/graded_readers_test
+  volumes:
+    - media:/app/media
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_started
+  restart: unless-stopped
+
+services:
+  api:
+    <<: *backend
+    command: /app/docker/start-api.sh
+    ports:
+      - "${API_PORT:-8000}:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health/')
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  worker:
+    <<: *backend
+    command: /app/docker/start-worker.sh
+
+  frontend:
+    build: ./frontend
+    image: graded_readers_fastapi_frontend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-graded_readers}
+      POSTGRES_USER: ${POSTGRES_USER:-graded_readers}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-graded_readers}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
+    restart: unless-stopped
+
+volumes:
+  postgres_data: {}
+  redis_data: {}
+  media: {}

@@ -1,0 +1,46 @@
+.custom-button {
+	z-index: 1;
+}
+
+.custom-button--default-colored-icon {
+	.gradient-icon {
+		.icon-outline {
+			fill: none;
+			stroke: currentColor;
+			transition: opacity 0.3s ease;
+		}
+
+		.gradient {
+			fill: var(--gradient);
+			stroke: var(--gradient);
+			opacity: 0;
+			transition: opacity 0.3s ease;
+		}
+
+		&.gradient-icon--filled {
+			.gradient {
+				opacity: 1;
+			}
+		}
+	}
+
+	&:hover {
+		.gradient-icon {
+			&.gradient-icon--filled {
+				.icon-outline {
+					opacity: 1;
+				}
+				.gradient {
+					opacity: 0;
+				}
+			}
+
+			.icon-outline {
+				opacity: 0;
+			}
+			.gradient {
+				opacity: 1;
+			}
+		}
+	}
+}

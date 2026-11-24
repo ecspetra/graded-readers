@@ -1,0 +1,19 @@
+# Development: the API reloads on code changes, the worker runs the mounted code.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+# For hot reload of the frontend run Vite on the host: cd frontend && npm run dev
+services:
+  api:
+    environment:
+      RELOAD: "1"
+      DEBUG: "true"
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+    volumes:
+      - ./backend:/app
+      - media:/app/media
+
+  worker:
+    environment:
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+    volumes:
+      - ./backend:/app
+      - media:/app/media

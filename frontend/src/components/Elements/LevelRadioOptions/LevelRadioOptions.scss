@@ -1,0 +1,58 @@
+.level-radio-options {
+	position: relative;
+	background: var(--surface-card);
+}
+
+.level-radio-options::before,
+.level-radio-options::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	padding: 2px;
+	-webkit-mask:
+		linear-gradient(var(--surface-card) 0 0) content-box,
+		linear-gradient(var(--surface-card) 0 0);
+	mask:
+		linear-gradient(var(--surface-card) 0 0) content-box,
+		linear-gradient(var(--surface-card) 0 0);
+	-webkit-mask-composite: xor;
+	mask-composite: exclude;
+	transition: opacity 0.3s ease;
+}
+
+.level-radio-options::before {
+	background: var(--line-strong);
+}
+
+.level-radio-options::after {
+	background: linear-gradient(
+		45deg,
+		var(--palette-light-blue),
+		var(--palette-royal-lilac),
+		var(--palette-blush-pink)
+	);
+	background-size: 100% 150%;
+	opacity: 0;
+}
+
+.level-radio-options:hover::before,
+.level-radio-options[data-state='checked']::before {
+	opacity: 0;
+}
+
+.level-radio-options:hover::after,
+.level-radio-options[data-state='checked']::after {
+	opacity: 1;
+}
+
+.level-radio-options[data-disabled] {
+	background: var(--surface-subtle);
+	pointer-events: none;
+	cursor: not-allowed;
+}
+
+.level-radio-options[data-disabled]::before,
+.level-radio-options[data-disabled]::after {
+	display: none;
+}

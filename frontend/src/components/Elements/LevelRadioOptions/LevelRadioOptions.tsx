@@ -1,0 +1,67 @@
+import type { JSX } from 'react'
+import {
+	LANGUAGE_LEVEL,
+	type LanguageLevel,
+	LANGUAGE_LEVEL_RADIO_OPTIONS,
+} from '../../../config/languageLevelFilters'
+import Label from '../Label/Label'
+import RadioOptions from '../RadioOptions/RadioOptions'
+import './LevelRadioOptions.scss'
+
+interface LevelRadioOptionsProps {
+	selectedLevel: LanguageLevel
+	value?: LanguageLevel
+	defaultValue?: LanguageLevel
+	onChange?: (value: LanguageLevel) => void
+	disabledOption?: LanguageLevel
+	label?: string
+	labelIcon?: JSX.Element
+}
+
+const LevelRadioOptions = ({
+	selectedLevel,
+	value,
+	defaultValue,
+	onChange,
+	disabledOption,
+	label = '',
+	labelIcon,
+}: LevelRadioOptionsProps) => {
+	return (
+		<div className="mb-6 w-full">
+			<span className="flex justify-between items-center gap-2 mb-3 w-full">
+				{label && (
+					<span className="flex items-center gap-2 text-ink-muted">
+						{labelIcon && <span>{labelIcon}</span>}
+						<label className="font-semibold">{label}</label>
+					</span>
+				)}
+				{value && (
+					<Label labelType="conversionLevel">
+						{LANGUAGE_LEVEL[selectedLevel]} {selectedLevel}
+					</Label>
+				)}
+			</span>
+			<RadioOptions<LanguageLevel>
+				options={LANGUAGE_LEVEL_RADIO_OPTIONS}
+				defaultValue={defaultValue}
+				value={value}
+				onChange={onChange}
+				disabledOption={disabledOption}
+				classNames="flex justify-center items-center gap-2"
+				optionsClassNames={`level-radio-options
+                    flex items-center justify-center
+                    w-[stretch] h-10 rounded-lg
+                    text-sm font-bold
+                    cursor-pointer select-none
+                    transition-colors duration-300
+
+                    data-[state=checked]:text-ink
+                    data-[state=checked]:shadow-[0_4px_10px_0_color-mix(in_oklab,var(--palette-blush-pink)_15%,transparent)]
+                    data-[disabled]:text-ink-muted`}
+			/>
+		</div>
+	)
+}
+
+export default LevelRadioOptions
