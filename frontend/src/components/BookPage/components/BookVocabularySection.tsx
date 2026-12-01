@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
+import { ROUTES } from '../../../constants/routes'
 import { getLanguageName } from '../../../handlers/languageHandlers'
+import { useAuth } from '../../../hooks/useAuth'
 import Button from '../../Elements/Button/Button'
 import VocabularyGrid from '../../Vocabulary/components/VocabularyGrid'
 import VocabularyListState from '../../Vocabulary/components/VocabularyListState'
@@ -11,16 +13,23 @@ const WORDS_PAGE_SIZE = 6
 
 const BookVocabularySection = () => {
 	const { bookId } = useParams<{ bookId: string }>()
-	const { words, isLoading } = useBookVocabulary(bookId)
+	const navigate = useNavigate()
+	const { user, isLoading: isAuthLoading } = useAuth()
+	const isGuest = !isAuthLoading && !user
+	// Saved words belong to an account: a guest gets a prompt to log in, not a request
+	const { words, isLoading: isWordsLoading } = useBookVocabulary(user ? bookId : undefined)
 	const { removeWord: onRemove } = useVocabularyMutations()
 	const [visibleCount, setVisibleCount] = useState(WORDS_PAGE_SIZE)
 
-	const isEmpty = !isLoading && words.length === 0
+	const isLoading = isAuthLoading || isWordsLoading
+	const isEmpty = isGuest || (!isLoading && words.length === 0)
 	const wordsSaved = `${words.length} word${words.length === 1 ? '' : 's'} saved`
 	const language = words[0]?.language
-	const listTotal = language
-		? `${wordsSaved} · ${getLanguageName(language, [language])}`
-		: wordsSaved
+	const listTotal = isGuest
+		? ''
+		: language
+			? `${wordsSaved} · ${getLanguageName(language, [language])}`
+			: wordsSaved
 	const hasMore = visibleCount < words.length
 	const nextCount = Math.min(WORDS_PAGE_SIZE, words.length - visibleCount)
 	const items = words.slice(0, visibleCount)
@@ -34,6 +43,8 @@ const BookVocabularySection = () => {
 			isFiltered={false}
 			variant="card"
 			listTotal={listTotal}
+			isGuest={isGuest}
+			onLoginClick={() => void navigate(ROUTES.AUTH)}
 		>
 			<VocabularyGrid
 				filtered={items}

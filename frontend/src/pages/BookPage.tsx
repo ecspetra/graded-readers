@@ -11,7 +11,6 @@ import Button from '../components/Elements/Button/Button'
 import ArrowIcon from '../components/Elements/SVGElements/ArrowIcon'
 import Loader from '../components/Elements/SVGElements/Loader'
 import { getBookPageBackTarget, goTo } from '../handlers/navigationHandlers'
-import { useAuth } from '../hooks/useAuth'
 import { useBookQuery } from '../hooks/useBookQuery'
 import { useFromListParam } from '../hooks/useFromListParam'
 import NotFound from './NotFound'
@@ -20,7 +19,6 @@ const BookPage = () => {
 	const { bookId } = useParams<{ bookId: string }>()
 	const navigate = useNavigate()
 	const fromList = useFromListParam()
-	const { user } = useAuth()
 	const { data: book, isLoading, error } = useBookQuery(bookId)
 
 	const getBackButtonLink = () => goTo(navigate, getBookPageBackTarget(fromList))
@@ -51,7 +49,7 @@ const BookPage = () => {
 						<BookDescription />
 						<BookInfoCards />
 						<ReadingOptionsCard />
-						{user && <BookVocabularySection />}
+						<BookVocabularySection />
 					</div>
 				</div>
 			</div>

@@ -9,12 +9,6 @@ import { ROUTES } from '../constants/routes'
 import { useAuth } from '../hooks/useAuth'
 import { BOOKS_LISTS } from '../types/book'
 
-const FACTS = [
-	'One conversion is one new version of a book: a target language and a CEFR level.',
-	'Requesting the same version again is free, and a failed conversion is retried for free.',
-	'Deleting a book or a version does not give the conversion back.',
-]
-
 const Conversions = () => {
 	const navigate = useNavigate()
 	const { conversionsLeft, conversionsLimit, account } = useAuth()
@@ -47,11 +41,6 @@ const Conversions = () => {
 						isStaticStyle
 					/>
 				</div>
-				<ul className="flex flex-col gap-3 mb-8 font-medium text-ink-soft text-sm text-left list-disc list-inside">
-					{FACTS.map((fact) => (
-						<li key={fact}>{fact}</li>
-					))}
-				</ul>
 				{conversionsLeft > 0 ? (
 					<Button
 						buttonType="primary"

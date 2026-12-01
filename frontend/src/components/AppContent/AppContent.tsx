@@ -15,6 +15,7 @@ import Header from '../Header/Header'
 import { useSyncLegacyVocabulary } from '../Vocabulary/hooks/useSyncLegacyVocabulary'
 import ProtectedReaderRoute from '../ProtectedRoutes/ProtectedReaderRoute'
 import ProtectedVerifiedRoute from '../ProtectedRoutes/ProtectedVerifiedRoute'
+import ScrollToTop from '../ScrollToTop/ScrollToTop'
 import SidebarMenu from '../SidebarMenu/SidebarMenu'
 
 const AddBook = lazy(() => import('../../pages/AddBook'))
@@ -31,6 +32,7 @@ const Vocabulary = lazy(() => import('../../pages/Vocabulary'))
 
 const AppRoutes = () => (
 	<>
+		<ScrollToTop />
 		<PageBackground />
 		<div className="flex justify-between items-start lg:gap-4 w-full h-full">
 			<SidebarMenu />

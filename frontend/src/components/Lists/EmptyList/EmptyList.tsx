@@ -24,7 +24,7 @@ const EmptyList = ({
 			<Title titleType="h5" classNames="mb-1">
 				{title}
 			</Title>
-			{text && <p className="font-medium text-ink-muted text-base">{text}</p>}
+			{text && <p className="font-medium text-ink-muted text-base text-center">{text}</p>}
 			{isShowButton && (
 				<Button buttonType="primary" onClick={onButtonClick} buttonSize="small" classNames="mt-4">
 					{buttonText}

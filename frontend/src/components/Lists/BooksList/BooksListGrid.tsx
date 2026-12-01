@@ -35,7 +35,7 @@ const BooksListGrid = () => {
 	switch (layout) {
 		case 'largeGrid':
 			return (
-				<div className="left-1/2 relative items-stretch self-center gap-x-8 gap-y-14 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] w-full -translate-x-1/2">
+				<div className="left-1/2 relative items-stretch self-center gap-x-8 gap-y-14 grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] w-full -translate-x-1/2">
 					{getBookCards()}
 				</div>
 			)
