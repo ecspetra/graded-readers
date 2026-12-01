@@ -27,7 +27,8 @@ export const EMPTY_LISTS_CONFIG: Record<
 	| 'error'
 	| 'login_required'
 	| 'vocabulary'
-	| 'vocabulary_filtered',
+	| 'vocabulary_filtered'
+	| 'vocabulary_login_required',
 	EmptyListConfig
 > = {
 	error: {
@@ -123,6 +124,17 @@ export const EMPTY_LISTS_CONFIG: Record<
 		title: 'No words found',
 		text: 'Try changing your search or filters',
 	},
+
+	vocabulary_login_required: {
+		image: {
+			large: EmptyVocabularyListImage,
+			compact: EmptyVocabularyListImage,
+		},
+		title: 'Save words while you read',
+		text: 'Log in to keep the words you look up in this book',
+		isShowButton: true,
+		buttonText: 'Log in',
+	},
 }
 
 export const getBooksListEmptyConfig = (
@@ -135,5 +147,7 @@ export const getBooksListEmptyConfig = (
 	return EMPTY_LISTS_CONFIG[listType]
 }
 
-export const getVocabularyEmptyConfig = (isFiltered: boolean): EmptyListConfig =>
-	isFiltered ? EMPTY_LISTS_CONFIG.vocabulary_filtered : EMPTY_LISTS_CONFIG.vocabulary
+export const getVocabularyEmptyConfig = (isFiltered: boolean, isGuest = false): EmptyListConfig => {
+	if (isGuest) return EMPTY_LISTS_CONFIG.vocabulary_login_required
+	return isFiltered ? EMPTY_LISTS_CONFIG.vocabulary_filtered : EMPTY_LISTS_CONFIG.vocabulary
+}

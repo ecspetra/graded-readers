@@ -12,6 +12,8 @@ interface VocabularyListStateProps {
 	listTotal: string
 	classNames?: string
 	variant?: ListVariant
+	isGuest?: boolean
+	onLoginClick?: () => void
 }
 
 const VocabularyListState = ({
@@ -22,8 +24,13 @@ const VocabularyListState = ({
 	listTotal,
 	classNames = '',
 	variant,
+	isGuest = false,
+	onLoginClick,
 }: VocabularyListStateProps) => {
-	const emptyConfig = getVocabularyEmptyConfig(isFiltered)
+	const emptyConfig = {
+		...getVocabularyEmptyConfig(isFiltered, isGuest),
+		onButtonClick: onLoginClick,
+	}
 
 	return (
 		<div className={`flex flex-col flex-1 h-full ${classNames}`}>
@@ -33,7 +40,7 @@ const VocabularyListState = ({
 						<VocabularyIcon classNames="size-5" />
 						<Title titleType="h5">Saved Vocabulary</Title>
 					</span>
-					<span className="font-medium text-ink-muted text-sm">{listTotal}</span>
+					{listTotal && <span className="font-medium text-ink-muted text-sm">{listTotal}</span>}
 				</span>
 			)}
 			<ListState

@@ -102,17 +102,10 @@ const VocabularyBlock = () => {
 								{newWords.map((word) => (
 									<div
 										key={word.id}
-										className="group relative flex items-start gap-2 hover:bg-accent/4 px-4 py-2.5 transition-colors"
+										className="group relative flex items-center gap-2 hover:bg-accent/4 px-4 py-2.5 transition-colors"
 									>
-										<span className="block flex-none self-stretch bg-gradient-to-b from-blush-pink to-accent mt-0.5 rounded-full w-1" />
-										<div className="flex-1 min-w-0">
-											<span className="block font-bold text-sm truncate">{word.word}</span>
-											{word.sentence && (
-												<span className="block text-ink-muted text-xs line-clamp-1">
-													{word.sentence}
-												</span>
-											)}
-										</div>
+										<span className="block flex-none self-stretch bg-gradient-to-b from-blush-pink to-accent rounded-full w-1" />
+										<span className="flex-1 min-w-0 font-bold text-sm truncate">{word.word}</span>
 										<button
 											onClick={() => removeWord(word.id)}
 											aria-label={`Remove “${word.word}” from vocabulary`}
@@ -124,9 +117,9 @@ const VocabularyBlock = () => {
 								))}
 							</div>
 						) : (
-							<div className="flex items-center gap-3 px-4 py-5">
+							<div className="flex flex-col justify-center items-center gap-3 px-4 py-5">
 								<EmptyVocabularyImage />
-								<span className="text-ink-muted text-sm leading-snug">
+								<span className="text-ink-muted text-sm leading-snug text-center">
 									Tap on words while reading to save them here.
 								</span>
 							</div>

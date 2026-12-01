@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
 import { useLayoutContext } from '../../context/LayoutContext'
 import { useIsDesktop } from '../../hooks/useIsDesktop'
+import { parseListType } from '../../types/book'
 import Button from '../Elements/Button/Button'
 import CreditsIndicator from '../Elements/CreditsIndicator/CreditsIndicator'
 import CloseIcon from '../Elements/SVGElements/CloseIcon'
@@ -119,8 +120,10 @@ const SidebarMenu = () => {
 
 	const isOnBookPage = location.pathname.startsWith('/books/')
 
-	const getIsLibraryItemActive = (key: string) =>
-		(isOnBookPage || location.pathname === ROUTES.LIBRARY) && params.get('list') === key
+	const getIsLibraryItemActive = (key: string) => {
+		if (location.pathname === ROUTES.LIBRARY) return parseListType(params.get('list')) === key
+		return isOnBookPage && params.get('list') === key
+	}
 
 	useEffect(() => {
 		setSidebarWidth(sidebarWidth)

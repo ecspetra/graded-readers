@@ -25,6 +25,15 @@ export const BOOKS_LISTS = {
 
 export type BOOKS_LIST_TYPES = (typeof BOOKS_LISTS)[keyof typeof BOOKS_LISTS]['value']
 
+const DEFAULT_LIST_TYPE = BOOKS_LISTS.public_library.value
+
+const isBooksListType = (value: string | null): value is BOOKS_LIST_TYPES =>
+	Object.values(BOOKS_LISTS).some((item) => item.value === value)
+
+// The library page shows the Public Library when ?list= is missing or unknown
+export const parseListType = (value: string | null): BOOKS_LIST_TYPES =>
+	isBooksListType(value) ? value : DEFAULT_LIST_TYPE
+
 export type BOOKS_LIST_LAYOUTS = 'largeGrid' | 'compactGrid' | 'verticalList'
 
 export type GradedVersionStatus = 'pending' | 'processing' | 'done' | 'failed'
