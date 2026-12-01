@@ -6,9 +6,8 @@ Graded Readers lets you upload an EPUB, read it in the browser and generate "gra
 of the book rewritten for a chosen CEFR level with the OpenAI API. Words you look up can be
 saved to a personal vocabulary list.
 
-This is a rewrite of the original Django project on **FastAPI**, and the whole app runs in
-**Docker**. The React frontend is unchanged, apart from the auth API, which moved from
-`/_allauth/browser/v1` to `/api/auth`.
+The backend is built with **FastAPI**, the frontend with **React**, and the whole app runs in
+**Docker**.
 
 ## Features
 
@@ -150,37 +149,11 @@ backend/
       epub_parser.py, paginator.py, level_detection.py, cover_lookup.py
     vocabulary/router.py /api/vocabulary/
     admin.py             sqladmin views
-    cli.py               create-superuser, import-book, import-django, parse-texts
+    cli.py               create-superuser, import-book, parse-texts
   alembic/               database migrations
   tests/
 frontend/                React + Vite app
 ```
-
-## Migrating from the Django version
-
-The `import-django` command copies books, graded versions, parsed texts and files from the
-old project's database. IDs are preserved, so running it again skips data that was already
-imported. Book owners are migrated together with their accounts, and their old passwords
-keep working: Django `argon2$...` hashes are accepted at login and rehashed right away.
-
-```bash
-docker compose run --rm --no-deps \
-  -e SOURCE_DATABASE_URL=postgresql://USER:PASSWORD@host.docker.internal:5432/graded_readers \
-  -v /path/to/graded_readers/graded_readers/media:/import/media:ro \
-  api python -m app.cli import-django --source-media /import/media [--dry-run]
-```
-
-What changed compared to the Django version:
-
-| Django version | FastAPI version |
-|---|---|
-| Django ORM and migrations | SQLAlchemy 2 + Alembic |
-| DRF ViewSets and serializers | FastAPI routers, with responses and errors kept in DRF format so the frontend works unchanged |
-| django-allauth headless | Custom `app/auth` module: same response format, HttpOnly session cookie, double-submit CSRF (`csrftoken` + `X-CSRFToken`), signed email keys |
-| Django admin | sqladmin at `/admin`; catalog books are added with `python -m app.cli import-book` |
-| `manage.py parse_book_texts` | `python -m app.cli parse-texts [--force] [--sync]` |
-| `post_delete` signals for files | Files are deleted explicitly after commit (`services.delete_*`) |
-| Django locmem cache for OpenAI responses | Redis (`app/cache.py`) |
 
 ## Contributing
 
