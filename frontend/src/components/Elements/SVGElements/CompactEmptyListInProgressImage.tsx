@@ -1,17 +1,18 @@
+import { cn } from '../../../lib/cn'
 import compactEmptyListInProgressLight from '../../../assets/compact-empty-list-in-progress-image-light.svg'
 
 interface CompactEmptyListInProgressImageProps {
-	classNames?: string
+	className?: string
 }
 
 const CompactEmptyListInProgressImage = ({
-	classNames = '',
+	className = '',
 }: CompactEmptyListInProgressImageProps) => {
 	return (
 		<img
 			src={compactEmptyListInProgressLight}
 			alt="compact-empty-list-in-progress-image"
-			className={`block ${classNames}`}
+			className={cn('block', className)}
 		/>
 	)
 }

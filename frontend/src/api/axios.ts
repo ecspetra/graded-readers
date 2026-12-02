@@ -7,28 +7,22 @@ const createClient = (baseURL: string): AxiosInstance => {
 		withCredentials: true,
 		xsrfCookieName: 'csrftoken',
 		xsrfHeaderName: 'X-CSRFToken',
-		headers: {
-			'Content-Type': 'application/json',
-		},
+		headers: { 'Content-Type': 'application/json' },
 	})
 
-	client.interceptors.request.use((cfg) => {
-		if (cfg.data instanceof FormData) {
-			delete cfg.headers['Content-Type']
-		} else if (cfg.data) {
-			cfg.data = camelToSnake(cfg.data)
+	client.interceptors.request.use((config) => {
+		if (config.data instanceof FormData) {
+			delete config.headers['Content-Type']
+		} else if (config.data) {
+			config.data = camelToSnake(config.data)
 		}
-		if (cfg.params) {
-			cfg.params = camelToSnake(cfg.params)
-		}
-		return cfg
+		if (config.params) config.params = camelToSnake(config.params)
+		return config
 	})
 
 	client.interceptors.response.use(
 		(response) => {
-			if (response.data) {
-				response.data = snakeToCamel(response.data)
-			}
+			if (response.data) response.data = snakeToCamel(response.data)
 			return response
 		},
 		(error: unknown) => {

@@ -1,64 +1,47 @@
 import { LANGUAGE_LEVEL } from '../../../config/languageLevelFilters'
-import { type GradedVersionSummary } from '../../../types/book'
+import { cn } from '../../../lib/cn'
+import type { GradedVersionSummary } from '../../../types/book'
 import Label from '../Label/Label'
 
-const LEVEL_ORDER = Object.keys(LANGUAGE_LEVEL)
+const LEVEL_ORDER: string[] = Object.keys(LANGUAGE_LEVEL)
 
 interface BookLevelBadgeProps {
-	level: GradedVersionSummary[]
-	classNames?: string
-	isBookLevelsUpdated?: boolean
-	isShowBackground?: boolean
-	isHeaderLevelBadge?: boolean
+	versions: GradedVersionSummary[]
+	className?: string
+	isNewLevel?: boolean
+	hasBackground?: boolean
+	isLarge?: boolean
 }
 
+const getLowestLevel = (levels: string[]) =>
+	[...levels].sort((a, b) => LEVEL_ORDER.indexOf(a) - LEVEL_ORDER.indexOf(b))[0]
+
 const BookLevelBadge = ({
-	level,
-	classNames = '',
-	isBookLevelsUpdated = false,
-	isShowBackground = false,
-	isHeaderLevelBadge = false,
+	versions,
+	className,
+	isNewLevel = false,
+	hasBackground = false,
+	isLarge = false,
 }: BookLevelBadgeProps) => {
-	const completedLevels = level
-		.filter((version) => version.status === 'done')
-		.map((version) => version.level)
+	const completedLevels = versions
+		.filter(({ status }) => status === 'done')
+		.map(({ level }) => level)
+	const levels = completedLevels.length > 0 ? completedLevels : versions.map(({ level }) => level)
 
-	const displayedLevels =
-		completedLevels.length > 0 ? completedLevels : level.map((version) => version.level)
-
-	const isShowPlusLevel = displayedLevels.length > 1
-
-	const badgeBackground = isShowBackground
-		? 'bg-raised card-shadow px-2.5 py-1 rounded-full'
-		: 'bg-transparent'
-
-	const textSize = isHeaderLevelBadge ? 'text-lg' : 'text-sm'
-	const iconSize = isHeaderLevelBadge ? 'size-5 -mt-0.5' : 'size-4'
-
-	const lowestLevel = [...displayedLevels].sort(
-		(a, b) => LEVEL_ORDER.indexOf(a) - LEVEL_ORDER.indexOf(b),
-	)[0]
-
-	if (isBookLevelsUpdated) {
-		return (
-			<Label
-				labelType="bookLevelBadge"
-				iconClassNames={`flex-none text-accent ${iconSize}`}
-				classNames={`text-accent ${badgeBackground} ${classNames}`}
-			>
-				New Level
-			</Label>
-		)
-	}
+	if (!isNewLevel && levels.length === 0) return null
 
 	return (
 		<Label
 			labelType="bookLevelBadge"
-			iconClassNames={`flex-none text-accent ${iconSize}`}
-			classNames={`${badgeBackground} ${textSize} ${classNames}`}
+			iconClassName={cn('text-accent', isLarge ? 'size-5 -mt-0.5' : 'size-4')}
+			className={cn(
+				hasBackground && 'bg-raised shadow-card px-2.5 py-1 rounded-full',
+				isLarge ? 'text-lg' : 'text-sm',
+				isNewLevel && 'text-accent',
+				className,
+			)}
 		>
-			{lowestLevel}
-			{isShowPlusLevel && '+'}
+			{isNewLevel ? 'New Level' : `${getLowestLevel(levels) ?? ''}${levels.length > 1 ? '+' : ''}`}
 		</Label>
 	)
 }

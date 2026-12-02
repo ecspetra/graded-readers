@@ -6,7 +6,7 @@ const Library = () => {
 	const [params] = useSearchParams()
 	const listType = parseListType(params.get('list'))
 
-	return <LargeGridBooksList listType={listType} isShowFilters={true} />
+	return <LargeGridBooksList key={listType} listType={listType} isShowFilters />
 }
 
 export default Library

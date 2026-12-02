@@ -1,12 +1,12 @@
 import type { IconProps } from './types'
 
-const TickIcon = ({ color = 'currentColor', classNames = '' }: IconProps) => (
+const TickIcon = ({ color = 'currentColor', className = '' }: IconProps) => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
 		width={512}
 		height={512}
 		viewBox="0 0 32 32"
-		className={classNames}
+		className={className}
 	>
 		<path
 			fill={color}

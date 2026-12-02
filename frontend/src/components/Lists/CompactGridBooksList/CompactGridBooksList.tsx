@@ -1,28 +1,29 @@
-import type { JSX } from 'react'
+import type { ReactNode } from 'react'
 import { BOOKS_LISTS } from '../../../types/book'
+import { pluralize } from '../../../utils/string'
 import BooksList from '../BooksList/BooksList'
 
 interface CompactGridBooksListProps {
 	listTitle: string
-	classNames?: string
-	icon?: JSX.Element
+	className?: string
+	icon?: ReactNode
 }
 
-const CompactGridBooksList = ({ listTitle, classNames = '', icon }: CompactGridBooksListProps) => (
+const CompactGridBooksList = ({ listTitle, className, icon }: CompactGridBooksListProps) => (
 	<BooksList.Root
 		listType={BOOKS_LISTS.favorites.value}
 		layout="compactGrid"
 		booksToRenderCount={4}
-		classNames={classNames}
+		className={className}
 	>
 		<BooksList.State
 			variant="card"
 			listTitle={listTitle}
 			icon={icon}
-			listTotal={(count) => `${count} book${count === 1 ? '' : 's'} saved`}
+			listTotal={(_count, total) => `${pluralize(total, 'book')} saved`}
 		>
 			<BooksList.Grid />
-			<BooksList.LoadMore classNames="w-fit mx-auto mt-6" />
+			<BooksList.LoadMore />
 		</BooksList.State>
 	</BooksList.Root>
 )

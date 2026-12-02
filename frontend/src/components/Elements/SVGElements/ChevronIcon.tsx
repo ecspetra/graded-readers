@@ -1,12 +1,12 @@
 import type { IconProps } from './types'
 
-const ChevronIcon = ({ color = 'currentColor', classNames = '' }: IconProps) => (
+const ChevronIcon = ({ color = 'currentColor', className = '' }: IconProps) => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
 		width={800}
 		height={800}
 		viewBox="0 -5 24 24"
-		className={classNames}
+		className={className}
 	>
 		<path
 			fill={color}

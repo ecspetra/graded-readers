@@ -1,30 +1,22 @@
+import { cn } from '../../../../../lib/cn'
 import Title from '../../../../Title/Title'
 import { useBookCardContext } from './BookCardContext'
 
 interface BookCardTitleProps {
-	renderAs?: 'heading' | 'paragraph'
-	classNames?: string
+	isCompact?: boolean
+	className?: string
 }
 
-const BookCardTitle = ({ renderAs = 'heading', classNames = '' }: BookCardTitleProps) => {
-	const book = useBookCardContext()
-
-	if (renderAs === 'paragraph') {
-		return (
-			<p
-				className={`line-clamp-2 font-bold text-sm overflow-hidden text-ellipsis break-words leading-normal ${classNames}`}
-			>
-				{book.title}
-			</p>
-		)
-	}
+const BookCardTitle = ({ isCompact = false, className }: BookCardTitleProps) => {
+	const { title } = useBookCardContext()
 
 	return (
 		<Title
 			titleType="h5"
-			classNames={`line-clamp-2 overflow-hidden text-ellipsis break-words ${classNames}`}
+			as="h3"
+			className={cn('break-words line-clamp-2', isCompact && 'text-sm', className)}
 		>
-			{book.title}
+			{title}
 		</Title>
 	)
 }

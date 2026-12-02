@@ -1,12 +1,11 @@
 import { Form, Formik } from 'formik'
-import { getApiErrorMessages } from '../../api/auth'
-import { useState } from 'react'
 import * as Yup from 'yup'
-import { type EditProfileFormValues } from '../../types/auth'
-import { type FormMessageTypes } from '../../types/formMessage'
-import Button from '../Elements/Button/Button'
+import { requiredString } from '../../config/validation'
+import { useFormSubmit } from '../../hooks/useFormSubmit'
+import type { EditProfileFormValues } from '../../types/auth'
 import FormMessage from '../Elements/FormMessage/FormMessage'
 import InputField from '../Elements/InputField/InputField'
+import FormActions from './FormActions'
 
 interface EditProfileFormProps {
 	initialValues: EditProfileFormValues
@@ -14,55 +13,36 @@ interface EditProfileFormProps {
 	onCancel: () => void
 }
 
-const schema = Yup.object({
-	firstName: Yup.string().required('This field is required'),
-	lastName: Yup.string().required('This field is required'),
+const SCHEMA = Yup.object({
+	firstName: requiredString(),
+	lastName: requiredString(),
 })
 
 const EditProfileForm = ({ initialValues, onSubmit, onCancel }: EditProfileFormProps) => {
-	const [formMessage, setFormMessage] = useState<FormMessageTypes | null>(null)
-
-	const handleSubmit = async (values: EditProfileFormValues) => {
-		setFormMessage(null)
-		try {
-			await onSubmit(values)
-		} catch (error) {
-			setFormMessage({ type: 'error', messages: getApiErrorMessages(error) })
-		}
-	}
+	const { formMessage, handleSubmit } = useFormSubmit((values: EditProfileFormValues) =>
+		onSubmit(SCHEMA.cast(values)),
+	)
 
 	return (
-		<Formik initialValues={initialValues} validationSchema={schema} onSubmit={handleSubmit}>
+		<Formik initialValues={initialValues} validationSchema={SCHEMA} onSubmit={handleSubmit}>
 			{({ isSubmitting }) => (
 				<Form noValidate className="flex flex-col gap-4">
 					<InputField
 						type="text"
 						name="firstName"
-						placeholder="First name"
 						label="First name"
+						placeholder="First name"
 						required
 					/>
 					<InputField
 						type="text"
 						name="lastName"
-						placeholder="Last name"
 						label="Last name"
+						placeholder="Last name"
 						required
 					/>
 					{formMessage && <FormMessage type={formMessage.type} message={formMessage.messages} />}
-					<div className="flex gap-3 mt-2">
-						<Button buttonType="default" classNames="flex-1" onClick={onCancel}>
-							Cancel
-						</Button>
-						<Button
-							buttonType="primary"
-							classNames="flex-1"
-							htmlType="submit"
-							isLoading={isSubmitting}
-						>
-							Save
-						</Button>
-					</div>
+					<FormActions isSubmitting={isSubmitting} onCancel={onCancel} />
 				</Form>
 			)}
 		</Formik>

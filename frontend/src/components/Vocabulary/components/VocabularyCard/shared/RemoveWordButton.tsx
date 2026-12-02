@@ -1,22 +1,23 @@
 import type { ReactNode } from 'react'
+import { cn } from '../../../../../lib/cn'
 import Button from '../../../../Elements/Button/Button'
 import DeleteIcon from '../../../../Elements/SVGElements/DeleteIcon'
 
 interface RemoveWordButtonProps {
 	word: string
 	onClick: () => void
-	classNames?: string
+	className?: string
 	children?: ReactNode
 }
 
-const RemoveWordButton = ({ word, onClick, classNames = '', children }: RemoveWordButtonProps) => (
+const RemoveWordButton = ({ word, onClick, className, children }: RemoveWordButtonProps) => (
 	<Button
-		buttonType="default"
-		buttonSize="small"
-		buttonIcon={<DeleteIcon />}
+		variant="default"
+		size="small"
+		icon={<DeleteIcon />}
 		onClick={onClick}
-		classNames={`flex-none ${classNames}`}
-		aria-label={children ? undefined : `Remove “${word}” from vocabulary`}
+		className={cn('flex-none', className)}
+		aria-label={`Remove “${word}” from vocabulary`}
 	>
 		{children}
 	</Button>

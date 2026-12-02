@@ -1,12 +1,12 @@
 import type { IconProps } from './types'
 
-const MyBooksIcon = ({ color = 'currentColor', classNames = '' }: IconProps) => (
+const MyBooksIcon = ({ color = 'currentColor', className = '' }: IconProps) => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
 		width={512}
 		height={512}
 		viewBox="0 0 26 26"
-		className={classNames}
+		className={className}
 	>
 		<path
 			fill={color}

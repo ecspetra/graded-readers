@@ -1,13 +1,13 @@
 import type { IconProps } from './types'
 
-const NotFoundIcon = ({ classNames = '' }: IconProps) => (
+const NotFoundIcon = ({ className = '' }: IconProps) => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
 		width="100%"
 		height="100%"
 		fill="none"
 		viewBox="0 0 73 29"
-		className={classNames}
+		className={className}
 	>
 		<path
 			fill="url(#a)"

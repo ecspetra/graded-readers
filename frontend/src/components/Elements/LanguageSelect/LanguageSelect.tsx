@@ -1,45 +1,18 @@
-import type { JSX } from 'react'
-import { getLanguageName } from '../../../handlers/languageHandlers'
-import SelectField from '../SelectField/SelectField'
+import { useMemo } from 'react'
+import { toLanguageOptions } from '../../../handlers/languageHandlers'
+import SelectField, { type SelectFieldProps } from '../SelectField/SelectField'
 
-interface LanguageSelectProps {
-	availableLanguages: string[]
-	selectedLanguage?: string
-	classNames?: string
-	onChange?: (lang: string) => void
-	placeholder?: string
-	label?: string
-	labelIcon?: JSX.Element
-	allowClear?: boolean
+interface LanguageSelectProps extends Omit<SelectFieldProps, 'options'> {
+	languages: readonly string[]
 }
 
 const LanguageSelect = ({
-	availableLanguages,
-	selectedLanguage,
-	classNames = '',
-	onChange,
+	languages,
 	placeholder = 'All Languages',
-	label = '',
-	labelIcon,
-	allowClear = true,
+	...props
 }: LanguageSelectProps) => {
-	const languageOptions = availableLanguages.map((lang) => ({
-		value: lang,
-		label: getLanguageName(lang, availableLanguages),
-	}))
-
-	return (
-		<SelectField
-			options={languageOptions}
-			placeholder={placeholder}
-			value={selectedLanguage}
-			onChange={(value) => onChange?.(String(value))}
-			classNames={classNames}
-			label={label}
-			labelIcon={labelIcon}
-			allowClear={allowClear}
-		/>
-	)
+	const options = useMemo(() => toLanguageOptions(languages), [languages])
+	return <SelectField options={options} placeholder={placeholder} {...props} />
 }
 
 export default LanguageSelect

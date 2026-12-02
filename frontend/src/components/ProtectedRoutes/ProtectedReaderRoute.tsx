@@ -1,27 +1,20 @@
-import type { JSX } from 'react'
-import { Navigate, useParams } from 'react-router-dom'
+import { Navigate, Outlet, useParams } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
 import { useAuth } from '../../hooks/useAuth'
 import { useBookQuery } from '../../hooks/useBookQuery'
-import Loader from '../Elements/SVGElements/Loader'
+import PageLoader from '../Elements/SVGElements/PageLoader'
+import NotFound from '../../pages/NotFound'
 
-interface ProtectedReaderRouteProps {
-	children: JSX.Element
-}
-
-const CENTERED_LOADER = 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full'
-
-const ProtectedReaderRoute = ({ children }: ProtectedReaderRouteProps) => {
+const ProtectedReaderRoute = () => {
 	const { bookId } = useParams<{ bookId: string }>()
 	const { user, isLoading: isAuthLoading } = useAuth()
 	const { data: book, isLoading: isBookLoading } = useBookQuery(user ? bookId : null)
 
-	if (isAuthLoading) return <Loader classNames={CENTERED_LOADER} />
+	if (isAuthLoading || isBookLoading) return <PageLoader isCentered />
 	if (!user) return <Navigate to={ROUTES.AUTH} replace />
-	if (isBookLoading) return <Loader classNames={CENTERED_LOADER} />
-	if (!book) return <Navigate to={ROUTES.NOT_FOUND} replace />
+	if (!book) return <NotFound />
 
-	return children
+	return <Outlet />
 }
 
 export default ProtectedReaderRoute

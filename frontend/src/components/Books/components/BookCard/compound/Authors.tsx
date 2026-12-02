@@ -1,16 +1,18 @@
 import { formatAuthors } from '../../../../../handlers/bookHandlers'
+import { cn } from '../../../../../lib/cn'
 import { useBookCardContext } from './BookCardContext'
 
 interface BookCardAuthorsProps {
-	classNames?: string
+	className?: string
 }
 
-const BookCardAuthors = ({ classNames = '' }: BookCardAuthorsProps) => {
-	const book = useBookCardContext()
+const BookCardAuthors = ({ className }: BookCardAuthorsProps) => {
+	const { authors } = useBookCardContext()
+	if (!authors.length) return null
 
 	return (
-		<span className={`block text-ink-muted text-sm truncate font-semibold ${classNames}`}>
-			{formatAuthors(book.authors)}
+		<span className={cn('block font-semibold text-ink-muted text-sm truncate', className)}>
+			{formatAuthors(authors)}
 		</span>
 	)
 }

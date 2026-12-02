@@ -1,12 +1,13 @@
 import { type InfiniteData, useMutation, useQueryClient } from '@tanstack/react-query'
-import { isAxiosError } from 'axios'
-import { type DrfPaginatedResponse } from '../../../api/books'
+import { getApiErrorMessage } from '../../../api/errors'
+import type { DrfPaginatedResponse } from '../../../api/pagination'
 import {
 	addVocabularyWordApi,
 	type ApiVocabularyItem,
 	removeVocabularyWordApi,
 } from '../../../api/vocabulary'
-import { useToastApi } from '../../../api/toast-api'
+import { authQueryKeys } from '../../../api/queryKeys'
+import { useToastApi } from '../../../hooks/useToastApi'
 import { vocabularyQueryKeys } from './vocabularyQueryKeys'
 
 interface AddWordVariables {
@@ -19,20 +20,13 @@ type ListPages = InfiniteData<DrfPaginatedResponse<ApiVocabularyItem>>
 
 const TEMP_ID_PREFIX = 'temp-'
 
-const getErrorMessage = (error: unknown, fallback: string): string => {
-	if (isAxiosError(error) && error.response?.data && typeof error.response.data === 'object') {
-		const first = Object.values(error.response.data as Record<string, unknown>)[0]
-		if (Array.isArray(first) && typeof first[0] === 'string') return first[0]
-		if (typeof first === 'string') return first
-	}
-	return fallback
-}
-
 export const useVocabularyMutations = () => {
 	const queryClient = useQueryClient()
 	const { toast } = useToastApi()
 
 	const invalidateAll = () => queryClient.invalidateQueries({ queryKey: vocabularyQueryKeys.all })
+	const invalidateAccount = () => queryClient.invalidateQueries({ queryKey: authQueryKeys.account })
+	const handleSettled = () => Promise.all([invalidateAll(), invalidateAccount()])
 
 	const addMutation = useMutation({
 		mutationFn: ({ bookId, word, sentence = '' }: AddWordVariables) =>
@@ -42,7 +36,7 @@ export const useVocabularyMutations = () => {
 			await queryClient.cancelQueries({ queryKey: key })
 			const previous = queryClient.getQueryData<ApiVocabularyItem[]>(key)
 			const optimistic: ApiVocabularyItem = {
-				id: `${TEMP_ID_PREFIX}${Date.now()}`,
+				id: `${TEMP_ID_PREFIX}${crypto.randomUUID()}`,
 				word,
 				usageExample: sentence,
 				language: '',
@@ -55,9 +49,9 @@ export const useVocabularyMutations = () => {
 		},
 		onError: (error, _vars, context) => {
 			if (context) queryClient.setQueryData(context.key, context.previous)
-			toast.error(getErrorMessage(error, 'Could not save the word. Please try again.'))
+			toast.error(getApiErrorMessage(error, 'Could not save the word. Please try again.'))
 		},
-		onSettled: invalidateAll,
+		onSettled: handleSettled,
 	})
 
 	const removeMutation = useMutation({
@@ -85,9 +79,9 @@ export const useVocabularyMutations = () => {
 		},
 		onError: (error, _id, context) => {
 			context?.snapshot.forEach(([key, data]) => queryClient.setQueryData(key, data))
-			toast.error(getErrorMessage(error, 'Could not remove the word. Please try again.'))
+			toast.error(getApiErrorMessage(error, 'Could not remove the word. Please try again.'))
 		},
-		onSettled: invalidateAll,
+		onSettled: handleSettled,
 	})
 
 	return {

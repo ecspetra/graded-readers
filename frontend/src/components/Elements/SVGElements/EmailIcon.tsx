@@ -1,12 +1,12 @@
 import type { IconProps } from './types'
 
-const EmailIcon = ({ color = 'currentColor', classNames = '' }: IconProps) => (
+const EmailIcon = ({ color = 'currentColor', className = '' }: IconProps) => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
 		width={512}
 		height={512}
 		viewBox="0 0 14 14"
-		className={classNames}
+		className={className}
 	>
 		<g fill="none" stroke={color} strokeLinecap="round" strokeLinejoin="round">
 			<path d="M10.05 7A3 3 0 1 1 7 4a3 3 0 0 1 3.05 3Z" />

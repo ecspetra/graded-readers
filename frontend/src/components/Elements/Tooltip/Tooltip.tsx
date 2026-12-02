@@ -1,13 +1,13 @@
 import * as TooltipPrimitive from '@radix-ui/react-tooltip'
 import type { ReactNode } from 'react'
+import { cn } from '../../../lib/cn'
 
 interface TooltipProps {
 	content: ReactNode
 	children: ReactNode
-	side?: 'top' | 'right' | 'bottom' | 'left'
-	align?: 'start' | 'center' | 'end'
+	side?: TooltipPrimitive.TooltipContentProps['side']
+	align?: TooltipPrimitive.TooltipContentProps['align']
 	sideOffset?: number
-	delayDuration?: number
 	className?: string
 }
 
@@ -17,29 +17,26 @@ const Tooltip = ({
 	side = 'top',
 	align = 'center',
 	sideOffset = 6,
-	delayDuration = 200,
-	className = '',
-}: TooltipProps) => {
-	return (
-		<TooltipPrimitive.Provider delayDuration={delayDuration}>
-			<TooltipPrimitive.Root>
-				<TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
-
-				<TooltipPrimitive.Portal>
-					<TooltipPrimitive.Content
-						side={side}
-						align={align}
-						sideOffset={sideOffset}
-						className={`bg-card z-20 rounded-lg px-3 py-2 text-sm card-shadow font-medium ${className}`}
-					>
-						{content}
-
-						<TooltipPrimitive.Arrow className={`fill-card`} />
-					</TooltipPrimitive.Content>
-				</TooltipPrimitive.Portal>
-			</TooltipPrimitive.Root>
-		</TooltipPrimitive.Provider>
-	)
-}
+	className,
+}: TooltipProps) => (
+	<TooltipPrimitive.Root>
+		<TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
+		<TooltipPrimitive.Portal>
+			<TooltipPrimitive.Content
+				side={side}
+				align={align}
+				sideOffset={sideOffset}
+				collisionPadding={8}
+				className={cn(
+					'z-50 bg-card shadow-card px-3 py-2 rounded-lg font-medium text-sm data-[state=delayed-open]:animate-fade-in',
+					className,
+				)}
+			>
+				{content}
+				<TooltipPrimitive.Arrow className="fill-card" />
+			</TooltipPrimitive.Content>
+		</TooltipPrimitive.Portal>
+	</TooltipPrimitive.Root>
+)
 
 export default Tooltip

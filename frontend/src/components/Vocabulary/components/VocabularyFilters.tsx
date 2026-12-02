@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { getAllVocabularyApi } from '../../../api/vocabulary'
-import { useToastApi } from '../../../api/toast-api'
 import { downloadVocabularyCsv } from '../../../handlers/exportVocabulary'
+import { useToastApi } from '../../../hooks/useToastApi'
+import { pluralize } from '../../../utils/string'
 import Button from '../../Elements/Button/Button'
 import LanguageSelect from '../../Elements/LanguageSelect/LanguageSelect'
 import SelectField from '../../Elements/SelectField/SelectField'
@@ -15,11 +16,11 @@ import GridLayoutIcon from '../../Elements/SVGElements/GridLayoutIcon'
 import ListLayoutIcon from '../../Elements/SVGElements/ListLayoutIcon'
 import NewWordsAddedIcon from '../../Elements/SVGElements/NewWordsAddedIcon'
 import Title from '../../Title/Title'
-import { useVocabularyFilterOptions } from '../hooks/useVocabularyFilterOptions'
-import {
-	type VocabularyListFiltersState,
-	type VocabularyListLayout,
-	type VocabularyStats,
+import { useVocabularyStats } from '../hooks/useVocabularyStats'
+import type {
+	VocabularyListFiltersState,
+	VocabularyListLayout,
+	VocabularyStats,
 } from '../model/types'
 
 interface VocabularyFiltersProps {
@@ -31,31 +32,17 @@ interface VocabularyFiltersProps {
 	onLayoutChange: (layout: VocabularyListLayout) => void
 }
 
+const LAYOUT_OPTIONS = [
+	{ layout: 'verticalList', label: 'List layout', Icon: ListLayoutIcon },
+	{ layout: 'largeGrid', label: 'Grid layout', Icon: GridLayoutIcon },
+] as const
+
+const FILTER_CLASS_NAME = 'sm:flex-none sm:w-56'
+
 const getVocabularyStatistics = (stats: VocabularyStats): StatisticsItemData[] => [
-	{
-		title: 'Saved Words',
-		iconColor: 'var(--palette-sunset-glow)',
-		backgroundColor: 'sunset-glow',
-		value: stats.totalWords,
-		icon: <NewWordsAddedIcon />,
-		backgroundIcon: <NewWordsAddedIcon gradientColor="var(--palette-sunset-glow)" />,
-	},
-	{
-		title: 'Books',
-		iconColor: 'var(--accent)',
-		backgroundColor: 'royal-lilac',
-		value: stats.booksWithWords,
-		icon: <BooksFinishedIcon />,
-		backgroundIcon: <BooksFinishedIcon gradientColor="var(--accent)" />,
-	},
-	{
-		title: 'Languages',
-		iconColor: 'var(--palette-light-blue)',
-		backgroundColor: 'light-blue',
-		value: stats.uniqueLanguages,
-		icon: <EarthIcon />,
-		backgroundIcon: <EarthIcon gradientColor="var(--palette-light-blue)" />,
-	},
+	{ title: 'Saved Words', value: stats.totalWords, tone: 'sunset-glow', Icon: NewWordsAddedIcon },
+	{ title: 'Books', value: stats.booksWithWords, tone: 'royal-lilac', Icon: BooksFinishedIcon },
+	{ title: 'Languages', value: stats.uniqueLanguages, tone: 'light-blue', Icon: EarthIcon },
 ]
 
 const VocabularyFilters = ({
@@ -66,14 +53,7 @@ const VocabularyFilters = ({
 	layout,
 	onLayoutChange,
 }: VocabularyFiltersProps) => {
-	const { bookOptions, languages } = useVocabularyFilterOptions()
-
-	const set = <K extends keyof VocabularyListFiltersState>(
-		key: K,
-		v: VocabularyListFiltersState[K],
-	) => onChange({ ...value, [key]: v })
-
-	const activeLayoutButtonClassNames = 'hover:!bg-hover hover:!border-transparent'
+	const { bookOptions, languages } = useVocabularyStats()
 	const { toast } = useToastApi()
 	const [isExporting, setIsExporting] = useState(false)
 
@@ -90,30 +70,30 @@ const VocabularyFilters = ({
 
 	return (
 		<div className="mb-8">
-			<div className="flex sm:flex-row flex-col justify-between items-start gap-4 mb-8">
+			<div className="flex sm:flex-row flex-col justify-between sm:items-start gap-4 mb-6 sm:mb-8">
 				<div>
-					<Title titleType="h3" classNames="mb-2 mt-1">
+					<Title titleType="h3" as="h1" className="mt-1 mb-2">
 						My Vocabulary
 					</Title>
 					<p className="font-medium text-ink-muted">
-						Track and master the vocabulary you've discovered across your readings.
+						Track and master the vocabulary you’ve discovered across your readings.
 					</p>
 				</div>
 				<Button
-					buttonType="default"
-					buttonIcon={<DownloadIcon />}
-					isDisabled={stats.totalWords === 0}
+					variant="default"
+					icon={<DownloadIcon />}
+					disabled={stats.totalWords === 0}
 					isLoading={isExporting}
 					onClick={() => void handleExport()}
-					classNames="flex-none"
+					className="flex-none max-sm:w-full"
 				>
 					Export Vocabulary
 				</Button>
 			</div>
 
 			{stats.totalWords > 0 && (
-				<div className="@container mb-8">
-					<div className="items-start gap-6 grid grid-cols-1 @min-[708px]:grid-cols-3">
+				<div className="@container mb-6 sm:mb-8">
+					<div className="items-start gap-4 sm:gap-6 grid grid-cols-1 @min-[480px]:grid-cols-2 @min-[708px]:grid-cols-3">
 						{getVocabularyStatistics(stats).map((item) => (
 							<StatisticsItem key={item.title} item={item} />
 						))}
@@ -121,44 +101,38 @@ const VocabularyFilters = ({
 				</div>
 			)}
 
-			<div className="flex-col sm:flex-row flex flex-wrap items-center gap-3">
+			<div className="flex sm:flex-row flex-col sm:flex-wrap sm:items-center gap-3">
 				<SelectField
-					classNames="flex-1 sm:flex-none min-w-0 sm:w-56"
+					className={FILTER_CLASS_NAME}
 					options={bookOptions}
 					placeholder="All Books"
 					value={value.bookId}
-					onChange={(v) => set('bookId', String(v))}
+					onChange={(bookId) => onChange({ ...value, bookId })}
 				/>
 				<LanguageSelect
-					classNames="flex-1 sm:flex-none min-w-0 sm:w-56"
-					availableLanguages={languages}
-					selectedLanguage={value.language}
-					onChange={(lang) => set('language', lang)}
+					className={FILTER_CLASS_NAME}
+					languages={languages}
+					value={value.language}
+					onChange={(language) => onChange({ ...value, language })}
 				/>
-				<div className="hidden sm:flex gap-2 ml-auto">
-					<Button
-						buttonType="default"
-						buttonSize="small"
-						aria-label="List layout"
-						buttonIcon={<ListLayoutIcon />}
-						isButtonActivated={layout === 'verticalList'}
-						onClick={() => onLayoutChange('verticalList')}
-						classNames={layout === 'verticalList' ? activeLayoutButtonClassNames : ''}
-					/>
-					<Button
-						buttonType="default"
-						buttonSize="small"
-						aria-label="Grid layout"
-						buttonIcon={<GridLayoutIcon />}
-						isButtonActivated={layout === 'largeGrid'}
-						onClick={() => onLayoutChange('largeGrid')}
-						classNames={layout === 'largeGrid' ? activeLayoutButtonClassNames : ''}
-					/>
+				<div className="max-sm:hidden flex gap-2 ml-auto" role="group" aria-label="Layout">
+					{LAYOUT_OPTIONS.map(({ layout: option, label, Icon }) => (
+						<Button
+							key={option}
+							variant="default"
+							size="small"
+							aria-label={label}
+							aria-pressed={layout === option}
+							icon={<Icon />}
+							isActive={layout === option}
+							onClick={() => onLayoutChange(option)}
+						/>
+					))}
 				</div>
 			</div>
-			{!!total && (
-				<p className="mt-4 font-medium text-ink-muted text-[15px] tabular-nums">
-					{total} {total === 1 ? 'word' : 'words'}
+			{Boolean(total) && (
+				<p className="mt-4 font-medium text-[15px] text-ink-muted tabular-nums" aria-live="polite">
+					{pluralize(total ?? 0, 'word')}
 				</p>
 			)}
 		</div>

@@ -1,10 +1,10 @@
 import type { IconProps } from './types'
 
-const ConvertBookIcon = ({ color = 'currentColor', classNames = '' }: IconProps) => (
+const ConvertBookIcon = ({ color = 'currentColor', className = '' }: IconProps) => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
 		viewBox="0 0 130 88"
-		className={classNames}
+		className={className}
 		fill="none"
 		width="100%"
 		height="100%"

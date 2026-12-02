@@ -1,15 +1,9 @@
 import ModalWrap from '../Modal/ModalWrap'
 
-interface VerifyEmailModalProps {
-	onClose: () => void
-}
-
-const VerifyEmailModal = ({ onClose }: VerifyEmailModalProps) => {
-	return (
-		<ModalWrap title="Verify Email" onClose={onClose}>
-			<p>Please check your inbox and verify your email address to continue.</p>
-		</ModalWrap>
-	)
-}
+const VerifyEmailModal = () => (
+	<ModalWrap title="Verify Email">
+		<p>Please check your inbox and verify your email address to continue.</p>
+	</ModalWrap>
+)
 
 export default VerifyEmailModal

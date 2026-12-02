@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useAuth } from '../../../hooks/useAuth'
 import { useOpenModal } from '../../../hooks/useOpenModal'
 import { useModalStore } from '../../../store/useModalStore'
-import AuthForm from '../../Forms/AuthForm'
+import AuthForm, { type AuthResult } from '../../Forms/AuthForm'
 import Title from '../../Title/Title'
 import ModalWrap from '../Modal/ModalWrap'
 import LogoImage from '../SVGElements/LogoImage'
@@ -17,24 +17,26 @@ const AuthModal = ({ onClose }: AuthModalProps) => {
 	const setPendingModal = useModalStore((state) => state.setPendingModal)
 	const openModal = useOpenModal()
 
-	// Once the user signs in, resume whatever modal originally triggered the
-	// auth gate (re-running its guard, so e.g. an unverified email chains
-	// straight into the verify-email modal instead of the original target).
 	useEffect(() => {
 		if (!user || !pendingModal) return
 		setPendingModal(null)
 		openModal(pendingModal.name, pendingModal.props)
 	}, [user, pendingModal, setPendingModal, openModal])
 
+	const handleSuccess = (result: AuthResult) => {
+		if (result === 'verify_email') setPendingModal(null)
+		if (result === 'verify_email' || !pendingModal) onClose()
+	}
+
 	return (
-		<ModalWrap onClose={onClose}>
-			<div className="flex justify-center items-center mt-4 mb-8">
-				<Title titleType="h5" classNames="mr-2">
+		<ModalWrap>
+			<div className="flex flex-wrap justify-center items-center gap-2 mt-4 mb-8">
+				<Title titleType="h5" as="h2">
 					Sign in with
 				</Title>
 				<LogoImage />
 			</div>
-			<AuthForm isShowTitle={false} />
+			<AuthForm isShowTitle={false} onSuccess={handleSuccess} />
 		</ModalWrap>
 	)
 }

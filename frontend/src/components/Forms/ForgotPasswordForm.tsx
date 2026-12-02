@@ -1,12 +1,11 @@
 import { Form, Formik } from 'formik'
-import { useState } from 'react'
 import * as Yup from 'yup'
-import { getApiErrorMessages } from '../../api/auth'
-import type { FormMessageTypes } from '../../types/formMessage'
+import { emailField } from '../../config/validation'
+import { useFormSubmit } from '../../hooks/useFormSubmit'
 import Button from '../Elements/Button/Button'
 import FormMessage from '../Elements/FormMessage/FormMessage'
 import InputField from '../Elements/InputField/InputField'
-import Title from '../Title/Title'
+import FormHeader from './FormHeader'
 
 interface ForgotPasswordFormProps {
 	onSubmit: (email: string) => Promise<void>
@@ -14,79 +13,38 @@ interface ForgotPasswordFormProps {
 	isShowTitle?: boolean
 }
 
+const SCHEMA = Yup.object({ email: emailField() })
+
 const ForgotPasswordForm = ({
 	onSubmit,
 	backToLogin,
 	isShowTitle = true,
 }: ForgotPasswordFormProps) => {
-	const [isLoading, setIsLoading] = useState(false)
-	const [formMessage, setFormMessage] = useState<FormMessageTypes | null>(null)
-
-	const initialValues = { email: '' }
-
-	const schema = Yup.object().shape({
-		email: Yup.string().email('Please enter a valid email').required('This field is required'),
-	})
-
-	const handleSubmit = async (values: { email: string }) => {
-		setIsLoading(true)
-		setFormMessage(null)
-
-		try {
-			await onSubmit(values.email)
-			setFormMessage({
-				type: 'success',
-				messages: ['A password reset link has been sent to your email'],
-			})
-		} catch (error) {
-			setFormMessage({ type: 'error', messages: getApiErrorMessages(error) })
-		} finally {
-			setIsLoading(false)
-		}
-	}
+	const { formMessage, handleSubmit } = useFormSubmit(
+		({ email }: { email: string }) => onSubmit(email.trim()),
+		{ successMessage: 'A password reset link has been sent to your email' },
+	)
 
 	return (
 		<div className="w-full">
 			{isShowTitle && (
-				<>
-					<Title titleType="h1" classNames="text-center !mb-1">
-						Forgot Password?
-					</Title>
-					<p className="mb-5 text-ink-muted text-center">
-						Provide your email to receive a password reset link
-					</p>
-				</>
+				<FormHeader
+					title="Forgot Password?"
+					description="Provide your email to receive a password reset link"
+				/>
 			)}
-			<Formik initialValues={initialValues} validationSchema={schema} onSubmit={handleSubmit}>
-				{() => (
-					<Form noValidate className="flex flex-col">
-						<InputField
-							type="email"
-							name="email"
-							placeholder="Email"
-							label="Email"
-							classNames="mb-4"
-							required
-						/>
-						{formMessage && (
-							<FormMessage
-								type={formMessage.type}
-								message={formMessage.messages}
-								classNames="mb-4"
-							/>
-						)}
-						<Button
-							buttonType="primary"
-							classNames="w-full mb-4"
-							htmlType="submit"
-							isLoading={isLoading}
-						>
+			<Formik initialValues={{ email: '' }} validationSchema={SCHEMA} onSubmit={handleSubmit}>
+				{({ isSubmitting }) => (
+					<Form noValidate className="flex flex-col gap-4">
+						<InputField type="email" name="email" placeholder="Email" label="Email" required />
+						{formMessage && <FormMessage type={formMessage.type} message={formMessage.messages} />}
+						<Button variant="primary" className="w-full" type="submit" isLoading={isSubmitting}>
 							Reset Password
 						</Button>
 					</Form>
 				)}
 			</Formik>
-			<Button buttonType="text" onClick={backToLogin} classNames="mx-auto">
+			<Button variant="text" onClick={backToLogin} className="mx-auto mt-4">
 				Back to Login
 			</Button>
 		</div>

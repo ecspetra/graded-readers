@@ -15,3 +15,7 @@ export const authQueryKeys = {
 	session: ['auth', 'session'] as const,
 	account: ['auth', 'account'] as const,
 }
+
+export const notificationQueryKeys = {
+	all: ['notifications'] as const,
+}

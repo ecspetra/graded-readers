@@ -8,7 +8,7 @@ interface NewWordsAddedIconProps extends IconProps {
 const NewWordsAddedIcon = ({
 	color = 'currentColor',
 	gradientColor = '',
-	classNames = '',
+	className = '',
 }: NewWordsAddedIconProps) => {
 	const id = useId().replace(/:/g, '')
 	const useGradient = Boolean(gradientColor)
@@ -16,7 +16,7 @@ const NewWordsAddedIcon = ({
 	const fill = (gradientId: string) => (useGradient ? `url(#${gradientId}_${id})` : color)
 
 	return (
-		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" className={classNames}>
+		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" className={className}>
 			{useGradient && (
 				<defs>
 					<linearGradient

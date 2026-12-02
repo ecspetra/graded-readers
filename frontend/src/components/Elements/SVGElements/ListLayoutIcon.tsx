@@ -1,13 +1,13 @@
 import type { IconProps } from './types'
 
-const ListLayoutIcon = ({ color = 'currentColor', classNames = '' }: IconProps) => (
+const ListLayoutIcon = ({ color = 'currentColor', className = '' }: IconProps) => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
 		width={24}
 		height={24}
 		fill="none"
 		viewBox="0 0 24 24"
-		className={classNames}
+		className={className}
 	>
 		<path
 			stroke={color}

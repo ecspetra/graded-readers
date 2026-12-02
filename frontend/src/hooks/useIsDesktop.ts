@@ -1,16 +1,5 @@
-import { useSyncExternalStore } from 'react'
+import { useMediaQuery } from './useMediaQuery'
 
-const DESKTOP_QUERY = '(min-width: 1024px)'
+export const DESKTOP_QUERY = '(min-width: 1024px)'
 
-const subscribe = (onChange: () => void) => {
-	const media = window.matchMedia(DESKTOP_QUERY)
-	media.addEventListener('change', onChange)
-	return () => media.removeEventListener('change', onChange)
-}
-
-export const useIsDesktop = () =>
-	useSyncExternalStore(
-		subscribe,
-		() => window.matchMedia(DESKTOP_QUERY).matches,
-		() => true,
-	)
+export const useIsDesktop = () => useMediaQuery(DESKTOP_QUERY, true)

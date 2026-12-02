@@ -1,17 +1,18 @@
+import { cn } from '../../../lib/cn'
 import compactEmptyListFavoritesImageLight from '../../../assets/compact-empty-list-favorites-image-light.svg'
 
 interface CompactEmptyListFavoritesImageProps {
-	classNames?: string
+	className?: string
 }
 
 const CompactEmptyListFavoritesImage = ({
-	classNames = '',
+	className = '',
 }: CompactEmptyListFavoritesImageProps) => {
 	return (
 		<img
 			src={compactEmptyListFavoritesImageLight}
 			alt="compact-empty-list-favorites-image"
-			className={`block ${classNames}`}
+			className={cn('block', className)}
 		/>
 	)
 }

@@ -1,4 +1,4 @@
-import { type FC } from 'react'
+import type { FC } from 'react'
 import AuthModal from '../components/Elements/Modals/AuthModal'
 import ChangePasswordModal from '../components/Elements/Modals/ChangePasswordModal'
 import DeleteBookModal from '../components/Elements/Modals/DeleteBookModal'
@@ -7,7 +7,7 @@ import DownloadBookModal from '../components/Elements/Modals/DownloadBookModal'
 import EditProfileModal from '../components/Elements/Modals/EditProfileModal'
 import OutOfCreditsModal from '../components/Elements/Modals/OutOfCreditsModal'
 import VerifyEmailModal from '../components/Elements/Modals/VerifyEmailModal'
-import { type ModalName, type ModalPropsMap } from './modalNames'
+import type { ModalName, ModalPropsMap } from './modalNames'
 
 export type { ModalName, ModalPropsMap } from './modalNames'
 

@@ -1,5 +1,6 @@
 import { Form, Formik } from 'formik'
 import * as Yup from 'yup'
+import { passwordConfirmationField, passwordField } from '../../config/validation'
 import type { PasswordFormValues } from '../../types/auth'
 import type { FormMessageTypes } from '../../types/formMessage'
 import Button from '../Elements/Button/Button'
@@ -7,55 +8,49 @@ import FormMessage from '../Elements/FormMessage/FormMessage'
 import InputField from '../Elements/InputField/InputField'
 
 interface PasswordFormProps {
-	isLoading: boolean
 	formMessage: FormMessageTypes | null
-	okText: string
+	submitText: string
 	onSubmit: (values: PasswordFormValues) => Promise<void>
 }
 
-const PasswordForm = ({ isLoading, formMessage, okText, onSubmit }: PasswordFormProps) => {
-	const initialValues: PasswordFormValues = {
-		password: '',
-		passwordConfirmation: '',
-	}
+const INITIAL_VALUES: PasswordFormValues = { password: '', passwordConfirmation: '' }
 
-	const schema = Yup.object({
-		password: Yup.string()
-			.min(8, 'Password must be at least 8 characters')
-			.required('This field is required'),
-		passwordConfirmation: Yup.string()
-			.oneOf([Yup.ref('password')], 'Passwords do not match')
-			.required('This field is required'),
-	})
+const SCHEMA = Yup.object({
+	password: passwordField(),
+	passwordConfirmation: passwordConfirmationField(),
+})
 
-	return (
-		<Formik initialValues={initialValues} validationSchema={schema} onSubmit={onSubmit}>
-			{() => (
-				<Form noValidate className="flex flex-col">
-					<InputField
-						type="password"
-						name="password"
-						placeholder="Password"
-						classNames="mb-4"
-						required
-					/>
-					<InputField
-						type="password"
-						name="passwordConfirmation"
-						placeholder="Confirm Password"
-						classNames="mb-4"
-						required
-					/>
-					{formMessage && (
-						<FormMessage type={formMessage.type} message={formMessage.messages} classNames="mb-4" />
-					)}
-					<Button buttonType="primary" classNames="w-full" htmlType="submit" isLoading={isLoading}>
-						{okText}
-					</Button>
-				</Form>
-			)}
-		</Formik>
-	)
-}
+const PasswordForm = ({ formMessage, submitText, onSubmit }: PasswordFormProps) => (
+	<Formik initialValues={INITIAL_VALUES} validationSchema={SCHEMA} onSubmit={onSubmit}>
+		{({ isSubmitting }) => (
+			<Form noValidate className="flex flex-col gap-4">
+				<InputField
+					type="password"
+					name="password"
+					placeholder="Password"
+					autoComplete="new-password"
+					required
+				/>
+				<InputField
+					type="password"
+					name="passwordConfirmation"
+					placeholder="Confirm Password"
+					autoComplete="new-password"
+					required
+				/>
+				{formMessage && <FormMessage type={formMessage.type} message={formMessage.messages} />}
+				<Button
+					variant="primary"
+					className="w-full"
+					type="submit"
+					isLoading={isSubmitting}
+					disabled={formMessage?.type === 'success'}
+				>
+					{submitText}
+				</Button>
+			</Form>
+		)}
+	</Formik>
+)
 
 export default PasswordForm

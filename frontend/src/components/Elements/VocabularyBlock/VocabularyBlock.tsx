@@ -1,6 +1,7 @@
 import * as Popover from '@radix-ui/react-popover'
 import { useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useShallow } from 'zustand/react/shallow'
+import { cn } from '../../../lib/cn'
 import { useReaderStore } from '../../../store/useReaderStore'
 import { useBookVocabulary } from '../../Vocabulary/hooks/useBookVocabulary'
 import { useVocabularyMutations } from '../../Vocabulary/hooks/useVocabularyMutations'
@@ -8,128 +9,126 @@ import Button from '../Button/Button'
 import CloseIcon from '../SVGElements/CloseIcon'
 import EmptyVocabularyImage from '../SVGElements/EmptyVocabularyListImage'
 import VocabularyIcon from '../SVGElements/VocabularyIcon'
-import { useShallow } from 'zustand/react/shallow'
 
-const VocabularyBlock = () => {
-	const { bookId } = useParams<{ bookId: string }>()
-	const { isVocabularyOpen, openVocabulary, closeVocabulary } = useReaderStore(
-		useShallow((s) => ({
-			isVocabularyOpen: s.isVocabularyOpen,
-			openVocabulary: s.openVocabulary,
-			closeVocabulary: s.closeVocabulary,
-		})),
+const BADGE_BUMP_MS = 400
+
+interface VocabularyBlockProps {
+	bookId: string
+}
+
+const useBadgeBump = (count: number, isReady: boolean) => {
+	const [isBumping, setIsBumping] = useState(false)
+	const previousCountRef = useRef<number | null>(null)
+
+	useEffect(() => {
+		if (!isReady) return
+		const previous = previousCountRef.current
+		previousCountRef.current = count
+		if (previous === null || count <= previous) return
+		setIsBumping(true)
+		const timeout = setTimeout(() => setIsBumping(false), BADGE_BUMP_MS)
+		return () => clearTimeout(timeout)
+	}, [count, isReady])
+
+	return isBumping
+}
+
+const VocabularyBlock = ({ bookId }: VocabularyBlockProps) => {
+	const { isOpen, setIsOpen } = useReaderStore(
+		useShallow((state) => ({ isOpen: state.isVocabularyOpen, setIsOpen: state.setVocabularyOpen })),
 	)
-	const { words: newWords, isLoading } = useBookVocabulary(bookId)
+	const { words, isLoading } = useBookVocabulary(bookId)
 	const { removeWord } = useVocabularyMutations()
+	const listRef = useRef<HTMLUListElement>(null)
+	const [isScrollEnd, setIsScrollEnd] = useState(true)
+	const isBadgeBumping = useBadgeBump(words.length, !isLoading)
 
-	const blockRef = useRef<HTMLDivElement | null>(null)
-	const listRef = useRef<HTMLDivElement | null>(null)
-	const [isScrollEnd, setIsScrollEnd] = useState(false)
-	const [isBadgeBumping, setIsBadgeBumping] = useState(false)
-	const prevWordsCountRef = useRef<number | null>(null)
+	const updateScrollEnd = () => {
+		const list = listRef.current
+		setIsScrollEnd(!list || list.scrollTop + list.clientHeight >= list.scrollHeight - 5)
+	}
 
-	useEffect(() => {
-		if (isLoading) return
-		if (prevWordsCountRef.current !== null && newWords.length > prevWordsCountRef.current) {
-			setIsBadgeBumping(true)
-			const timeout = setTimeout(() => setIsBadgeBumping(false), 400)
-			prevWordsCountRef.current = newWords.length
-			return () => clearTimeout(timeout)
-		}
-		prevWordsCountRef.current = newWords.length
-	}, [newWords.length, isLoading])
-
-	useEffect(() => {
-		if (!listRef.current) return
-		const el = listRef.current
-		const onScroll = () => {
-			setIsScrollEnd(el.scrollTop + el.clientHeight >= el.scrollHeight - 5)
-		}
-		el.addEventListener('scroll', onScroll)
-		onScroll()
-		return () => el.removeEventListener('scroll', onScroll)
-	}, [newWords, isVocabularyOpen])
+	useEffect(updateScrollEnd, [words.length, isOpen])
 
 	return (
-		<Popover.Root
-			open={isVocabularyOpen}
-			onOpenChange={(open) => (open ? openVocabulary() : closeVocabulary())}
-		>
+		<Popover.Root open={isOpen} onOpenChange={setIsOpen}>
 			<Popover.Trigger asChild>
-				<Button buttonType="neutral" buttonIcon={<VocabularyIcon />}>
-					Vocabulary{' '}
+				<Button
+					variant="neutral"
+					icon={<VocabularyIcon />}
+					aria-label={`Vocabulary, ${words.length} saved words`}
+					className="max-sm:px-4"
+				>
+					<span className="max-sm:sr-only">Vocabulary</span>
 					<span
-						className={`flex justify-center items-center bg-gradient-to-t from-blush-pink to-accent px-1 rounded-full min-w-[24px] h-[24px] text-sm text-on-solid font-extrabold ${
-							isBadgeBumping ? 'animate-badge-bump' : ''
-						}`}
+						className={cn(
+							'flex justify-center items-center bg-gradient-to-t from-blush-pink to-accent px-1 rounded-full min-w-6 h-6 font-extrabold text-on-solid text-sm',
+							isBadgeBumping && 'animate-badge-bump',
+						)}
 					>
-						{newWords.length}
+						{words.length}
 					</span>
 				</Button>
 			</Popover.Trigger>
 			<Popover.Portal>
 				<Popover.Content
-					ref={blockRef}
 					side="top"
 					align="end"
 					sideOffset={10}
-					onInteractOutside={(e) => e.preventDefault()}
-					className={`z-20 w-80 rounded-2xl card-shadow card-border overflow-hidden
-						bg-card
-						data-[state=open]:animate-fadeIn`}
+					collisionPadding={8}
+					onInteractOutside={(event) => event.preventDefault()}
+					className="z-30 bg-card shadow-card border border-line rounded-2xl w-80 max-w-[calc(100vw-1rem)] overflow-hidden data-[state=open]:animate-fade-in"
 				>
-					{/* Header */}
-					<div className={`flex justify-between items-center px-4 py-3 border-b border-line`}>
+					<div className="flex justify-between items-center px-4 py-3 border-line border-b">
 						<span className="flex items-center gap-2 font-bold text-sm">
-							<VocabularyIcon classNames="size-4" />
-							Vocabulary ({newWords.length})
+							<VocabularyIcon className="size-4" />
+							Vocabulary ({words.length})
 						</span>
-						<button
-							onClick={closeVocabulary}
-							className="flex justify-center items-center hover:bg-slate-blue/8 rounded-lg size-7 transition-colors"
-						>
-							<CloseIcon color="var(--ink-muted)" classNames="size-4" />
-						</button>
+						<Popover.Close asChild>
+							<Button
+								variant="transparent"
+								size="small"
+								icon={<CloseIcon color="var(--ink-muted)" className="size-4" />}
+								aria-label="Close vocabulary"
+								className="size-8"
+							/>
+						</Popover.Close>
 					</div>
-
-					{/* Content */}
 					<div className="relative">
-						{newWords.length ? (
-							<div
+						{words.length ? (
+							<ul
 								ref={listRef}
-								className={`flex flex-col divide-y max-h-72 overflow-y-auto divide-line-strong`}
+								onScroll={updateScrollEnd}
+								className="flex flex-col max-h-[min(18rem,50dvh)] overflow-y-auto overscroll-contain divide-y divide-line-strong"
 							>
-								{newWords.map((word) => (
-									<div
+								{words.map((word) => (
+									<li
 										key={word.id}
-										className="group relative flex items-center gap-2 hover:bg-accent/4 px-4 py-2.5 transition-colors"
+										className="group relative flex items-center gap-2 hover:bg-accent/5 px-4 py-2.5 transition-colors"
 									>
-										<span className="block flex-none self-stretch bg-gradient-to-b from-blush-pink to-accent rounded-full w-1" />
+										<span className="flex-none self-stretch bg-gradient-to-b from-blush-pink to-accent rounded-full w-1" />
 										<span className="flex-1 min-w-0 font-bold text-sm truncate">{word.word}</span>
 										<button
+											type="button"
 											onClick={() => removeWord(word.id)}
 											aria-label={`Remove “${word.word}” from vocabulary`}
-											className="flex flex-none justify-center items-center hover:bg-slate-blue/8 opacity-0 group-hover:opacity-100 rounded-lg size-6 transition-opacity"
+											className="flex flex-none justify-center items-center hover:bg-slate-blue/10 opacity-100 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 rounded-lg size-8 transition-opacity"
 										>
-											<CloseIcon color="var(--ink-muted)" classNames="size-3.5" />
+											<CloseIcon color="var(--ink-muted)" className="size-3.5" />
 										</button>
-									</div>
+									</li>
 								))}
-							</div>
+							</ul>
 						) : (
 							<div className="flex flex-col justify-center items-center gap-3 px-4 py-5">
 								<EmptyVocabularyImage />
-								<span className="text-ink-muted text-sm leading-snug text-center">
+								<span className="text-ink-muted text-sm text-center leading-snug">
 									Tap on words while reading to save them here.
 								</span>
 							</div>
 						)}
-
-						{/* Fade mask when scrollable */}
-						{newWords.length > 0 && !isScrollEnd && (
-							<div
-								className={`absolute bottom-0 left-0 w-full h-8 pointer-events-none bg-gradient-to-t to-transparent from-card`}
-							/>
+						{words.length > 0 && !isScrollEnd && (
+							<div className="bottom-0 left-0 absolute bg-gradient-to-t from-card to-transparent w-full h-8 pointer-events-none" />
 						)}
 					</div>
 				</Popover.Content>

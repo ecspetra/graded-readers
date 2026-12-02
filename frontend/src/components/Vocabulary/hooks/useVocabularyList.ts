@@ -1,40 +1,32 @@
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
+import { getNextPageParam } from '../../../api/pagination'
 import { getVocabularyApi } from '../../../api/vocabulary'
-import {
-	toVocabularyListItem,
-	type VocabularyListFiltersState,
-	type VocabularyListItem,
-} from '../model/types'
+import { toVocabularyListItem, type VocabularyListFiltersState } from '../model/types'
 import { useVocabularyStats } from './useVocabularyStats'
 import { vocabularyQueryKeys } from './vocabularyQueryKeys'
 
 const PAGE_SIZE = 20
-export const useVocabularyList = (filters: VocabularyListFiltersState) => {
-	const queryFilters = useMemo(
-		() => ({ bookId: filters.bookId, language: filters.language }),
-		[filters.bookId, filters.language],
-	)
 
+export const useVocabularyList = ({ bookId, language }: VocabularyListFiltersState) => {
 	const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } = useInfiniteQuery({
-		queryKey: vocabularyQueryKeys.list(queryFilters),
+		queryKey: vocabularyQueryKeys.list({ bookId, language }),
 		queryFn: ({ pageParam }) =>
 			getVocabularyApi({
 				page: pageParam,
 				pageSize: PAGE_SIZE,
-				book: queryFilters.bookId || undefined,
-				language: queryFilters.language || undefined,
+				book: bookId || undefined,
+				language: language || undefined,
 			}),
 		initialPageParam: 1,
-		getNextPageParam: (lastPage, pages) => (lastPage.next ? pages.length + 1 : undefined),
+		getNextPageParam,
 		placeholderData: keepPreviousData,
 	})
 
-	const items = useMemo<VocabularyListItem[]>(
+	const items = useMemo(
 		() => data?.pages.flatMap((page) => page.results.map(toVocabularyListItem)) ?? [],
 		[data],
 	)
-
 	const { stats } = useVocabularyStats()
 
 	return {
@@ -45,6 +37,8 @@ export const useVocabularyList = (filters: VocabularyListFiltersState) => {
 		isLoading,
 		isFetchingMore: isFetchingNextPage,
 		hasMore: hasNextPage,
-		loadMore: () => fetchNextPage(),
+		loadMore: () => {
+			if (!isFetchingNextPage) void fetchNextPage()
+		},
 	}
 }

@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { getLevelLabel } from '../../../config/languageLevelFilters'
 import { getLanguageName } from '../../../handlers/languageHandlers'
-import { type AnyBook } from '../../../types/book'
+import type { AnyBook, GradedVersion } from '../../../types/book'
 import Button from '../Button/Button'
 import ModalWrap from '../Modal/ModalWrap'
-import CustomRadioOptions from '../RadioOptions/RadioOptions'
+import RadioOptions from '../RadioOptions/RadioOptions'
+import ConfirmModal from './ConfirmModal'
 
 interface DeleteBookModalProps {
 	book: AnyBook
@@ -14,82 +15,62 @@ interface DeleteBookModalProps {
 
 const WHOLE_BOOK = 'whole-book'
 
+const getVersionLabel = (version: GradedVersion) =>
+	`${getLanguageName(version.language)}, ${getLevelLabel(version.level)}`
+
 const DeleteBookModal = ({ book, onConfirm, onClose }: DeleteBookModalProps) => {
 	const versions = book.gradedVersions
-	const [step, setStep] = useState<1 | 2>(versions.length ? 1 : 2)
-	const [selected, setSelected] = useState<string>(WHOLE_BOOK)
-	const [isDeleting, setIsDeleting] = useState(false)
+	const [isChoosing, setIsChoosing] = useState(versions.length > 0)
+	const [selected, setSelected] = useState(WHOLE_BOOK)
 
-	const selectedVersion = versions.find((v) => v.id === selected)
-	const versionLabel = (v: (typeof versions)[number]) =>
-		`${getLanguageName(v.language, [v.language])}, ${getLevelLabel(v.level)}`
+	const selectedVersion = versions.find((version) => version.id === selected)
 
-	const options = [
-		{ value: WHOLE_BOOK, label: 'The whole book with all versions' },
-		...versions.map((v) => ({ value: v.id, label: versionLabel(v) })),
-	]
-
-	const handleDelete = async () => {
-		setIsDeleting(true)
-		try {
-			await onConfirm(selectedVersion ? selectedVersion.id : null)
-			onClose()
-		} finally {
-			setIsDeleting(false)
-		}
-	}
-
-	if (step === 1) {
+	if (isChoosing) {
 		return (
 			<ModalWrap
 				title="What do you want to delete?"
-				onClose={onClose}
 				footer={
 					<>
-						<Button buttonType="default" onClick={onClose}>
+						<Button variant="default" onClick={onClose}>
 							Cancel
 						</Button>
-						<Button buttonType="primary" onClick={() => setStep(2)}>
+						<Button variant="primary" onClick={() => setIsChoosing(false)}>
 							Next
 						</Button>
 					</>
 				}
 			>
-				<CustomRadioOptions
-					options={options}
+				<RadioOptions
+					ariaLabel="What to delete"
+					options={[
+						{ value: WHOLE_BOOK, label: 'The whole book with all versions' },
+						...versions.map((version) => ({ value: version.id, label: getVersionLabel(version) })),
+					]}
 					value={selected}
 					onChange={setSelected}
-					classNames="flex flex-col gap-3 mb-7"
+					className="flex flex-col gap-3"
 				/>
 			</ModalWrap>
 		)
 	}
 
 	return (
-		<ModalWrap
+		<ConfirmModal
 			title={
 				selectedVersion
-					? `Delete the ${versionLabel(selectedVersion)} version of ${book.title}?`
+					? `Delete the ${getVersionLabel(selectedVersion)} version of ${book.title}?`
 					: `Delete ${book.title}?`
 			}
+			onConfirm={() => onConfirm(selectedVersion?.id ?? null)}
 			onClose={onClose}
-			footer={
-				<>
-					<Button buttonType="default" onClick={onClose}>
-						Cancel
-					</Button>
-					<Button buttonType="primary" onClick={() => void handleDelete()} isLoading={isDeleting}>
-						Delete
-					</Button>
-				</>
-			}
 		>
 			<p>
 				{selectedVersion
-					? 'This version will be permanently deleted. Used conversions are not refunded.'
-					: 'The book and all its versions will be permanently deleted. Used conversions are not refunded.'}
+					? 'This version will be permanently deleted.'
+					: 'The book and all its versions will be permanently deleted.'}{' '}
+				Used conversions are not refunded.
 			</p>
-		</ModalWrap>
+		</ConfirmModal>
 	)
 }
 

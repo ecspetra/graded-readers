@@ -1,15 +1,16 @@
+import { cn } from '../../../lib/cn'
 import emptyBooksListImageLight from '../../../assets/empty-books-list-image-light.svg'
 
 interface EmptyBooksListImageProps {
-	classNames?: string
+	className?: string
 }
 
-const EmptyBooksListImage = ({ classNames = '' }: EmptyBooksListImageProps) => {
+const EmptyBooksListImage = ({ className = '' }: EmptyBooksListImageProps) => {
 	return (
 		<img
 			src={emptyBooksListImageLight}
 			alt="empty-books-list-image"
-			className={`block ${classNames}`}
+			className={cn('block', className)}
 		/>
 	)
 }

@@ -1,14 +1,20 @@
+import { cn } from '../../../../../lib/cn'
 import BookCover from '../../../../Elements/BookCover/BookCover'
 import { useBookCardContext } from './BookCardContext'
 
 interface BookCardCoverImageProps {
-	classNames?: string
+	className?: string
 }
 
-const BookCardCoverImage = ({ classNames = 'block rounded-3xl' }: BookCardCoverImageProps) => {
-	const book = useBookCardContext()
-
-	return <BookCover src={book.cover ?? undefined} classNames={classNames} />
+const BookCardCoverImage = ({ className }: BookCardCoverImageProps) => {
+	const { cover, title } = useBookCardContext()
+	return (
+		<BookCover
+			src={cover}
+			alt={`Cover of ${title}`}
+			className={cn('block rounded-3xl', className)}
+		/>
+	)
 }
 
 export default BookCardCoverImage

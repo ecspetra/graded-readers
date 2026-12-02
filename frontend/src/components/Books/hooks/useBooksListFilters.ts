@@ -1,15 +1,10 @@
 import { useState } from 'react'
-import { type BooksListFiltersState } from '../model/types'
+import { EMPTY_BOOKS_FILTERS, type BooksListFiltersState } from '../model/types'
 
 export const useBooksListFilters = () => {
-	const [filters, setFilters] = useState<BooksListFiltersState>({
-		language: '',
-		level: '',
-		genre: '',
-		search: '',
-	})
-
-	const isFiltered = Object.values(filters).some(Boolean)
+	const [filters, setFilters] = useState<BooksListFiltersState>(EMPTY_BOOKS_FILTERS)
+	const { language, level, genre, search } = filters
+	const isFiltered = [language, level, genre, search.trim()].some(Boolean)
 
 	return { filters, setFilters, isFiltered }
 }

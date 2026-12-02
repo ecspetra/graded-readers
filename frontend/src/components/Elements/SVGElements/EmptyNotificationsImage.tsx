@@ -1,15 +1,16 @@
+import { cn } from '../../../lib/cn'
 import emptyNotificationsImageLight from '../../../assets/empty-notifications-image.svg'
 
 interface EmptyNotificationsImageProps {
-	classNames?: string
+	className?: string
 }
 
-const EmptyNotificationsImage = ({ classNames = '' }: EmptyNotificationsImageProps) => {
+const EmptyNotificationsImage = ({ className = '' }: EmptyNotificationsImageProps) => {
 	return (
 		<img
 			src={emptyNotificationsImageLight}
 			alt="empty-notifications-image"
-			className={`block ${classNames}`}
+			className={cn('block', className)}
 		/>
 	)
 }

@@ -1,26 +1,16 @@
-import type { JSX } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, Outlet } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
 import { useAuth } from '../../hooks/useAuth'
-import Loader from '../Elements/SVGElements/Loader'
+import PageLoader from '../Elements/SVGElements/PageLoader'
 
-interface ProtectedVerifiedRouteProps {
-	children: JSX.Element
-}
-
-const ProtectedVerifiedRoute = ({ children }: ProtectedVerifiedRouteProps) => {
+const ProtectedVerifiedRoute = () => {
 	const { user, isVerifiedUser, isLoading } = useAuth()
 
-	if (isLoading)
-		return (
-			<Loader classNames="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full" />
-		)
-
+	if (isLoading) return <PageLoader isCentered />
 	if (!user) return <Navigate to={ROUTES.AUTH} replace />
-
 	if (!isVerifiedUser) return <Navigate to={ROUTES.VERIFY_EMAIL} replace />
 
-	return children
+	return <Outlet />
 }
 
 export default ProtectedVerifiedRoute

@@ -1,15 +1,7 @@
-import {
-	type BookData,
-	EMPTY_BOOK_DATA,
-	getBookData,
-	useReaderStore,
-} from '../../../store/useReaderStore'
+import { EMPTY_BOOK_DATA, getBookData, useReaderStore } from '../../../store/useReaderStore'
 
 export const useBookProgress = (bookId: string) => {
-	const userId = useReaderStore((s) => s.userId)
-	const progressMap = useReaderStore((s) => s.progressMap)
-
-	const bookProgress: BookData = userId ? getBookData(progressMap, bookId) : EMPTY_BOOK_DATA
-
-	return { bookProgress }
+	const userId = useReaderStore((state) => state.userId)
+	const progressMap = useReaderStore((state) => state.progressMap)
+	return userId ? getBookData(progressMap, bookId) : EMPTY_BOOK_DATA
 }

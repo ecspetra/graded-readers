@@ -19,5 +19,5 @@ export const useModalStore = create<ModalStoreState>((set) => ({
 	openModal: (name, props) => set({ activeModal: toModalState(name, props) }),
 	openPropslessModal: (name) => set({ activeModal: toModalState(name, {}) }),
 	closeModal: () => set({ activeModal: null }),
-	setPendingModal: (modal) => set({ pendingModal: modal }),
+	setPendingModal: (pendingModal) => set({ pendingModal }),
 }))

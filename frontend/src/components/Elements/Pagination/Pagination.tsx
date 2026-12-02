@@ -1,6 +1,4 @@
-import * as RovingFocus from '@radix-ui/react-roving-focus'
-import { useState } from 'react'
-import type { SubmitEvent } from 'react'
+import { type SubmitEvent, useState } from 'react'
 import Button from '../Button/Button'
 import CustomPopover from '../CustomPopover/CustomPopover'
 import ChevronIcon from '../SVGElements/ChevronIcon'
@@ -12,69 +10,78 @@ interface PaginationProps {
 }
 
 const Pagination = ({ current, total, onChange }: PaginationProps) => {
-	const isFirst = current === 1
-	const isLast = current === total
+	const [isJumpOpen, setIsJumpOpen] = useState(false)
 	const [jumpValue, setJumpValue] = useState(String(current))
 
-	const handleJumpSubmit = (e: SubmitEvent<HTMLFormElement>) => {
-		e.preventDefault()
+	const handleJumpOpenChange = (open: boolean) => {
+		setIsJumpOpen(open)
+		if (open) setJumpValue(String(current))
+	}
+
+	const handleJumpSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+		event.preventDefault()
 		const page = Number(jumpValue)
 		if (Number.isInteger(page) && page >= 1 && page <= total) {
 			onChange(page)
+			setIsJumpOpen(false)
 		}
 	}
 
 	return (
-		<RovingFocus.Root
-			orientation="horizontal"
-			loop
-			className="flex flex-wrap justify-center items-center gap-2 sm:gap-4 mt-auto"
+		<nav
+			aria-label="Pagination"
+			className="flex justify-center items-center gap-3 sm:gap-4 mt-auto"
 		>
-			<RovingFocus.Item asChild>
-				<Button
-					buttonType="default"
-					buttonIcon={<ChevronIcon classNames="rotate-90 mr-1" />}
-					isDisabled={isFirst}
-					onClick={() => onChange(current - 1)}
-				/>
-			</RovingFocus.Item>
-
+			<Button
+				variant="default"
+				icon={<ChevronIcon className="mr-0.5 rotate-90" />}
+				disabled={current <= 1}
+				onClick={() => onChange(current - 1)}
+				aria-label="Previous page"
+			/>
 			<CustomPopover
 				side="top"
+				open={isJumpOpen}
+				onOpenChange={handleJumpOpenChange}
 				trigger={
 					<button
 						type="button"
-						onClick={() => setJumpValue(String(current))}
-						className="text-ink-muted hover:text-accent text-sm transition-colors"
+						aria-label={`Page ${current} of ${total}. Go to page`}
+						className="px-3 py-2 rounded-lg min-w-20 text-ink-muted hover:text-accent text-sm tabular-nums transition-colors"
 					>
 						{current} / {total}
 					</button>
 				}
 				content={
-					<form onSubmit={handleJumpSubmit} className="hidden sm:flex items-center gap-2">
-						<span className="text-ink-muted text-xs">Go to page</span>
+					<form onSubmit={handleJumpSubmit} className="flex items-center gap-2">
+						<label htmlFor="pagination-jump" className="text-ink-muted text-xs whitespace-nowrap">
+							Go to page
+						</label>
 						<input
+							id="pagination-jump"
 							type="number"
+							inputMode="numeric"
 							min={1}
 							max={total}
 							value={jumpValue}
-							onChange={(e) => setJumpValue(e.target.value)}
+							onChange={(event) => setJumpValue(event.target.value)}
 							autoFocus
-							className={`w-14 h-9 px-2 rounded-lg border text-sm text-center bg-card border-line-strong`}
+							className="bg-card px-2 border border-line-strong rounded-lg w-16 h-10 text-base sm:text-sm text-center"
 						/>
+						<Button variant="default" size="small" type="submit">
+							Go
+						</Button>
 					</form>
 				}
 			/>
-
-			<RovingFocus.Item asChild>
-				<Button
-					buttonType="default"
-					buttonIcon={<ChevronIcon classNames="-rotate-90 ml-1" />}
-					isDisabled={isLast}
-					onClick={() => onChange(current + 1)}
-				/>
-			</RovingFocus.Item>
-		</RovingFocus.Root>
+			<Button
+				variant="default"
+				icon={<ChevronIcon className="ml-0.5 -rotate-90" />}
+				disabled={current >= total}
+				onClick={() => onChange(current + 1)}
+				aria-label="Next page"
+			/>
+		</nav>
 	)
 }
 

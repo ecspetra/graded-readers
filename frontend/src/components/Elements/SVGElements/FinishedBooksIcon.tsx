@@ -1,3 +1,4 @@
+import { cn } from '../../../lib/cn'
 import { useId } from 'react'
 import type { CSSProperties } from 'react'
 import type { IconProps } from './types'
@@ -6,7 +7,7 @@ interface FinishedBooksIconProps extends IconProps {
 	isFilledIcon?: boolean
 }
 
-const FinishedBooksIcon = ({ classNames = '', isFilledIcon = false }: FinishedBooksIconProps) => {
+const FinishedBooksIcon = ({ className = '', isFilledIcon = false }: FinishedBooksIconProps) => {
 	const gradientId = useId()
 
 	return (
@@ -16,7 +17,7 @@ const FinishedBooksIcon = ({ classNames = '', isFilledIcon = false }: FinishedBo
 			height={24}
 			viewBox="0 0 24 24"
 			style={{ '--gradient': `url(#${gradientId})` } as CSSProperties}
-			className={`gradient-icon ${isFilledIcon ? 'gradient-icon--filled' : ''} ${classNames}`}
+			className={cn('gradient-icon', isFilledIcon && 'gradient-icon--filled', className)}
 		>
 			<defs>
 				<linearGradient id={gradientId} x1="0%" y1="100%" x2="100%" y2="0">

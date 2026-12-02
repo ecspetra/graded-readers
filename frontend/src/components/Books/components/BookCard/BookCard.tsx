@@ -1,41 +1,21 @@
-import { type BOOKS_LIST_LAYOUTS, type BookListItem } from '../../../../types/book'
+import type { BOOKS_LIST_LAYOUTS } from '../../../../types/book'
 import BookCardInCompactGrid from './layouts/BookCardInCompactGrid'
 import BookCardInConversionProcess from './layouts/BookCardInConversionProcess'
 import BookCardInLargeGrid from './layouts/BookCardInLargeGrid'
 import BookCardInUserProgressList from './layouts/BookCardInUserProgressList'
+import type { BookCardLayoutProps } from './types'
 
-interface BookProps {
-	book: BookListItem
+interface BookCardProps extends BookCardLayoutProps {
 	layout: BOOKS_LIST_LAYOUTS
-	isBookInConversionProcess: boolean
-	isUserProgressListCard: boolean
-	isShowLevelBadge: boolean
+	isInConversionProcess?: boolean
+	isProgressCard?: boolean
 }
 
-const BookCard = ({
-	book,
-	layout,
-	isBookInConversionProcess,
-	isUserProgressListCard,
-	isShowLevelBadge,
-}: BookProps) => {
-	const isCompactLayout = layout === 'compactGrid'
-
-	if (isBookInConversionProcess) {
-		return <BookCardInConversionProcess book={book} isShowLevelBadge={isShowLevelBadge} />
-	}
-
-	if (isUserProgressListCard) {
-		return (
-			<BookCardInUserProgressList book={book} layout={layout} isShowLevelBadge={isShowLevelBadge} />
-		)
-	}
-
-	if (isCompactLayout) {
-		return <BookCardInCompactGrid book={book} isShowLevelBadge={isShowLevelBadge} />
-	}
-
-	return <BookCardInLargeGrid book={book} isShowLevelBadge={isShowLevelBadge} />
+const BookCard = ({ layout, isInConversionProcess, isProgressCard, ...props }: BookCardProps) => {
+	if (isInConversionProcess) return <BookCardInConversionProcess {...props} />
+	if (isProgressCard) return <BookCardInUserProgressList layout={layout} {...props} />
+	if (layout === 'compactGrid') return <BookCardInCompactGrid {...props} />
+	return <BookCardInLargeGrid {...props} />
 }
 
 export default BookCard

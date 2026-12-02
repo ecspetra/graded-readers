@@ -18,8 +18,17 @@ export const ROUTES = {
 
 export type Route = (typeof ROUTES)[keyof typeof ROUTES]
 
+const withQuery = (path: string, params: Record<string, string | null | undefined>) => {
+	const query = new URLSearchParams(
+		Object.entries(params).filter((entry): entry is [string, string] => Boolean(entry[1])),
+	).toString()
+	return query ? `${path}?${query}` : path
+}
+
 export const ROUTE_PATHS = {
-	bookPage: (bookId: string | number) => `/books/${bookId}`,
+	library: (list?: string | null) => withQuery(ROUTES.LIBRARY, { list }),
+	bookPage: (bookId: string | number, fromList?: string | null) =>
+		withQuery(`/books/${bookId}`, { list: fromList }),
 	readerPage: (bookId: string | number, versionId?: string | null) =>
-		versionId ? `/reader/${bookId}?version=${versionId}` : `/reader/${bookId}`,
+		withQuery(`/reader/${bookId}`, { version: versionId }),
 }

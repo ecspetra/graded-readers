@@ -1,28 +1,25 @@
+import { cn } from '../../../../../lib/cn'
 import BookLevelBadge from '../../../../Elements/BookLevelBadge/BookLevelBadge'
 import { useBookCardContext } from './BookCardContext'
 
 interface BookCardLevelBadgeProps {
-	classNames?: string
-	isBookLevelsUpdated?: boolean
-	isShowBackground?: boolean
-	isAbsolutePositioned?: boolean
+	className?: string
+	hasBackground?: boolean
+	isOverlay?: boolean
 }
 
 const BookCardLevelBadge = ({
-	classNames = '',
-	isBookLevelsUpdated = false,
-	isShowBackground = true,
-	isAbsolutePositioned,
+	className,
+	hasBackground = true,
+	isOverlay = false,
 }: BookCardLevelBadgeProps) => {
-	const book = useBookCardContext()
-	const badgePosition = isAbsolutePositioned ? 'top-3 left-3 absolute' : ''
+	const { gradedVersions } = useBookCardContext()
 
 	return (
 		<BookLevelBadge
-			level={book.gradedVersions}
-			classNames={`${badgePosition} ${classNames}`}
-			isBookLevelsUpdated={isBookLevelsUpdated}
-			isShowBackground={isShowBackground}
+			versions={gradedVersions}
+			hasBackground={hasBackground}
+			className={cn(isOverlay && 'top-3 left-3 absolute', className)}
 		/>
 	)
 }

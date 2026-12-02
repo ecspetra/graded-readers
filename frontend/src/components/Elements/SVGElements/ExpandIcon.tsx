@@ -1,13 +1,13 @@
 import type { IconProps } from './types'
 
-const ExpandIcon = ({ color = 'currentColor', classNames = '' }: IconProps) => (
+const ExpandIcon = ({ color = 'currentColor', className = '' }: IconProps) => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
 		width={800}
 		height={800}
 		viewBox="0 0 24 24"
 		fill={color}
-		className={classNames}
+		className={className}
 	>
 		<path
 			fillRule="evenodd"

@@ -1,14 +1,14 @@
 interface LogoAnimatedIconProps {
-	classNames?: string
+	className?: string
 }
 
-const LogoAnimatedIcon = ({ classNames = '' }: LogoAnimatedIconProps) => (
+const LogoAnimatedIcon = ({ className = '' }: LogoAnimatedIconProps) => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
 		width={64}
 		height={69}
 		viewBox="0 0 64 69"
-		className={classNames}
+		className={className}
 	>
 		<defs>
 			<radialGradient id="a" cx={52} cy={35} r={36} gradientUnits="userSpaceOnUse">

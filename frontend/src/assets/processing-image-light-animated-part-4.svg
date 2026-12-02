@@ -8,22 +8,22 @@
     }
 
     circle[r='10'] {
-      stroke-dasharray: 62.8; /* 2 * π * 10 */
+      stroke-dasharray: 62.8;
       stroke-dashoffset: 62.8;
     }
 
     circle[r='15'] {
-      stroke-dasharray: 94.2; /* 2 * π * 15 */
+      stroke-dasharray: 94.2;
       stroke-dashoffset: 94.2;
     }
 
     circle[r='6.5'] {
-      stroke-dasharray: 40.8; /* 2 * π * 6.5 */
+      stroke-dasharray: 40.8;
       stroke-dashoffset: 40.8;
     }
 
     circle[r='4.5'] {
-      stroke-dasharray: 28.3; /* 2 * π * 4.5 */
+      stroke-dasharray: 28.3;
       stroke-dashoffset: 28.3;
     }
 

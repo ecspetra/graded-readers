@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { pluralize } from '../../../utils/string'
 import Button from '../../Elements/Button/Button'
 import VocabularyFilters from '../../Vocabulary/components/VocabularyFilters'
 import VocabularyGrid from '../../Vocabulary/components/VocabularyGrid'
@@ -6,8 +7,8 @@ import VocabularyListState from '../../Vocabulary/components/VocabularyListState
 import { useVocabularyList } from '../../Vocabulary/hooks/useVocabularyList'
 import { useVocabularyListFilters } from '../../Vocabulary/hooks/useVocabularyListFilters'
 import { useVocabularyMutations } from '../../Vocabulary/hooks/useVocabularyMutations'
-import { type VocabularyListLayout } from '../../Vocabulary/model/types'
-import { type ListVariant } from '../ListState/ListState'
+import type { VocabularyListLayout } from '../../Vocabulary/model/types'
+import type { ListVariant } from '../ListState/ListState'
 
 interface VocabularyListProps {
 	variant?: ListVariant
@@ -15,19 +16,18 @@ interface VocabularyListProps {
 	bookId?: string
 }
 
-const VocabularyList = ({ variant = 'fullSize', isShowFilters, bookId }: VocabularyListProps) => {
+const VocabularyList = ({
+	variant = 'fullSize',
+	isShowFilters = false,
+	bookId,
+}: VocabularyListProps) => {
 	const { removeWord } = useVocabularyMutations()
-
 	const { filters, setFilters, isFiltered } = useVocabularyListFilters(bookId)
-
-	const [listLayout, setListLayout] = useState<VocabularyListLayout>(
+	const [layout, setLayout] = useState<VocabularyListLayout>(
 		variant === 'card' ? 'compactGrid' : 'verticalList',
 	)
-
 	const { items, total, stats, isEmpty, isLoading, isFetchingMore, hasMore, loadMore } =
 		useVocabularyList(filters)
-
-	const listTotal = `${total} word${total === 1 ? '' : 's'} saved`
 
 	return (
 		<div className="flex flex-col flex-1 w-full h-full">
@@ -37,8 +37,8 @@ const VocabularyList = ({ variant = 'fullSize', isShowFilters, bookId }: Vocabul
 					onChange={setFilters}
 					stats={stats}
 					total={isLoading ? null : total}
-					layout={listLayout}
-					onLayoutChange={setListLayout}
+					layout={layout}
+					onLayoutChange={setLayout}
 				/>
 			)}
 			<VocabularyListState
@@ -46,16 +46,15 @@ const VocabularyList = ({ variant = 'fullSize', isShowFilters, bookId }: Vocabul
 				isEmpty={isEmpty}
 				isFiltered={isFiltered}
 				variant={variant}
-				listTotal={listTotal}
+				listTotal={`${pluralize(total, 'word')} saved`}
 			>
-				<VocabularyGrid filtered={items} onRemove={removeWord} layout={listLayout} />
+				<VocabularyGrid words={items} onRemove={removeWord} layout={layout} />
 				{hasMore && (
 					<Button
-						buttonType="default"
-						buttonSize="small"
-						classNames="w-fit mx-auto mt-4"
-						onClick={() => void loadMore()}
-						isDisabled={isFetchingMore}
+						variant="default"
+						size="small"
+						className="mx-auto mt-4 w-fit"
+						onClick={loadMore}
 						isLoading={isFetchingMore}
 					>
 						Show more

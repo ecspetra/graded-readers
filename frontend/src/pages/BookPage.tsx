@@ -1,5 +1,5 @@
-import { isAxiosError } from 'axios'
 import { useNavigate, useParams } from 'react-router-dom'
+import { isNotFoundError } from '../api/errors'
 import BookCoverPanel from '../components/BookPage/components/BookCoverPanel'
 import BookDescription from '../components/BookPage/components/BookDescription'
 import BookHeading from '../components/BookPage/components/BookHeading'
@@ -9,7 +9,8 @@ import ReadingOptionsCard from '../components/BookPage/components/ReadingOptions
 import { BookPageContext } from '../components/BookPage/context/BookPageContext'
 import Button from '../components/Elements/Button/Button'
 import ArrowIcon from '../components/Elements/SVGElements/ArrowIcon'
-import Loader from '../components/Elements/SVGElements/Loader'
+import PageLoader from '../components/Elements/SVGElements/PageLoader'
+import ErrorState from '../components/PageLayout/ErrorState'
 import { getBookPageBackTarget, goTo } from '../handlers/navigationHandlers'
 import { useBookQuery } from '../hooks/useBookQuery'
 import { useFromListParam } from '../hooks/useFromListParam'
@@ -19,29 +20,32 @@ const BookPage = () => {
 	const { bookId } = useParams<{ bookId: string }>()
 	const navigate = useNavigate()
 	const fromList = useFromListParam()
-	const { data: book, isLoading, error } = useBookQuery(bookId)
+	const { data: book, isLoading, error, refetch } = useBookQuery(bookId)
 
-	const getBackButtonLink = () => goTo(navigate, getBookPageBackTarget(fromList))
-
-	if (isLoading) return <Loader classNames="flex-1" />
+	if (isLoading) return <PageLoader />
 	if (!book) {
-		const isNotFound = !error || (isAxiosError(error) && error.response?.status === 404)
-		return isNotFound ? <NotFound /> : <Loader classNames="flex-1" />
+		return !error || isNotFoundError(error) ? (
+			<NotFound />
+		) : (
+			<ErrorState
+				title="Couldn’t load the book"
+				text="Check your connection and try again."
+				onRetry={() => void refetch()}
+			/>
+		)
 	}
 
 	return (
 		<BookPageContext.Provider value={book}>
 			<div className="z-10 mx-auto w-full max-w-5xl">
 				<Button
-					buttonType="text"
-					buttonIcon={<ArrowIcon classNames="rotate-180" />}
-					classNames="mr-auto mb-6 lg:mb-8"
-					onClick={getBackButtonLink}
+					variant="text"
+					icon={<ArrowIcon className="rotate-180" />}
+					className="mb-6 lg:mb-8"
+					onClick={() => goTo(navigate, getBookPageBackTarget(fromList))}
 				>
 					Back
 				</Button>
-			</div>
-			<div className="z-10 flex mx-auto w-full max-w-5xl">
 				<div className="flex lg:flex-row flex-col justify-between items-stretch gap-8 lg:gap-12 w-full">
 					<BookCoverPanel />
 					<div className="flex flex-col w-full min-w-0">

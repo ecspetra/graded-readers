@@ -1,4 +1,6 @@
+import type { StatusType } from '../components/Elements/StatusIcon/StatusIcon'
+
 export interface FormMessageTypes {
-	type: 'success' | 'info' | 'warning' | 'error'
+	type: StatusType
 	messages: string[]
 }
