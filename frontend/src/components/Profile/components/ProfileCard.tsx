@@ -7,7 +7,7 @@ import Button from '../../Elements/Button/Button'
 import CreditsIndicator from '../../Elements/CreditsIndicator/CreditsIndicator'
 import ProfileAccountActions from '../../Elements/ProfileAccountActions/ProfileAccountActions'
 import EditIcon from '../../Elements/SVGElements/EditIcon'
-import UserIcon from '../../Elements/UserIcon/UserIcon'
+import { UserAvatar } from '../../Elements/UserIcon/UserAvatar'
 
 const ProfileCard = () => {
 	const { firstName, lastName, email, changePassword, updateProfile, deleteAccount } = useAuth()
@@ -21,37 +21,32 @@ const ProfileCard = () => {
 	}
 
 	return (
-		<div className="relative grow basis-[320px] p-6 overflow-hidden card">
+		<section className="relative p-5 sm:p-6 overflow-hidden grow basis-[320px] card">
 			<Button
-				buttonType="neutral"
-				buttonSize="small"
-				buttonIcon={<EditIcon classNames="size-4" />}
+				variant="neutral"
+				size="small"
+				icon={<EditIcon className="size-4" />}
+				aria-label="Edit profile"
 				onClick={() =>
 					openModal('editProfile', {
 						initialValues: { firstName, lastName },
 						onSubmit: updateProfile,
 					})
 				}
-				classNames="absolute right-6 top-6"
+				className="top-5 sm:top-6 right-5 sm:right-6 absolute"
 			/>
-			<div>
-				<UserIcon size="large" classNames="z-10 mb-4" />
-				<div className="flex justify-between items-start gap-2 mb-1">
-					<div className="flex flex-wrap items-center gap-2">
-						<span className="font-bold text-lg leading-tight">
-							{firstName} {lastName}
-						</span>
-					</div>
-				</div>
-				<p className="font-medium text-ink-muted break-all">{email}</p>
-				<CreditsIndicator isShowInProfile />
-				<ProfileAccountActions
-					onChangePassword={() => openModal('changePassword', { onSubmit: changePassword })}
-					onSignOut={() => void signOut()}
-					onDeleteAccount={() => openModal('deleteProfile', { onConfirm: handleDeleteAccount })}
-				/>
-			</div>
-		</div>
+			<UserAvatar size="large" className="mb-4" />
+			<h1 className="mb-1 pr-12 font-bold text-lg break-words leading-tight">
+				{firstName} {lastName}
+			</h1>
+			<p className="font-medium text-ink-muted break-all">{email}</p>
+			<CreditsIndicator variant="profile" />
+			<ProfileAccountActions
+				onChangePassword={() => openModal('changePassword', { onSubmit: changePassword })}
+				onSignOut={() => void signOut()}
+				onDeleteAccount={() => openModal('deleteProfile', { onConfirm: handleDeleteAccount })}
+			/>
+		</section>
 	)
 }
 

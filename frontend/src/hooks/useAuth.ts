@@ -13,6 +13,8 @@ import { authQueryKeys } from '../api/queryKeys'
 import { deleteAccountApi, getAccountApi, updateAccountApi } from '../api/users'
 import type { AuthResponse, ChangePasswordFormValues, EditProfileFormValues } from '../types/auth'
 
+export type AuthState = ReturnType<typeof useAuth>
+
 const SESSION_QUERY_KEY = authQueryKeys.session
 const ACCOUNT_QUERY_KEY = authQueryKeys.account
 
@@ -33,6 +35,11 @@ export const useAuth = () => {
 		queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'auth' })
 		queryClient.removeQueries({ queryKey: ACCOUNT_QUERY_KEY })
 		setSession(response)
+	}
+
+	const resetSession = async () => {
+		queryClient.clear()
+		await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEY })
 	}
 
 	const user = session?.meta?.isAuthenticated ? (session.data.user ?? null) : null
@@ -65,7 +72,7 @@ export const useAuth = () => {
 	const setAccount = (next: Awaited<ReturnType<typeof getAccountApi>>) =>
 		queryClient.setQueryData(ACCOUNT_QUERY_KEY, next)
 
-	const [displayFirstName = '', ...displayLastNameParts] = (user?.display ?? '').split(' ')
+	const [displayFirstName = '', ...displayLastNameParts] = (user?.display ?? '').trim().split(/\s+/)
 	const firstName = account?.firstName ?? displayFirstName
 	const lastName = account?.lastName ?? displayLastNameParts.join(' ')
 
@@ -84,10 +91,7 @@ export const useAuth = () => {
 
 	const deleteAccount = useMutation({
 		mutationFn: deleteAccountApi,
-		onSuccess: () => {
-			queryClient.clear()
-			void queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEY })
-		},
+		onSuccess: resetSession,
 	})
 
 	const conversionsLimit = account?.conversionsLimit ?? 0

@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
+import { cn } from '../../../lib/cn'
 import { getVocabularyEmptyConfig } from '../../Books/model/emptyListsConfig'
 import VocabularyIcon from '../../Elements/SVGElements/VocabularyIcon'
+import ListHeader from '../../Lists/ListHeader/ListHeader'
 import ListState, { type ListVariant } from '../../Lists/ListState/ListState'
-import Title from '../../Title/Title'
 
 interface VocabularyListStateProps {
 	isLoading: boolean
@@ -10,7 +11,7 @@ interface VocabularyListStateProps {
 	isFiltered: boolean
 	children: ReactNode
 	listTotal: string
-	classNames?: string
+	className?: string
 	variant?: ListVariant
 	isGuest?: boolean
 	onLoginClick?: () => void
@@ -22,37 +23,29 @@ const VocabularyListState = ({
 	isFiltered,
 	children,
 	listTotal,
-	classNames = '',
+	className,
 	variant,
 	isGuest = false,
 	onLoginClick,
-}: VocabularyListStateProps) => {
-	const emptyConfig = {
-		...getVocabularyEmptyConfig(isFiltered, isGuest),
-		onButtonClick: onLoginClick,
-	}
-
-	return (
-		<div className={`flex flex-col flex-1 h-full ${classNames}`}>
-			{variant === 'card' && (
-				<span className="flex justify-between items-center gap-2 mb-4">
-					<span className="flex items-center gap-2">
-						<VocabularyIcon classNames="size-5" />
-						<Title titleType="h5">Saved Vocabulary</Title>
-					</span>
-					{listTotal && <span className="font-medium text-ink-muted text-sm">{listTotal}</span>}
-				</span>
-			)}
-			<ListState
-				isLoading={isLoading}
-				isEmpty={isEmpty}
-				emptyConfig={emptyConfig}
-				variant={variant}
-			>
-				{children}
-			</ListState>
-		</div>
-	)
-}
+}: VocabularyListStateProps) => (
+	<div className={cn('flex flex-col flex-1 h-full', className)}>
+		{variant === 'card' && (
+			<ListHeader
+				title="Saved Vocabulary"
+				icon={<VocabularyIcon className="size-5" />}
+				total={listTotal}
+			/>
+		)}
+		<ListState
+			isLoading={isLoading}
+			isEmpty={isEmpty}
+			emptyConfig={getVocabularyEmptyConfig(isFiltered, isGuest)}
+			onEmptyButtonClick={onLoginClick}
+			variant={variant}
+		>
+			{children}
+		</ListState>
+	</div>
+)
 
 export default VocabularyListState

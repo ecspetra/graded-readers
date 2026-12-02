@@ -1,78 +1,75 @@
+import { GENRE } from '../../../config/genres'
+import { LANGUAGE_LEVEL_SELECT_OPTIONS } from '../../../config/languageLevelFilters'
+import { SUPPORTED_LANGUAGE_CODES } from '../../../config/languages'
 import { BOOKS_LISTS } from '../../../types/book'
-import { useGetBooksListFilters } from '../../Books/hooks/useGetBooksListFilters'
-import { type BooksListFiltersState } from '../../Books/model/types'
+import { pluralize } from '../../../utils/string'
+import type { BooksListFiltersState } from '../../Books/model/types'
 import LanguageSelect from '../../Elements/LanguageSelect/LanguageSelect'
 import SelectField from '../../Elements/SelectField/SelectField'
 import SearchIcon from '../../Elements/SVGElements/SearchIcon'
+import Title from '../../Title/Title'
 import BooksListActiveFilters from './BooksListActiveFilters'
 import { useBooksListContext } from './context'
-import Title from '../../Title/Title.tsx'
+
+const FILTER_CLASS_NAME = 'sm:w-[200px] sm:flex-none'
 
 const BooksListFilters = () => {
 	const { total, isInitialLoading, filters, setFilters, listType } = useBooksListContext()
-	const { availableLanguages, levelOptions, genreOptions } = useGetBooksListFilters()
 
-	const set = <K extends keyof BooksListFiltersState>(key: K, v: BooksListFiltersState[K]) => {
-		setFilters({
-			...filters,
-			[key]: v,
-		})
-	}
+	const setFilter = <K extends keyof BooksListFiltersState>(
+		key: K,
+		value: BooksListFiltersState[K],
+	) => setFilters({ ...filters, [key]: value })
 
 	return (
-		<div className="mb-8 font-trail text-tr-ink">
-			<div className="flex lg:flex-row flex-col lg:justify-between lg:items-end gap-6 mb-6">
+		<div className="mb-8">
+			<div className="flex lg:flex-row flex-col lg:justify-between lg:items-end gap-4 lg:gap-6 mb-6">
 				<div>
-					<Title titleType="h2" classNames="!mb-2 text-tr-ink">
+					<Title titleType="h2" as="h1" className="mb-2">
 						{BOOKS_LISTS[listType].label}
 					</Title>
-					<p className="text-tr-soft text-base">Discover books adapted to your language level</p>
+					<p className="text-ink-soft text-base">Discover books adapted to your language level</p>
 				</div>
-				<label className="group relative flex items-center w-full lg:max-w-[420px]">
-					<span className="sr-only">Search book</span>
-					<SearchIcon classNames="absolute left-4 size-5 text-tr-soft pointer-events-none" />
+				<label className="relative flex items-center w-full lg:max-w-[420px]">
+					<span className="sr-only">Search books</span>
+					<SearchIcon className="left-4 absolute size-5 text-ink-soft pointer-events-none" />
 					<input
 						type="search"
 						name="book-search"
 						placeholder="Search book..."
+						enterKeyHint="search"
 						value={filters.search}
-						onChange={(e) => set('search', e.target.value)}
-						className="bg-tr-ground [.dark_&]:bg-tr-mist pr-5 pl-12 border border-transparent rounded-xl w-full h-12 font-medium text-tr-ink placeholder:text-tr-soft text-base transition-colors duration-200"
+						onChange={(event) => setFilter('search', event.target.value)}
+						className="bg-raised pr-5 pl-12 border border-transparent focus:border-accent rounded-xl w-full h-12 font-medium text-ink text-base transition-colors duration-200"
 					/>
 				</label>
 			</div>
-			<div className="flex flex-wrap items-center gap-3 w-full">
+			<div className="flex sm:flex-row flex-col sm:flex-wrap gap-3 w-full">
 				<LanguageSelect
-					classNames="sm:max-w-[200px]"
-					availableLanguages={availableLanguages}
-					selectedLanguage={filters.language}
-					onChange={(lang: string) => {
-						setFilters({
-							...filters,
-							language: lang,
-							level: '',
-						})
-					}}
+					className={FILTER_CLASS_NAME}
+					languages={SUPPORTED_LANGUAGE_CODES}
+					value={filters.language}
+					onChange={(language) => setFilters({ ...filters, language, level: '' })}
 				/>
 				<SelectField
-					classNames="sm:max-w-[200px]"
-					options={levelOptions}
+					className={FILTER_CLASS_NAME}
+					options={LANGUAGE_LEVEL_SELECT_OPTIONS}
 					placeholder="All Levels"
 					value={filters.level}
-					onChange={(v) => set('level', String(v))}
+					onChange={(level) => setFilter('level', level)}
 				/>
 				<SelectField
-					classNames="sm:max-w-[200px]"
-					options={genreOptions}
+					className={FILTER_CLASS_NAME}
+					options={GENRE}
 					placeholder="All Genres"
 					value={filters.genre}
-					onChange={(v) => set('genre', String(v))}
+					onChange={(genre) => setFilter('genre', genre)}
 				/>
 			</div>
 			<BooksListActiveFilters />
 			{!isInitialLoading && total > 0 && (
-				<p className="mt-4 font-medium text-[15px] text-tr-soft tabular-nums">
-					{total} {total === 1 ? 'book' : 'books'}
+				<p className="mt-4 font-medium text-[15px] text-ink-soft tabular-nums" aria-live="polite">
+					{pluralize(total, 'book')}
 				</p>
 			)}
 		</div>

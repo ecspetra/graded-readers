@@ -1,33 +1,40 @@
 import * as Popover from '@radix-ui/react-popover'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import type { JSX, KeyboardEvent } from 'react'
+import {
+	type KeyboardEvent,
+	type ReactNode,
+	useEffect,
+	useId,
+	useMemo,
+	useRef,
+	useState,
+} from 'react'
+import { cn } from '../../../lib/cn'
+import FieldLabel from '../FieldLabel/FieldLabel'
 import ChevronIcon from '../SVGElements/ChevronIcon'
 import SearchIcon from '../SVGElements/SearchIcon'
 
 export interface SelectFieldOption {
 	label: string
-	value: string | number
+	value: string
 }
 
 export interface SelectFieldProps {
 	options: SelectFieldOption[]
 	placeholder?: string
-	value?: string | number
-	onChange?: (value: string | number) => void
+	value?: string
+	onChange?: (value: string) => void
 	label?: string
-	showError?: string
-	classNames?: string
-	labelIcon?: JSX.Element
+	error?: string
+	className?: string
+	labelIcon?: ReactNode
 	allowClear?: boolean
 }
 
-// Below this many options a search box is more clutter than help, so it only
-// shows up once scrolling through the list becomes the bigger annoyance.
 const SEARCHABLE_OPTIONS_THRESHOLD = 8
 
 const filterOptions = (options: SelectFieldOption[], searchQuery: string) => {
 	const query = searchQuery.trim().toLowerCase()
-	return query ? options.filter((opt) => opt.label.toLowerCase().includes(query)) : options
+	return query ? options.filter((option) => option.label.toLowerCase().includes(query)) : options
 }
 
 const SelectField = ({
@@ -36,8 +43,8 @@ const SelectField = ({
 	value,
 	onChange,
 	label,
-	showError,
-	classNames = '',
+	error,
+	className,
 	labelIcon,
 	allowClear = true,
 }: SelectFieldProps) => {
@@ -46,37 +53,36 @@ const SelectField = ({
 	const listboxId = `${id}-listbox`
 	const [isOpen, setIsOpen] = useState(false)
 	const [searchQuery, setSearchQuery] = useState('')
-	const [highlightedIndex, setHighlightedIndex] = useState<number>(-1)
+	const [highlightedIndex, setHighlightedIndex] = useState(-1)
 	const listRef = useRef<HTMLUListElement>(null)
-	const triggerRef = useRef<HTMLDivElement>(null)
+	const triggerRef = useRef<HTMLButtonElement>(null)
 	const searchInputRef = useRef<HTMLInputElement>(null)
 	const isClosedByOutsideClickRef = useRef(false)
 
 	const isSearchable = options.length > SEARCHABLE_OPTIONS_THRESHOLD
 
-	const extendedOptions = useMemo(
+	const allOptions = useMemo(
 		() => (allowClear ? [{ label: placeholder, value: '' }, ...options] : options),
 		[allowClear, placeholder, options],
 	)
 
-	const filteredOptions = useMemo(
-		() => (isSearchable ? filterOptions(extendedOptions, searchQuery) : extendedOptions),
-		[extendedOptions, isSearchable, searchQuery],
+	const visibleOptions = useMemo(
+		() => (isSearchable ? filterOptions(allOptions, searchQuery) : allOptions),
+		[allOptions, isSearchable, searchQuery],
 	)
 
-	const selectedOption = extendedOptions.find((opt) => opt.value === value)
+	const selectedOption = allOptions.find((option) => option.value === value)
+	const selectedIndex = visibleOptions.findIndex((option) => option.value === value)
 
 	const handleOpenChange = (open: boolean) => {
 		setIsOpen(open)
-		if (!open && searchQuery) {
-			setSearchQuery('')
-			setHighlightedIndex(0)
-		}
+		setSearchQuery('')
+		setHighlightedIndex(open ? Math.max(selectedIndex, 0) : -1)
 	}
 
 	const handleSearchChange = (query: string) => {
 		setSearchQuery(query)
-		setHighlightedIndex(filterOptions(extendedOptions, query).length > 0 ? 0 : -1)
+		setHighlightedIndex(filterOptions(allOptions, query).length > 0 ? 0 : -1)
 	}
 
 	const selectOption = (option: SelectFieldOption) => {
@@ -84,44 +90,54 @@ const SelectField = ({
 		handleOpenChange(false)
 	}
 
-	const handleKeyDown = (e: KeyboardEvent) => {
-		if (e.key === 'Tab') {
-			handleOpenChange(false)
+	const moveHighlight = (step: number) => {
+		const count = visibleOptions.length
+		if (count) setHighlightedIndex((prev) => (prev + step + count) % count)
+	}
+
+	const handleKeyDown = (event: KeyboardEvent) => {
+		if (event.key === 'Tab') {
+			if (isOpen) handleOpenChange(false)
 			return
 		}
 
-		if (!isOpen && ['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) {
-			e.preventDefault()
-			setIsOpen(true)
-			setHighlightedIndex(0)
-			return
-		}
-
-		if (isOpen) {
-			switch (e.key) {
-				case 'ArrowDown':
-					e.preventDefault()
-					setHighlightedIndex((prev) => (prev < filteredOptions.length - 1 ? prev + 1 : 0))
-					break
-				case 'ArrowUp':
-					e.preventDefault()
-					setHighlightedIndex((prev) => (prev > 0 ? prev - 1 : filteredOptions.length - 1))
-					break
-				case 'Enter':
-				case ' ': {
-					if (e.key === ' ' && document.activeElement === searchInputRef.current) break
-					e.preventDefault()
-					const highlighted = filteredOptions[highlightedIndex]
-					if (highlighted) selectOption(highlighted)
-					break
-				}
-				case 'Escape':
-					e.preventDefault()
-					handleOpenChange(false)
-					break
-				default:
-					break
+		if (!isOpen) {
+			if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {
+				event.preventDefault()
+				handleOpenChange(true)
 			}
+			return
+		}
+
+		switch (event.key) {
+			case 'ArrowDown':
+				event.preventDefault()
+				moveHighlight(1)
+				break
+			case 'ArrowUp':
+				event.preventDefault()
+				moveHighlight(-1)
+				break
+			case 'Home':
+				event.preventDefault()
+				setHighlightedIndex(0)
+				break
+			case 'End':
+				event.preventDefault()
+				setHighlightedIndex(visibleOptions.length - 1)
+				break
+			case 'Enter':
+			case ' ': {
+				if (event.key === ' ' && event.target === searchInputRef.current) break
+				event.preventDefault()
+				const highlighted = visibleOptions[highlightedIndex]
+				if (highlighted) selectOption(highlighted)
+				break
+			}
+			case 'Escape':
+				event.preventDefault()
+				handleOpenChange(false)
+				break
 		}
 	}
 
@@ -130,94 +146,110 @@ const SelectField = ({
 		listRef.current?.children.item(highlightedIndex)?.scrollIntoView({ block: 'nearest' })
 	}, [highlightedIndex, isOpen])
 
+	const displayLabel = selectedOption?.label ?? placeholder
+	const activeDescendant =
+		isOpen && highlightedIndex >= 0 ? `${id}-option-${highlightedIndex}` : undefined
+
 	return (
-		<div className={`relative flex flex-col w-full ${classNames}`}>
+		<div className={cn('relative flex flex-col w-full min-w-0', className)}>
 			{label && (
-				<span className="flex items-center gap-2 mb-1 w-full text-ink-muted">
-					{labelIcon && <span>{labelIcon}</span>}
-					<label id={labelId} className="font-semibold">
-						{label}
-					</label>
-				</span>
+				<FieldLabel id={labelId} icon={labelIcon}>
+					{label}
+				</FieldLabel>
 			)}
 			<Popover.Root open={isOpen} onOpenChange={handleOpenChange}>
 				<Popover.Trigger asChild>
-					<div
+					<button
 						ref={triggerRef}
-						tabIndex={0}
+						type="button"
 						role="combobox"
 						aria-expanded={isOpen}
 						aria-haspopup="listbox"
 						aria-controls={listboxId}
 						aria-labelledby={label ? labelId : undefined}
-						className={`card-bg-color relative cursor-pointer font-semibold flex items-center justify-between gap-2 w-full min-w-0 h-11 bg-card border duration-300 hover:border-accent rounded-xl px-3 ${
-							showError ? 'border-danger' : 'input-border'
-						}`}
+						aria-label={label ? undefined : displayLabel || placeholder}
+						aria-activedescendant={isSearchable ? undefined : activeDescendant}
+						aria-invalid={Boolean(error)}
 						onKeyDown={handleKeyDown}
+						className={cn(
+							'flex justify-between items-center gap-2 bg-card px-3 border rounded-xl w-full min-w-0 h-11 font-semibold text-left transition-colors duration-300 hover:border-accent',
+							error ? 'border-danger' : 'border-line-strong',
+						)}
 					>
-						<span className="min-w-0 truncate" title={selectedOption?.label ?? placeholder}>
-							{selectedOption ? selectedOption.label : placeholder}
+						<span className="min-w-0 truncate" title={displayLabel}>
+							{displayLabel}
 						</span>
 						<ChevronIcon
 							color="var(--ink-muted)"
-							classNames={`flex-none size-4 ${isOpen ? 'rotate-180' : ''}`}
+							className={cn('flex-none size-4 transition-transform', isOpen && 'rotate-180')}
 						/>
-					</div>
+					</button>
 				</Popover.Trigger>
 				<Popover.Portal>
 					<Popover.Content
 						side="bottom"
 						align="start"
 						sideOffset={4}
-						avoidCollisions
-						onOpenAutoFocus={(e) => {
-							e.preventDefault()
+						collisionPadding={8}
+						onOpenAutoFocus={(event) => {
+							event.preventDefault()
 							if (isSearchable) searchInputRef.current?.focus()
 						}}
 						onInteractOutside={() => {
 							isClosedByOutsideClickRef.current = true
 						}}
-						onCloseAutoFocus={(e) => {
-							e.preventDefault()
+						onCloseAutoFocus={(event) => {
+							event.preventDefault()
 							if (!isClosedByOutsideClickRef.current) triggerRef.current?.focus()
 							isClosedByOutsideClickRef.current = false
 						}}
-						className="z-20 card-bg-color card-shadow input-border flex flex-col p-2 rounded-xl w-max min-w-[max(var(--radix-popover-trigger-width),150px)] max-w-[min(360px,calc(100vw-16px))]"
+						className="z-40 flex flex-col bg-card shadow-card p-2 border border-line-strong rounded-xl w-max min-w-[max(var(--radix-popover-trigger-width),150px)] max-w-[min(360px,calc(100vw-16px))] data-[state=open]:animate-fade-in"
 					>
 						{isSearchable && (
-							<div className="flex flex-none items-center gap-2 bg-card mb-2 px-3 border border-line-strong rounded-lg h-9 focus-ring-within">
-								<SearchIcon classNames="size-4 flex-none text-ink-muted" />
+							<div className="flex flex-none items-center gap-2 bg-card mb-2 px-3 border border-line-strong rounded-lg h-10 focus-ring-within">
+								<SearchIcon className="flex-none size-4 text-ink-muted" />
 								<input
 									ref={searchInputRef}
 									type="text"
 									value={searchQuery}
-									onChange={(e) => handleSearchChange(e.target.value)}
+									onChange={(event) => handleSearchChange(event.target.value)}
 									onKeyDown={handleKeyDown}
 									placeholder="Search..."
-									className="flex-1 bg-transparent font-semibold placeholder:text-ink-muted text-sm"
+									aria-label="Search options"
+									aria-controls={listboxId}
+									aria-activedescendant={activeDescendant}
+									className="flex-1 bg-transparent min-w-0 font-semibold text-base sm:text-sm"
 								/>
 							</div>
 						)}
-						<ul role="listbox" id={listboxId} ref={listRef} className="max-h-60 overflow-auto">
-							{filteredOptions.length === 0 ? (
+						<ul
+							role="listbox"
+							id={listboxId}
+							ref={listRef}
+							aria-labelledby={label ? labelId : undefined}
+							className="max-h-60 overflow-auto overscroll-contain"
+						>
+							{visibleOptions.length === 0 ? (
 								<li className="flex items-center px-3 min-h-10 font-semibold text-ink-muted text-sm">
 									No results found
 								</li>
 							) : (
-								filteredOptions.map((opt, index) => (
+								visibleOptions.map((option, index) => (
 									<li
-										key={opt.value}
+										key={option.value || 'empty'}
 										id={`${id}-option-${index}`}
 										role="option"
-										aria-selected={opt.value === value}
-										className={`${
-											index === highlightedIndex ? 'bg-subtle' : 'bg-card hover:bg-subtle'
-										} flex items-center gap-2 font-semibold px-3 py-2 min-h-10 rounded-md cursor-pointer duration-300`}
+										aria-selected={option.value === value}
 										onMouseEnter={() => setHighlightedIndex(index)}
-										onClick={() => selectOption(opt)}
+										onClick={() => selectOption(option)}
+										className={cn(
+											'flex items-center gap-2 px-3 py-2 rounded-md min-h-11 sm:min-h-10 font-semibold transition-colors duration-300 cursor-pointer',
+											index === highlightedIndex ? 'bg-subtle' : 'bg-card',
+											option.value === value && 'text-accent',
+										)}
 									>
-										<span className="line-clamp-2 break-words" title={opt.label}>
-											{opt.label}
+										<span className="break-words line-clamp-2" title={option.label}>
+											{option.label}
 										</span>
 									</li>
 								))
@@ -226,8 +258,9 @@ const SelectField = ({
 					</Popover.Content>
 				</Popover.Portal>
 			</Popover.Root>
-			{showError && <span className="mt-1 text-danger text-sm">{showError}</span>}
+			{error && <span className="mt-1 text-danger text-sm">{error}</span>}
 		</div>
 	)
 }
+
 export default SelectField

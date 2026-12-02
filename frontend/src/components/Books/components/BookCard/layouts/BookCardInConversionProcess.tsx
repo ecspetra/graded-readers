@@ -1,58 +1,46 @@
 import { useQueryClient } from '@tanstack/react-query'
 import emptyBookImage from '../../../../../assets/empty-book-image.svg'
+import { bookQueryKeys } from '../../../../../api/queryKeys'
 import { useBookConversionProgress } from '../../../../../hooks/useBookConversionProgress'
-import { type BookListItem } from '../../../../../types/book'
 import LogoAnimatedIcon from '../../../../Elements/SVGElements/LogoAnimatedIcon/LogoAnimatedIcon'
 import BookCardParts from '../compound/BookCardParts'
-import { bookQueryKeys } from '../../../../../api/queryKeys'
+import type { BookCardLayoutProps } from '../types'
 
-interface BookCardInConversionProcessProps {
-	book: BookListItem
-	isShowLevelBadge?: boolean
-}
-
-const BookCardInConversionProcess = ({
-	book,
-	isShowLevelBadge = false,
-}: BookCardInConversionProcessProps) => {
+const BookCardInConversionProcess = ({ book, isShowLevelBadge = false }: BookCardLayoutProps) => {
 	const queryClient = useQueryClient()
-
 	const { displayedProgress } = useBookConversionProgress(book.id, undefined, {
 		onDone: () => void queryClient.invalidateQueries({ queryKey: bookQueryKeys.lists }),
 	})
 
 	return (
-		<BookCardParts.Root book={book} disableLink isUsePadding cardClassNames="h-full card">
-			<BookCardParts.Cover classNames="block relative rounded-2xl overflow-hidden">
+		<BookCardParts.Root book={book} disableLink cardClassName="p-2 h-full card">
+			<BookCardParts.Cover className="rounded-2xl overflow-hidden">
+				<span className="absolute inset-0 bg-line rounded-t-xl animate-pulse" />
+				<img src={emptyBookImage} alt="" className="block opacity-0 rounded-t-2xl w-full" />
 				<span
-					className={`bg-line animate-pulse block w-full h-full absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-tl-xl rounded-tr-xl`}
-				/>
-				<img
-					src={emptyBookImage}
-					crossOrigin="anonymous"
-					alt="book-cover"
-					className="block opacity-0 rounded-tl-2xl rounded-tr-2xl"
-				/>
-				<span className="top-1/2 left-1/2 absolute flex flex-col items-center -translate-x-1/2 -translate-y-1/2">
-					<LogoAnimatedIcon classNames="w-[48px] opacity-50" />
-					<span className="text-xs text-center">
+					role="status"
+					className="top-1/2 left-1/2 absolute flex flex-col items-center w-full text-center -translate-x-1/2 -translate-y-1/2"
+				>
+					<LogoAnimatedIcon className="opacity-50 w-12" />
+					<span className="text-xs">
 						Converting book.
 						<br />
 						Please wait...
 					</span>
 				</span>
-				{isShowLevelBadge && <BookCardParts.LevelBadge isAbsolutePositioned />}
+				{isShowLevelBadge && <BookCardParts.LevelBadge isOverlay />}
 			</BookCardParts.Cover>
-			<BookCardParts.Body pinFooterToBottom>
+			<BookCardParts.Body>
 				<span className="mb-8">
 					<BookCardParts.Tags />
 					<BookCardParts.Title />
 					<BookCardParts.Authors />
 				</span>
 				<BookCardParts.Progress
-					progress={displayedProgress}
-					classNames="mt-auto"
-					variant="bookConversionProgressInCard"
+					percent={displayedProgress}
+					variant="conversionInCard"
+					isAnimated
+					className="mt-auto"
 				/>
 			</BookCardParts.Body>
 		</BookCardParts.Root>

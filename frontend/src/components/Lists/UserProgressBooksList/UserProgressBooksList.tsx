@@ -1,27 +1,23 @@
-import type { JSX } from 'react'
+import type { ReactNode } from 'react'
 import { BOOKS_LISTS } from '../../../types/book'
 import BooksList from '../BooksList/BooksList'
 
 interface UserProgressBooksListProps {
 	listTitle: string
-	classNames?: string
-	icon?: JSX.Element
+	className?: string
+	icon?: ReactNode
 }
 
-const UserProgressBooksList = ({
-	listTitle,
-	classNames = '',
-	icon,
-}: UserProgressBooksListProps) => (
+const UserProgressBooksList = ({ listTitle, className, icon }: UserProgressBooksListProps) => (
 	<BooksList.Root
 		listType={BOOKS_LISTS.currently_reading.value}
 		layout="verticalList"
 		booksToRenderCount={2}
-		classNames={classNames}
+		className={className}
 	>
 		<BooksList.State variant="card" listTitle={listTitle} icon={icon}>
 			<BooksList.Grid />
-			<BooksList.LoadMore classNames="w-fit mx-auto mt-6" />
+			<BooksList.LoadMore />
 		</BooksList.State>
 	</BooksList.Root>
 )

@@ -2,6 +2,7 @@ import * as Popover from '@radix-ui/react-popover'
 import { useNotifications } from '../../../hooks/useNotifications'
 import Button from '../Button/Button'
 import EmptyNotificationsImage from '../SVGElements/EmptyNotificationsImage'
+import Loader from '../SVGElements/Loader'
 import NotificationsIcon from '../SVGElements/NotificationsIcon'
 import NotificationItem from './NotificationItem'
 
@@ -11,33 +12,32 @@ const NotificationsPopover = () => {
 	return (
 		<Popover.Root>
 			<Popover.Trigger asChild>
-				<span className="inline-flex relative">
-					<Button
-						buttonType="transparent"
-						buttonSize="regular"
-						buttonIcon={<NotificationsIcon classNames="size-6" />}
-						aria-label="Notifications"
-					/>
+				<Button
+					variant="transparent"
+					icon={<NotificationsIcon className="size-6" />}
+					aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+					className="relative px-0 size-[38px] lg:size-12"
+				>
 					{unreadCount > 0 && (
-						<span className="top-1 right-1 z-30 absolute flex justify-center items-center bg-sunset-glow px-1 rounded-full min-w-[18px] h-[18px] font-bold text-on-solid text-xs leading-none pointer-events-none">
+						<span className="top-1 right-1 absolute flex justify-center items-center bg-sunset-glow px-1 rounded-full min-w-[18px] h-[18px] font-bold text-on-solid text-xs leading-none pointer-events-none">
 							{unreadCount > 99 ? '99+' : unreadCount}
 						</span>
 					)}
-				</span>
+				</Button>
 			</Popover.Trigger>
-
 			<Popover.Portal>
 				<Popover.Content
 					side="bottom"
 					align="end"
-					sideOffset={8}
-					className={`z-30 w-80 max-w-[calc(100vw-1rem)] mt-4 rounded-2xl card overflow-hidden
-						data-[state=open]:animate-fadeIn`}
+					sideOffset={12}
+					collisionPadding={8}
+					className="z-40 rounded-2xl w-80 max-w-[calc(100vw-1rem)] overflow-hidden card data-[state=open]:animate-fade-in"
 				>
-					<div className={`flex justify-between items-center px-4 py-3 border-b border-line`}>
+					<div className="flex justify-between items-center px-4 py-3 border-line border-b">
 						<span className="font-bold text-sm">Notifications</span>
 						{unreadCount > 0 && (
 							<button
+								type="button"
 								onClick={() => markAllRead()}
 								className="hover:opacity-70 font-semibold text-accent text-xs transition-opacity"
 							>
@@ -45,12 +45,9 @@ const NotificationsPopover = () => {
 							</button>
 						)}
 					</div>
-
-					<div className="max-h-80 overflow-y-auto">
+					<div className="max-h-80 overflow-y-auto overscroll-contain">
 						{isLoading ? (
-							<div className="flex justify-center items-center py-8">
-								<span className="text-ink-muted text-sm">Loading...</span>
-							</div>
+							<Loader className="py-8" />
 						) : notifications.length === 0 ? (
 							<div className="flex flex-col justify-center items-center gap-2 px-4 py-10">
 								<EmptyNotificationsImage />

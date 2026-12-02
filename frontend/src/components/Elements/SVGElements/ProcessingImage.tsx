@@ -4,57 +4,56 @@ import processingImageAnimatedPart3 from '../../../assets/processing-image-anima
 import processingImageBook from '../../../assets/processing-image-book.svg'
 import processingImageLightAnimatedPart4 from '../../../assets/processing-image-light-animated-part-4.svg'
 import processingImageLight from '../../../assets/processing-image-light.svg'
+import { cn } from '../../../lib/cn'
 
 interface ProcessingImageProps {
-	classNames?: string
+	className?: string
 }
 
-const ProcessingImage = ({ classNames = '' }: ProcessingImageProps) => {
-	return (
-		<div
-			className={`relative max-w-[480px] max-h-[380px] w-full h-full mx-auto my-10 ${classNames}`}
-		>
-			<img src={processingImageLight} alt="processing-image" />
-			<span className="top-[34%] left-[21%] absolute w-[33%] -translate-x-1/2 -translate-y-1/2">
-				<img
-					src={processingImageAnimatedPart1}
-					alt="processing-image"
-					className="w-full h-auto tilt-animation"
-				/>
-			</span>
-			<span className="top-[37%] left-[23.5%] absolute w-[15%] -translate-x-1/2 -translate-y-1/2">
-				<span className="w-full h-auto tilt-animation">
-					<img
-						src={processingImageAnimatedPart2}
-						alt="processing-image"
-						className="w-full h-auto image-fade-1"
-					/>
-				</span>
-			</span>
-			<span className="top-[36%] left-[23.5%] absolute w-[22%] -translate-x-1/2 -translate-y-1/2">
-				<span className="tilt-animation">
-					<img
-						src={processingImageAnimatedPart3}
-						alt="processing-image"
-						className="w-full h-auto image-fade-2"
-					/>
-				</span>
-			</span>
+const ProcessingImage = ({ className }: ProcessingImageProps) => (
+	<div
+		aria-hidden="true"
+		className={cn('relative mx-auto my-6 sm:my-10 w-full max-w-[480px] max-h-[380px]', className)}
+	>
+		<img src={processingImageLight} alt="" className="w-full h-auto" />
+		<span className="top-[34%] left-[21%] absolute w-[33%] -translate-x-1/2 -translate-y-1/2">
 			<img
-				src={processingImageBook}
-				width="16%"
-				alt="processing-image"
-				className="absolute processing-image"
+				src={processingImageAnimatedPart1}
+				alt=""
+				className="w-full h-auto animate-tilt transform-3d"
 			/>
-			<span className="top-[13%] left-[51.5%] absolute w-[17%] -translate-x-1/2 -translate-y-1/2">
+		</span>
+		<span className="top-[37%] left-[23.5%] absolute w-[15%] -translate-x-1/2 -translate-y-1/2">
+			<span className="block w-full h-auto animate-tilt transform-3d">
 				<img
-					src={processingImageLightAnimatedPart4}
-					alt="processing-image"
-					className="absolute w-full h-auto -translate-x-1/2 -translate-y-1/2"
+					src={processingImageAnimatedPart2}
+					alt=""
+					className="w-full h-auto animate-fade-swap"
 				/>
 			</span>
-		</div>
-	)
-}
+		</span>
+		<span className="top-[36%] left-[23.5%] absolute w-[22%] -translate-x-1/2 -translate-y-1/2">
+			<span className="block animate-tilt transform-3d">
+				<img
+					src={processingImageAnimatedPart3}
+					alt=""
+					className="w-full h-auto animate-fade-swap [animation-delay:1s]"
+				/>
+			</span>
+		</span>
+		<img
+			src={processingImageBook}
+			alt=""
+			className="top-[23%] left-[63.5%] absolute w-[16%] animate-float-fade"
+		/>
+		<span className="top-[13%] left-[51.5%] absolute w-[17%] -translate-x-1/2 -translate-y-1/2">
+			<img
+				src={processingImageLightAnimatedPart4}
+				alt=""
+				className="absolute w-full h-auto -translate-x-1/2 -translate-y-1/2"
+			/>
+		</span>
+	</div>
+)
 
 export default ProcessingImage

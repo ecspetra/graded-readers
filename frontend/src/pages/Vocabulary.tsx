@@ -1,7 +1,5 @@
 import VocabularyList from '../components/Lists/VocabularyList/VocabularyList'
 
-const Vocabulary = () => {
-	return <VocabularyList isShowFilters={true} />
-}
+const Vocabulary = () => <VocabularyList isShowFilters />
 
 export default Vocabulary

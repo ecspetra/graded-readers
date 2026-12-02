@@ -12,39 +12,38 @@ const BookCoverPanel = () => {
 	const runGuarded = useGuardedAction()
 	const { updateReadingState, isSaving } = useReadingState()
 
-	const toggleFavorite = () =>
+	const toggle = (field: 'isFavorite' | 'isFinished') =>
 		runGuarded(requireAuthAndVerifiedEmail, () =>
-			updateReadingState(book.id, { isFavorite: !book.isFavorite }),
-		)
-
-	const toggleFinished = () =>
-		runGuarded(requireAuthAndVerifiedEmail, () =>
-			updateReadingState(book.id, { isFinished: !book.isFinished }),
+			updateReadingState(book.id, { [field]: !book[field] }),
 		)
 
 	return (
 		<div className="flex-none mx-auto lg:mx-0 w-full max-w-[240px] lg:max-w-xs">
-			<div className="lg:top-[106px] lg:sticky w-full">
-				<BookCover src={book.cover ?? undefined} classNames="w-full rounded-2xl mb-6 card" />
+			<div className="lg:top-[106px] lg:sticky flex flex-col gap-2 w-full">
+				<BookCover
+					src={book.cover}
+					alt={`Cover of ${book.title}`}
+					className="mb-4 rounded-2xl w-full card"
+				/>
 				<Button
-					buttonType="default"
-					buttonIcon={<FavoritesIcon isFilledIcon={book.isFavorite} />}
-					isButtonActivated={book.isFavorite}
+					variant="default"
+					icon={<FavoritesIcon isFilledIcon={book.isFavorite} />}
+					isActive={book.isFavorite}
 					aria-pressed={book.isFavorite}
-					onClick={toggleFavorite}
-					isDisabled={isSaving}
-					classNames="mb-2 w-full"
+					onClick={() => toggle('isFavorite')}
+					disabled={isSaving}
+					className="w-full"
 				>
 					{book.isFavorite ? 'In Favorites' : 'Add to Favorites'}
 				</Button>
 				<Button
-					buttonType="default"
-					buttonIcon={<FinishedBooksIcon isFilledIcon={book.isFinished} />}
-					isButtonActivated={book.isFinished}
+					variant="default"
+					icon={<FinishedBooksIcon isFilledIcon={book.isFinished} />}
+					isActive={book.isFinished}
 					aria-pressed={book.isFinished}
-					onClick={toggleFinished}
-					isDisabled={isSaving}
-					classNames="w-full"
+					onClick={() => toggle('isFinished')}
+					disabled={isSaving}
+					className="w-full"
 				>
 					{book.isFinished ? 'Finished' : 'Mark as Finished'}
 				</Button>

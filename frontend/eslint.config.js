@@ -24,7 +24,6 @@ export default defineConfig([
 			},
 		},
 		rules: {
-			// `onClick={() => setOpen(false)}` is idiomatic React
 			'@typescript-eslint/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true }],
 			'@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
 			'@typescript-eslint/consistent-type-imports': 'error',

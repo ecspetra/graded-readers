@@ -1,9 +1,9 @@
 import type { IconProps } from './types'
 
-const CreditsIcon = ({ classNames = '' }: IconProps) => (
+const CreditsIcon = ({ className = '' }: IconProps) => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
-		className={classNames}
+		className={className}
 		fill="none"
 		width={800}
 		height={800}

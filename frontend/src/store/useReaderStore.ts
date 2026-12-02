@@ -1,30 +1,25 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+export const ORIGINAL_TEXT_SOURCE = 'original'
+
 export interface LegacyWord {
 	bookId: string
 	word: string
 	sentence: string
 }
 
-export const ORIGINAL_TEXT_SOURCE = 'original'
-
 export interface SourcePosition {
 	progress: number
 	page: number
 }
 
-export interface BookData {
-	progress: number
-	page: number
+export interface ReaderPosition extends SourcePosition {
 	source: string
-	positions: Record<string, SourcePosition>
 }
 
-export interface ReaderPosition {
-	progress: number
-	page: number
-	source: string
+export interface BookData extends ReaderPosition {
+	positions: Record<string, SourcePosition>
 }
 
 export interface ReaderPageInfo {
@@ -43,7 +38,7 @@ export const EMPTY_BOOK_DATA: BookData = {
 const EMPTY_SOURCE_POSITION: SourcePosition = { progress: 0, page: 1 }
 
 export const getBookData = (
-	progressMap: Record<string, Partial<BookData>>,
+	progressMap: Record<string, Partial<BookData> | undefined>,
 	bookId: string,
 ): BookData => {
 	const saved = progressMap[bookId]
@@ -64,150 +59,91 @@ export const getSourcePosition = (bookData: BookData, source: string): SourcePos
 
 interface ReaderState {
 	userId: string | null
-
-	currentBookId: string | null
 	progressMap: Record<string, BookData>
 	pageInfo: ReaderPageInfo | null
 	pendingWords: LegacyWord[]
-
-	isReading: boolean
-	sessionStart: number | null
-
-	openBook: (bookId: string) => void
+	isVocabularyOpen: boolean
+	setUserId: (userId: string | null) => void
 	setPosition: (bookId: string, position: ReaderPosition) => void
 	setPageInfo: (pageInfo: ReaderPageInfo | null) => void
 	clearPendingWords: () => void
+	setVocabularyOpen: (isOpen: boolean) => void
+}
 
-	startSession: () => void
-	stopSession: () => void
-	resetBook: (bookId: string) => void
+interface LegacyPersistedState {
+	progressMap?: Record<string, { newWords?: (string | { word: string; sentence?: string })[] }>
+}
 
-	isVocabularyOpen: boolean
-	openVocabulary: () => void
-	closeVocabulary: () => void
-	toggleVocabulary: () => void
+const migrateLegacyWords = (persisted: unknown) => {
+	const state = (persisted ?? {}) as LegacyPersistedState
+	if (!state.progressMap) return persisted as ReaderState
 
-	setUserId: (userId: string | null) => void
+	const pendingWords: LegacyWord[] = []
+	const progressMap: Record<string, unknown> = {}
+	for (const [bookId, { newWords = [], ...rest }] of Object.entries(state.progressMap)) {
+		for (const word of newWords) {
+			pendingWords.push(
+				typeof word === 'string'
+					? { bookId, word, sentence: '' }
+					: { bookId, word: word.word, sentence: word.sentence ?? '' },
+			)
+		}
+		progressMap[bookId] = rest
+	}
+	return { ...state, progressMap, pendingWords } as unknown as ReaderState
 }
 
 export const useReaderStore = create<ReaderState>()(
 	persist(
 		(set, get) => ({
 			userId: null,
-
-			currentBookId: null,
 			progressMap: {},
 			pageInfo: null,
 			pendingWords: [],
-
-			isReading: false,
-			sessionStart: null,
+			isVocabularyOpen: false,
 
 			setUserId: (userId) => {
-				const prevUserId = get().userId
-
-				if (prevUserId && userId && prevUserId !== userId) {
-					set({
-						progressMap: {},
-						currentBookId: null,
-						pendingWords: [],
-					})
+				const previousUserId = get().userId
+				if (previousUserId && userId && previousUserId !== userId) {
+					set({ progressMap: {}, pendingWords: [] })
 				}
-
 				set({ userId })
 			},
 
-			openBook: (bookId) => {
-				set({ currentBookId: bookId })
-
-				const { progressMap } = get()
-				if (!progressMap[bookId]) {
-					set({ progressMap: { ...progressMap, [bookId]: EMPTY_BOOK_DATA } })
-				}
-			},
-
-			setPosition: (bookId, position) => {
-				const { progressMap } = get()
-				const saved = getBookData(progressMap, bookId)
-				set({
-					progressMap: {
-						...progressMap,
-						[bookId]: {
-							...saved,
-							...position,
-							positions: {
-								...saved.positions,
-								[position.source]: { progress: position.progress, page: position.page },
+			setPosition: (bookId, position) =>
+				set(({ progressMap }) => {
+					const saved = getBookData(progressMap, bookId)
+					return {
+						progressMap: {
+							...progressMap,
+							[bookId]: {
+								...saved,
+								...position,
+								positions: {
+									...saved.positions,
+									[position.source]: { progress: position.progress, page: position.page },
+								},
 							},
 						},
-					},
-				})
-			},
+					}
+				}),
 
 			setPageInfo: (pageInfo) => set({ pageInfo }),
 
 			clearPendingWords: () => set({ pendingWords: [] }),
 
-			startSession: () => {
-				if (!get().isReading) {
-					set({ isReading: true, sessionStart: Date.now() })
-				}
-			},
-
-			stopSession: () => {
-				const { sessionStart, isReading } = get()
-
-				if (isReading && sessionStart) {
-					set({
-						isReading: false,
-						sessionStart: null,
-					})
-				}
-			},
-
-			resetBook: (bookId) => {
-				const { progressMap } = get()
-				set({ progressMap: { ...progressMap, [bookId]: EMPTY_BOOK_DATA } })
-			},
-
-			isVocabularyOpen: false,
-			openVocabulary: () => set({ isVocabularyOpen: true }),
-			closeVocabulary: () => set({ isVocabularyOpen: false }),
-			toggleVocabulary: () => set((s) => ({ isVocabularyOpen: !s.isVocabularyOpen })),
+			setVocabularyOpen: (isVocabularyOpen) => set({ isVocabularyOpen }),
 		}),
 		{
 			name: 'reader-storage',
 			version: 1,
-
-			partialize: (state) => ({
-				progressMap: state.progressMap,
-				userId: state.userId,
-				pendingWords: state.pendingWords,
+			partialize: ({ progressMap, userId, pendingWords }) => ({
+				progressMap,
+				userId,
+				pendingWords,
 			}),
-
-			migrate: (persisted, version) => {
-				const state = (persisted ?? {}) as {
-					progressMap?: Record<
-						string,
-						{ newWords?: (string | { word: string; sentence?: string })[] }
-					>
-				}
-				if (version >= 1 || !state.progressMap) return persisted as ReaderState
-
-				const pendingWords: LegacyWord[] = []
-				const progressMap: Record<string, unknown> = {}
-				Object.entries(state.progressMap).forEach(([bookId, { newWords = [], ...rest }]) => {
-					newWords.forEach((w) =>
-						pendingWords.push(
-							typeof w === 'string'
-								? { bookId, word: w, sentence: '' }
-								: { bookId, word: w.word, sentence: w.sentence ?? '' },
-						),
-					)
-					progressMap[bookId] = rest
-				})
-				return { ...state, progressMap, pendingWords } as unknown as ReaderState
-			},
+			migrate: (persisted, version) =>
+				version >= 1 ? (persisted as ReaderState) : migrateLegacyWords(persisted),
 		},
 	),
 )

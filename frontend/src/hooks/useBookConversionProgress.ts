@@ -2,7 +2,8 @@ import { skipToken, useQuery } from '@tanstack/react-query'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { getBookApi } from '../api/books'
 import { bookQueryKeys } from '../api/queryKeys'
-import { type ApiBookDetail, type GradedVersion } from '../types/book'
+import { isVersionInProgress } from '../handlers/bookHandlers'
+import type { ApiBookDetail } from '../types/book'
 
 const POLL_INTERVAL_MS = 5000
 const CREEP_TICK_MS = 200
@@ -11,9 +12,6 @@ const CREEP_AHEAD = 5
 
 const getProgressCeiling = (progress: number) =>
 	progress >= 100 ? 100 : Math.min(99, progress + CREEP_AHEAD)
-
-const isInProgress = (version: GradedVersion) =>
-	version.status === 'processing' || version.status === 'pending'
 
 interface UseBookConversionProgressOptions {
 	enabled?: boolean
@@ -31,35 +29,32 @@ export const useBookConversionProgress = (
 		queryKey: bookQueryKeys.detail(bookId),
 		queryFn: enabled ? () => getBookApi(bookId) : skipToken,
 		refetchInterval: (query) => {
-			const versions = query.state.data?.gradedVersions ?? []
-			const tracked = versions.find((v) => v.id === trackedVersionId)
-			return tracked?.status === 'done' ? false : POLL_INTERVAL_MS
+			const tracked = query.state.data?.gradedVersions.find((v) => v.id === trackedVersionId)
+			return tracked && !isVersionInProgress(tracked) ? false : POLL_INTERVAL_MS
 		},
 	})
 
 	const gradedVersion =
 		(trackedVersionId
-			? book?.gradedVersions.find((v) => v.id === trackedVersionId)
-			: book?.gradedVersions.find(isInProgress)) ?? null
+			? book?.gradedVersions.find((version) => version.id === trackedVersionId)
+			: book?.gradedVersions.find(isVersionInProgress)) ?? null
 
-	if (!trackedVersionId && gradedVersion) {
-		setTrackedVersionId(gradedVersion.id)
-	}
+	if (!trackedVersionId && gradedVersion) setTrackedVersionId(gradedVersion.id)
 
-	const isDone = gradedVersion?.status === 'done'
+	const status = gradedVersion?.status
 	const handleDone = useEffectEvent(() => {
 		if (book) onDone?.(book)
 	})
 
 	useEffect(() => {
-		if (isDone) handleDone()
-	}, [isDone])
+		if (status === 'done') handleDone()
+	}, [status])
 
 	const realProgress = gradedVersion?.progress ?? 0
 	const [displayedProgress, setDisplayedProgress] = useState(0)
 
 	useEffect(() => {
-		if (!enabled) return
+		if (!enabled || status === 'failed') return
 
 		const ceiling = getProgressCeiling(realProgress)
 		const tick = setInterval(() => {
@@ -70,7 +65,11 @@ export const useBookConversionProgress = (
 		}, CREEP_TICK_MS)
 
 		return () => clearInterval(tick)
-	}, [realProgress, enabled])
+	}, [realProgress, enabled, status])
 
-	return { gradedVersion, displayedProgress: Math.round(displayedProgress) }
+	return {
+		gradedVersion,
+		isFailed: status === 'failed',
+		displayedProgress: Math.round(displayedProgress),
+	}
 }

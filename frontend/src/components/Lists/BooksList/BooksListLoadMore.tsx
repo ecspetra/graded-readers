@@ -1,24 +1,22 @@
+import { cn } from '../../../lib/cn'
 import Button from '../../Elements/Button/Button'
 import { useBooksListContext } from './context'
 
 interface BooksListLoadMoreProps {
-	classNames?: string
+	className?: string
 }
 
-const BooksListLoadMore = ({ classNames = 'w-fit mx-auto mt-4' }: BooksListLoadMoreProps) => {
+const BooksListLoadMore = ({ className }: BooksListLoadMoreProps) => {
 	const { isLoading, canExpand, expand, hasNextPage, loadMore } = useBooksListContext()
 
-	if (!canExpand && !hasNextPage) {
-		return null
-	}
+	if (!canExpand && !hasNextPage) return null
 
 	return (
 		<Button
-			buttonType="default"
-			buttonSize="small"
-			classNames={classNames}
+			variant="default"
+			size="small"
+			className={cn('mx-auto mt-6 w-fit', className)}
 			onClick={canExpand ? expand : loadMore}
-			isDisabled={isLoading}
 			isLoading={isLoading}
 		>
 			Show more

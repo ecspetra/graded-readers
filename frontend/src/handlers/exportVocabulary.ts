@@ -1,6 +1,9 @@
-import { type ApiVocabularyItem } from '../api/vocabulary'
+import type { ApiVocabularyItem } from '../api/vocabulary'
+import { downloadBlob } from '../utils/file'
 
-const csvCell = (value: string) => {
+const BYTE_ORDER_MARK = '﻿'
+
+const toCsvCell = (value: string) => {
 	const safe = /^[=+\-@]/.test(value) ? `'${value}` : value
 	return `"${safe.replace(/"/g, '""')}"`
 }
@@ -16,12 +19,9 @@ export const downloadVocabularyCsv = (items: ApiVocabularyItem[]) => {
 			item.createdAt.slice(0, 10),
 		]),
 	]
-	const csv = rows.map((row) => row.map(csvCell).join(',')).join('\r\n')
-	const blob = new Blob(['﻿', csv], { type: 'text/csv;charset=utf-8' })
-	const url = URL.createObjectURL(blob)
-	const link = document.createElement('a')
-	link.href = url
-	link.download = 'vocabulary.csv'
-	link.click()
-	URL.revokeObjectURL(url)
+	const csv = rows.map((row) => row.map(toCsvCell).join(',')).join('\r\n')
+	downloadBlob(
+		new Blob([BYTE_ORDER_MARK, csv], { type: 'text/csv;charset=utf-8' }),
+		'vocabulary.csv',
+	)
 }

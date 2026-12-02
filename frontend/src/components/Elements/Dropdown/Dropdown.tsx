@@ -1,53 +1,52 @@
-import type { ReactNode } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
+import type { ReactNode } from 'react'
+import { cn } from '../../../lib/cn'
 
 export interface DropdownItem {
-	key: string | number
+	key: string
 	label: ReactNode
 	onSelect?: () => void
 	disabled?: boolean
-	itemClassNames?: string
+	className?: string
 }
 
 interface DropdownProps {
 	trigger: ReactNode
 	items: DropdownItem[]
 	sideOffset?: number
-	align?: 'start' | 'center' | 'end'
-	dropdownClassNames?: string
+	align?: DropdownMenu.DropdownMenuContentProps['align']
+	className?: string
 }
 
-const Dropdown = ({
-	trigger,
-	items,
-	sideOffset = 4,
-	align = 'end',
-	dropdownClassNames = '',
-}: DropdownProps) => {
-	return (
-		<DropdownMenu.Root modal={false}>
-			<DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>
-			<DropdownMenu.Portal>
-				<DropdownMenu.Content
-					sideOffset={sideOffset}
-					align={align}
-					className={`card p-2 min-w-[150px] z-20 mt-1 ${dropdownClassNames}`}
-				>
-					{items.map((item) => (
-						<DropdownMenu.Item
-							key={item.key}
-							disabled={item.disabled}
-							onSelect={item.onSelect}
-							onPointerMove={(e) => e.preventDefault()}
-							className={`bg-card hover:bg-subtle w-full font-semibold flex items-center justify-start min-h-11 rounded-lg duration-300 active:brightness-90 cursor-pointer outline-offset-[-2px] data-[disabled]:text-ink-muted data-[disabled]:pointer-events-none ${item.itemClassNames}`}
-						>
-							{item.label}
-						</DropdownMenu.Item>
-					))}
-				</DropdownMenu.Content>
-			</DropdownMenu.Portal>
-		</DropdownMenu.Root>
-	)
-}
+const Dropdown = ({ trigger, items, sideOffset = 8, align = 'end', className }: DropdownProps) => (
+	<DropdownMenu.Root modal={false}>
+		<DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>
+		<DropdownMenu.Portal>
+			<DropdownMenu.Content
+				sideOffset={sideOffset}
+				align={align}
+				collisionPadding={8}
+				className={cn(
+					'z-40 p-2 min-w-[150px] max-w-[calc(100vw-1rem)] card data-[state=open]:animate-fade-in',
+					className,
+				)}
+			>
+				{items.map((item) => (
+					<DropdownMenu.Item
+						key={item.key}
+						disabled={item.disabled}
+						onSelect={item.onSelect}
+						className={cn(
+							'flex justify-start items-center bg-card data-[highlighted]:bg-subtle active:brightness-90 rounded-lg w-full min-h-11 font-semibold transition-colors duration-300 cursor-pointer data-[disabled]:pointer-events-none data-[disabled]:text-ink-muted outline-none',
+							item.className,
+						)}
+					>
+						{item.label}
+					</DropdownMenu.Item>
+				))}
+			</DropdownMenu.Content>
+		</DropdownMenu.Portal>
+	</DropdownMenu.Root>
+)
 
 export default Dropdown

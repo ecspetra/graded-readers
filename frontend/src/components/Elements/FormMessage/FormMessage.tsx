@@ -1,59 +1,40 @@
 import type { ReactNode } from 'react'
-import ErrorIcon from '../SVGElements/ErrorIcon'
-import InfoIcon from '../SVGElements/InfoIcon'
-import SuccessIcon from '../SVGElements/SuccessIcon'
+import { cn } from '../../../lib/cn'
+import StatusIcon, { type StatusType } from '../StatusIcon/StatusIcon'
 
 interface FormMessageProps {
-	type: 'success' | 'info' | 'warning' | 'error'
-	message: ReactNode
-	classNames?: string
+	type: StatusType
+	message: ReactNode | string[]
+	className?: string
 }
 
-const FormMessage = ({ type, message, classNames = '' }: FormMessageProps) => {
-	const getMessageIcon = () => {
-		switch (type) {
-			case 'success':
-				return <SuccessIcon color="var(--success)" classNames="size-5 mr-2" />
-			case 'info':
-				return <InfoIcon color="var(--accent)" classNames="size-5 mr-2" />
-			case 'warning':
-				return <InfoIcon color="var(--palette-sunset-glow)" classNames="size-5 mr-2" />
-			case 'error':
-				return <ErrorIcon color="var(--danger)" classNames="size-5 mr-2" />
-		}
-	}
-
-	const getMessageClassNames = () => {
-		switch (type) {
-			case 'success':
-				return 'bg-success/10 text-success border-success/10'
-			case 'info':
-				return 'bg-hover border-hover'
-			case 'warning':
-				return 'bg-sunset-glow/10 text-sunset-glow border-sunset-glow/10'
-			case 'error':
-				return 'bg-danger/10 text-danger border-danger/10'
-		}
-	}
-
-	const renderMessage = Array.isArray(message) ? (
-		<ul className="font-semibold text-sm">
-			{message.map((err, idx) => (
-				<li key={idx}>{err}</li>
-			))}
-		</ul>
-	) : (
-		<span className="inline-flex font-semibold text-sm">{message}</span>
-	)
-
-	return (
-		<div
-			className={`flex items-start justify-start rounded-lg p-3 border ${getMessageClassNames()} ${classNames}`}
-		>
-			<span>{getMessageIcon()}</span>
-			{renderMessage}
-		</div>
-	)
+const MESSAGE_CLASS_NAMES: Record<StatusType, string> = {
+	success: 'bg-success/10 text-success border-success/10',
+	info: 'bg-hover border-hover',
+	warning: 'bg-sunset-glow/10 text-sunset-glow border-sunset-glow/10',
+	error: 'bg-danger/10 text-danger border-danger/10',
 }
+
+const FormMessage = ({ type, message, className }: FormMessageProps) => (
+	<div
+		role={type === 'error' ? 'alert' : 'status'}
+		className={cn(
+			'flex items-start gap-2 p-3 border rounded-lg font-semibold text-sm',
+			MESSAGE_CLASS_NAMES[type],
+			className,
+		)}
+	>
+		<StatusIcon type={type} />
+		{Array.isArray(message) ? (
+			<ul className="min-w-0">
+				{message.map((item, index) => (
+					<li key={index}>{item}</li>
+				))}
+			</ul>
+		) : (
+			<span className="min-w-0">{message}</span>
+		)}
+	</div>
+)
 
 export default FormMessage

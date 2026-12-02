@@ -7,60 +7,65 @@ import ForgotPasswordForm from './ForgotPasswordForm'
 import LoginForm from './LoginForm'
 import SignupForm from './SignupForm'
 
+export type AuthResult = 'authenticated' | 'verify_email'
+
 interface AuthFormProps {
 	isShowTitle?: boolean
+	onSuccess?: (result: AuthResult) => void
 }
 
-const AuthForm = ({ isShowTitle = true }: AuthFormProps) => {
-	const location = useLocation()
+const AuthForm = ({ isShowTitle = true, onSuccess }: AuthFormProps) => {
+	const { pathname } = useLocation()
 	const navigate = useNavigate()
-
 	const { login, signup, forgotPassword } = useAuth()
 
-	const isForgotPassword = location.pathname === ROUTES.FORGOT_PASSWORD
-	const isLoginForm = location.pathname !== ROUTES.SIGNUP
-
+	const isForgotPassword = pathname === ROUTES.FORGOT_PASSWORD
+	const isSignup = pathname === ROUTES.SIGNUP
 	const handleAuthResponse = (response: AuthResponse, email: string) => {
 		if (response.meta?.isAuthenticated) {
-			void navigate(ROUTES.LIBRARY)
+			if (onSuccess) onSuccess('authenticated')
+			else void navigate(ROUTES.LIBRARY)
 		} else if (isPendingFlow(response, 'verify_email')) {
+			onSuccess?.('verify_email')
 			void navigate(ROUTES.VERIFY_EMAIL, { state: { email } })
 		}
 	}
 
-	const handleLogin = async (loginData: LoginFormValues) => {
-		const response = await login(loginData)
-		handleAuthResponse(response, loginData.email)
+	const handleLogin = async (values: LoginFormValues) => {
+		handleAuthResponse(await login(values), values.email)
 	}
 
 	const handleSignup = async ({ firstName, lastName, email, password }: SignupFormValues) => {
-		const response = await signup({ firstName, lastName, email, password })
-		handleAuthResponse(response, email)
+		handleAuthResponse(await signup({ firstName, lastName, email, password }), email)
 	}
 
 	const handleForgotPassword = async (email: string) => {
 		await forgotPassword(email)
 	}
 
-	const toggleForm = () => void navigate(isLoginForm ? ROUTES.SIGNUP : ROUTES.AUTH)
+	const goTo = (route: string) => () => void navigate(route)
 
 	return (
-		<div className="flex flex-col items-center justify-center max-w-md w-full h-full">
+		<div className="flex flex-col justify-center items-center w-full max-w-md">
 			{isForgotPassword ? (
 				<ForgotPasswordForm
 					onSubmit={handleForgotPassword}
-					backToLogin={() => void navigate(ROUTES.AUTH)}
+					backToLogin={goTo(ROUTES.AUTH)}
 					isShowTitle={isShowTitle}
 				/>
-			) : isLoginForm ? (
-				<LoginForm
-					onSubmit={handleLogin}
-					toggleForm={toggleForm}
-					forgotPassword={() => void navigate(ROUTES.FORGOT_PASSWORD)}
+			) : isSignup ? (
+				<SignupForm
+					onSubmit={handleSignup}
+					toggleForm={goTo(ROUTES.AUTH)}
 					isShowTitle={isShowTitle}
 				/>
 			) : (
-				<SignupForm onSubmit={handleSignup} toggleForm={toggleForm} isShowTitle={isShowTitle} />
+				<LoginForm
+					onSubmit={handleLogin}
+					toggleForm={goTo(ROUTES.SIGNUP)}
+					forgotPassword={goTo(ROUTES.FORGOT_PASSWORD)}
+					isShowTitle={isShowTitle}
+				/>
 			)}
 		</div>
 	)

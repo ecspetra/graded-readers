@@ -1,56 +1,53 @@
 import { useNavigate } from 'react-router-dom'
 import { requireAuthAndVerifiedEmail } from '../../../../config/modalGuards'
+import { ROUTE_PATHS } from '../../../../constants/routes'
 import { useGuardedAction } from '../../../../hooks/useGuardedAction'
-import { useBookPageContext } from '../../context/BookPageContext'
-import { useBookProgress } from '../../hooks/useBookProgress'
 import { getSourcePosition } from '../../../../store/useReaderStore'
+import { openInNewTab } from '../../../../utils/file'
+import { toPercent } from '../../../../utils/number'
 import Button from '../../../Elements/Button/Button'
 import CustomProgress from '../../../Elements/CustomProgress/CustomProgress'
 import LanguageSelect from '../../../Elements/LanguageSelect/LanguageSelect'
 import SelectField from '../../../Elements/SelectField/SelectField'
 import CurrentlyReadingIcon from '../../../Elements/SVGElements/CurrentlyReadingIcon'
 import DownloadIcon from '../../../Elements/SVGElements/DownloadIcon'
-import MulticolorIcon from '../../../Elements/SVGElements/MulticolorIcon'
+import IconTile from '../../../Elements/SVGElements/IconTile'
 import ReadingOptionsIcon from '../../../Elements/SVGElements/ReadingOptionsIcon'
 import Title from '../../../Title/Title'
-import { ROUTE_PATHS } from '../../../../constants/routes'
+import { useBookPageContext } from '../../context/BookPageContext'
+import { useBookProgress } from '../../hooks/useBookProgress'
 import { useReadingOptions } from './useReadingOptions'
 
 const ReadingOptionsCard = () => {
 	const navigate = useNavigate()
 	const book = useBookPageContext()
-	const { bookProgress } = useBookProgress(book.id)
+	const bookProgress = useBookProgress(book.id)
+	const runGuarded = useGuardedAction()
 	const {
 		selectedLanguage,
 		selectedLevel,
 		setSelectedLevel,
-		availableLanguages,
+		languages,
 		levelOptions,
 		handleLanguageChange,
-		handleDownload,
-		canDownload,
-		selectedVersionId,
-		pendingVersionsCount,
+		selectedOption,
 		selectedSource,
+		pendingVersionsCount,
 	} = useReadingOptions(book, bookProgress.source)
+
 	const progress = Math.max(
 		getSourcePosition(bookProgress, selectedSource).progress,
 		book.sourceProgress[selectedSource] ?? 0,
 	)
-	const handleStartReading = () => {
-		void navigate(ROUTE_PATHS.readerPage(book.id, selectedVersionId), {
-			state: { fromBookPage: true },
-		})
-	}
-	const runGuarded = useGuardedAction()
-	const handleDownloadClick = () => runGuarded(requireAuthAndVerifiedEmail, handleDownload)
 
 	return (
-		<div className="mb-12 p-6 w-full card card--reading-settings">
-			<div className="flex items-center gap-4 mb-8">
-				<MulticolorIcon icon={<ReadingOptionsIcon />} />
-				<div>
-					<Title titleType="h5">Reading Options</Title>
+		<section className="mb-12 p-5 sm:p-6 w-full card card-glow">
+			<div className="flex items-center gap-4 mb-6 sm:mb-8">
+				<IconTile icon={<ReadingOptionsIcon />} />
+				<div className="min-w-0">
+					<Title titleType="h5" as="h2">
+						Reading Options
+					</Title>
 					<p className="font-medium text-ink-muted text-sm">
 						Read the original or one of the adapted versions
 					</p>
@@ -58,23 +55,21 @@ const ReadingOptionsCard = () => {
 			</div>
 			<div className="flex sm:flex-row flex-col gap-4 mb-6 pb-6 border-line border-b">
 				<LanguageSelect
-					availableLanguages={availableLanguages}
-					selectedLanguage={selectedLanguage}
+					languages={languages}
+					value={selectedLanguage}
 					onChange={handleLanguageChange}
 					label="Language"
-					placeholder=""
 					allowClear={false}
 				/>
 				<SelectField
 					options={levelOptions}
 					label="Level"
-					placeholder=""
 					value={selectedLevel}
-					onChange={(level) => setSelectedLevel(String(level))}
+					onChange={setSelectedLevel}
 					allowClear={false}
 				/>
 			</div>
-			<CustomProgress isStaticStyle progress={progress} variant="readingProgressOnBookPage" />
+			<CustomProgress percent={toPercent(progress)} variant="readingOnBookPage" />
 			{book.isOwner && pendingVersionsCount > 0 && (
 				<p className="mb-4 font-medium text-ink-muted text-sm">
 					{pendingVersionsCount === 1
@@ -82,25 +77,31 @@ const ReadingOptionsCard = () => {
 						: `${pendingVersionsCount} versions are being prepared. They will appear here when they’re ready.`}
 				</p>
 			)}
-			<div className="flex sm:flex-row flex-col gap-4">
+			<div className="flex sm:flex-row flex-col gap-3 sm:gap-4">
 				<Button
-					buttonIcon={<CurrentlyReadingIcon />}
-					buttonType="primary"
-					onClick={handleStartReading}
-					classNames="w-full"
+					variant="primary"
+					icon={<CurrentlyReadingIcon />}
+					className="w-full sm:flex-1"
+					onClick={() =>
+						void navigate(ROUTE_PATHS.readerPage(book.id, selectedOption.versionId), {
+							state: { fromBookPage: true },
+						})
+					}
 				>
 					Start Reading
 				</Button>
 				<Button
-					buttonIcon={<DownloadIcon />}
-					buttonType="default"
-					onClick={handleDownloadClick}
-					isDisabled={!canDownload}
+					variant="default"
+					icon={<DownloadIcon />}
+					disabled={!selectedOption.file}
+					onClick={() =>
+						runGuarded(requireAuthAndVerifiedEmail, () => openInNewTab(selectedOption.file))
+					}
 				>
 					Download
 				</Button>
 			</div>
-		</div>
+		</section>
 	)
 }
 

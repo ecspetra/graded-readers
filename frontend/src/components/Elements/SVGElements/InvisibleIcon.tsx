@@ -4,18 +4,14 @@ interface InvisibleIconProps extends IconProps {
 	onClick?: () => void
 }
 
-const InvisibleIcon = ({
-	color = 'currentColor',
-	classNames = '',
-	onClick,
-}: InvisibleIconProps) => (
+const InvisibleIcon = ({ color = 'currentColor', className = '', onClick }: InvisibleIconProps) => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
 		width={800}
 		height={800}
 		fill="none"
 		viewBox="0 0 24 24"
-		className={classNames}
+		className={className}
 		onClick={onClick}
 	>
 		<path

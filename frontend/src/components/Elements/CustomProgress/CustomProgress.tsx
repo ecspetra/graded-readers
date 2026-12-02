@@ -1,99 +1,90 @@
+import { cn } from '../../../lib/cn'
 import ReadingProgressImage from '../SVGElements/ReadingProgressImage'
-import { getProgressLabel } from './CustomProgress.utils'
+import ProgressBar from './ProgressBar'
 
 export type CustomProgressVariant =
-	| 'bookConversionProgressInForm'
-	| 'bookConversionProgressInCard'
-	| 'readingProgressInBookCard'
-	| 'readingProgressInHeader'
-	| 'readingProgressOnBookPage'
+	'conversionInForm' | 'conversionInCard' | 'readingInCard' | 'bar' | 'readingOnBookPage'
 
 interface CustomProgressProps {
-	progress: number
-	classNames?: string
-	isStaticStyle?: boolean
+	percent: number
 	variant: CustomProgressVariant
+	isAnimated?: boolean
+	className?: string
+}
+
+const getProgressLabel = (percent: number) => {
+	if (percent >= 100) return 'Finished!'
+	if (percent >= 90) return 'Almost finished!'
+	if (percent >= 75) return 'Great progress!'
+	if (percent >= 50) return 'Halfway there!'
+	return 'Keep reading!'
 }
 
 const CustomProgress = ({
-	progress,
-	classNames = '',
-	isStaticStyle = false,
+	percent: rawPercent,
 	variant,
+	isAnimated = false,
+	className,
 }: CustomProgressProps) => {
-	const isPrecomputedPercent =
-		variant === 'bookConversionProgressInForm' || variant === 'bookConversionProgressInCard'
-	const progressPercent = isPrecomputedPercent ? Math.round(progress) : Math.round(progress * 100)
-
-	const progressBarBackgroundClassNames = `bg-line-strong w-full block relative h-1 rounded-[4px]`
-	const progressBarFilledPartClassNames = `${isStaticStyle ? 'to-accent' : 'via-blush-pink to-accent animate-progress'} absolute left-0 top-0 h-full rounded-[4px] transition-all duration-300 bg-gradient-to-r from-accent shadow-[0_6px_20px_color-mix(in_oklab,var(--accent)_30%,transparent)]`
-
-	const progressBar = (
-		<span className={progressBarBackgroundClassNames}>
-			<span className={progressBarFilledPartClassNames} style={{ width: `${progressPercent}%` }} />
-		</span>
-	)
+	const percent = Math.round(rawPercent)
+	const bar = <ProgressBar percent={percent} isAnimated={isAnimated} />
 
 	switch (variant) {
-		case 'bookConversionProgressInForm':
+		case 'conversionInForm':
 			return (
-				<span className={`w-full block ${classNames}`}>
+				<span className={cn('block w-full', className)}>
 					<span className="flex justify-between items-center mb-2">
 						<span className="font-semibold text-ink-muted">Conversion Progress</span>
-						<span className="font-extrabold text-accent text-lg">{progressPercent}%</span>
+						<span className="font-extrabold text-accent text-lg tabular-nums">{percent}%</span>
 					</span>
-					{progressBar}
+					{bar}
 				</span>
 			)
 
-		case 'bookConversionProgressInCard':
+		case 'conversionInCard':
+		case 'readingInCard':
 			return (
-				<span className={`block ${classNames}`}>
+				<span className={cn('block', className)}>
 					<span className="flex justify-between items-center gap-4 mb-2 w-full text-xs">
-						<span className="block font-semibold text-ink-muted">Conversion progress</span>
-						<span className="block font-bold">{progressPercent}%</span>
+						<span className="font-semibold text-ink-muted">
+							{variant === 'conversionInCard' ? 'Conversion progress' : 'Progress'}
+						</span>
+						<span className="font-bold tabular-nums">
+							{percent}%{variant === 'readingInCard' && ' completed'}
+						</span>
 					</span>
-					{progressBar}
+					{bar}
 				</span>
 			)
 
-		case 'readingProgressInBookCard':
-			return (
-				<span className={`block ${classNames}`}>
-					<span className="flex justify-between items-center gap-4 mb-2 w-full text-xs">
-						<span className="block font-semibold text-ink-muted">Progress</span>
-						<span className="block font-bold">{progressPercent}% completed</span>
-					</span>
-					{progressBar}
-				</span>
-			)
+		case 'bar':
+			return <span className={cn('block', className)}>{bar}</span>
 
-		case 'readingProgressInHeader':
-			return <span className={classNames}>{progressBar}</span>
-
-		case 'readingProgressOnBookPage':
+		case 'readingOnBookPage':
 			return (
-				<span className={`block rounded-2xl bg-card border border-line p-4 mb-6 ${classNames}`}>
-					<span className="flex-col sm:flex-row flex justify-between items-center gap-4 w-full">
+				<span className={cn('block bg-card mb-6 p-4 border border-line rounded-2xl', className)}>
+					<span className="flex sm:flex-row flex-col justify-between items-center gap-4 w-full">
 						<ReadingProgressImage />
-						{progress === 0 ? (
-							<span className="w-full">
-								<span className="block font-bold text-lg leading-normal">No progress yet</span>
-								<span className="font-semibold text-accent">
-									Your progress will show up here once you start reading
-								</span>
-							</span>
-						) : (
-							<span className="w-full">
-								<span className="flex justify-between items-center gap-4 mb-2 w-full">
-									<span className="font-bold text-lg leading-normal">
-										{getProgressLabel(progressPercent)}
+						<span className="w-full text-center sm:text-left">
+							{percent === 0 ? (
+								<>
+									<span className="block font-bold text-lg">No progress yet</span>
+									<span className="font-semibold text-accent">
+										Your progress will show up here once you start reading
 									</span>
-									<span className="font-extrabold text-accent">{progressPercent}% completed</span>
-								</span>
-								{progressBar}
-							</span>
-						)}
+								</>
+							) : (
+								<>
+									<span className="flex flex-wrap justify-between items-center gap-x-4 gap-y-1 mb-2 w-full">
+										<span className="font-bold text-lg">{getProgressLabel(percent)}</span>
+										<span className="font-extrabold text-accent tabular-nums">
+											{percent}% completed
+										</span>
+									</span>
+									{bar}
+								</>
+							)}
+						</span>
 					</span>
 				</span>
 			)

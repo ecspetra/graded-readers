@@ -1,48 +1,34 @@
 import { Form, Formik } from 'formik'
-import { getApiErrorMessages } from '../../api/auth'
-import { useState } from 'react'
 import * as Yup from 'yup'
-import { type ChangePasswordFormValues } from '../../types/auth'
-import { type FormMessageTypes } from '../../types/formMessage'
-import Button from '../Elements/Button/Button'
+import { passwordConfirmationField, passwordField, requiredString } from '../../config/validation'
+import { useFormSubmit } from '../../hooks/useFormSubmit'
+import type { ChangePasswordFormValues } from '../../types/auth'
 import FormMessage from '../Elements/FormMessage/FormMessage'
 import InputField from '../Elements/InputField/InputField'
+import FormActions from './FormActions'
 
 interface ChangePasswordFormProps {
 	onSubmit: (values: ChangePasswordFormValues) => Promise<void>
 	onCancel: () => void
 }
 
-const initialValues: ChangePasswordFormValues = {
+const INITIAL_VALUES: ChangePasswordFormValues = {
 	currentPassword: '',
 	password: '',
 	passwordConfirmation: '',
 }
 
-const schema = Yup.object({
-	currentPassword: Yup.string().required('This field is required'),
-	password: Yup.string()
-		.min(8, 'Password must be at least 8 characters')
-		.required('This field is required'),
-	passwordConfirmation: Yup.string()
-		.oneOf([Yup.ref('password')], 'Passwords do not match')
-		.required('This field is required'),
+const SCHEMA = Yup.object({
+	currentPassword: requiredString(),
+	password: passwordField(),
+	passwordConfirmation: passwordConfirmationField(),
 })
 
 const ChangePasswordForm = ({ onSubmit, onCancel }: ChangePasswordFormProps) => {
-	const [formMessage, setFormMessage] = useState<FormMessageTypes | null>(null)
-
-	const handleSubmit = async (values: ChangePasswordFormValues) => {
-		setFormMessage(null)
-		try {
-			await onSubmit(values)
-		} catch (error) {
-			setFormMessage({ type: 'error', messages: getApiErrorMessages(error) })
-		}
-	}
+	const { formMessage, handleSubmit } = useFormSubmit(onSubmit)
 
 	return (
-		<Formik initialValues={initialValues} validationSchema={schema} onSubmit={handleSubmit}>
+		<Formik initialValues={INITIAL_VALUES} validationSchema={SCHEMA} onSubmit={handleSubmit}>
 			{({ isSubmitting }) => (
 				<Form noValidate className="flex flex-col gap-4">
 					<InputField
@@ -57,6 +43,7 @@ const ChangePasswordForm = ({ onSubmit, onCancel }: ChangePasswordFormProps) => 
 						name="password"
 						label="New password"
 						placeholder="New password"
+						autoComplete="new-password"
 						required
 					/>
 					<InputField
@@ -64,22 +51,11 @@ const ChangePasswordForm = ({ onSubmit, onCancel }: ChangePasswordFormProps) => 
 						name="passwordConfirmation"
 						label="Confirm new password"
 						placeholder="Confirm new password"
+						autoComplete="new-password"
 						required
 					/>
 					{formMessage && <FormMessage type={formMessage.type} message={formMessage.messages} />}
-					<div className="flex gap-3 mt-2">
-						<Button buttonType="default" classNames="flex-1" onClick={onCancel}>
-							Cancel
-						</Button>
-						<Button
-							buttonType="primary"
-							classNames="flex-1"
-							htmlType="submit"
-							isLoading={isSubmitting}
-						>
-							Save
-						</Button>
-					</div>
+					<FormActions isSubmitting={isSubmitting} onCancel={onCancel} />
 				</Form>
 			)}
 		</Formik>

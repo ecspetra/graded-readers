@@ -21,19 +21,18 @@ const OutOfCreditsModal = ({ onClose }: OutOfCreditsModalProps) => {
 	return (
 		<ModalWrap
 			title="No free conversions left"
-			onClose={onClose}
 			footer={
 				<>
-					<Button buttonType="default" onClick={onClose}>
+					<Button variant="default" onClick={onClose}>
 						Close
 					</Button>
-					<Button buttonType="primary" onClick={handleLearnMore}>
+					<Button variant="primary" onClick={handleLearnMore}>
 						Learn more
 					</Button>
 				</>
 			}
 		>
-			<div className="relative flex flex-col justify-center items-center text-center">
+			<div className="flex flex-col justify-center items-center text-center">
 				<CreditsPopupImage />
 				<p>
 					You’ve used all {conversionsLimit} free conversions. You can still read your converted

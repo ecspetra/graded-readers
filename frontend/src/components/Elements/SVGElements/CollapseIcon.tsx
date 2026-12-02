@@ -1,12 +1,12 @@
 import type { IconProps } from './types'
 
-const CollapseIcon = ({ color = 'currentColor', classNames = '' }: IconProps) => (
+const CollapseIcon = ({ color = 'currentColor', className = '' }: IconProps) => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
 		width={512}
 		height={512}
 		viewBox="0 0 1024 1024"
-		className={classNames}
+		className={className}
 	>
 		<path
 			fill={color}

@@ -1,11 +1,11 @@
-import type { JSX, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ROUTES } from '../../../constants/routes'
 import { useAuth } from '../../../hooks/useAuth'
+import { cn } from '../../../lib/cn'
 import { BOOKS_LISTS } from '../../../types/book'
 import { getBooksListEmptyConfig } from '../../Books/model/emptyListsConfig'
-import Button from '../../Elements/Button/Button'
-import Title from '../../Title/Title'
+import ListHeader from '../ListHeader/ListHeader'
 import ListState, { type ListVariant } from '../ListState/ListState'
 import { useBooksListContext } from './context'
 
@@ -13,10 +13,9 @@ interface BooksListStateProps {
 	children: ReactNode
 	variant?: ListVariant
 	listTitle?: string
-	icon?: JSX.Element
+	icon?: ReactNode
 	listTotal?: (visibleCount: number, total: number) => string
-	listButton?: string
-	classNames?: string
+	className?: string
 }
 
 const BooksListState = ({
@@ -25,48 +24,29 @@ const BooksListState = ({
 	listTitle,
 	icon,
 	listTotal,
-	listButton,
-	classNames,
+	className,
 }: BooksListStateProps) => {
 	const { books, total, isInitialLoading, isEmpty, isError, isFiltered, listType } =
 		useBooksListContext()
 	const { user, isLoading: isAuthLoading } = useAuth()
 	const navigate = useNavigate()
 
-	const resolvedListTotal = listTotal?.(books.length, total)
 	const isGuest = !isAuthLoading && !user
 	const emptyConfig = getBooksListEmptyConfig(listType, { isFiltered, isError, isGuest })
+
 	const handleEmptyButtonClick = () => {
 		if (isGuest) void navigate(ROUTES.AUTH)
 		else if (listType === BOOKS_LISTS.my_books.value) void navigate(ROUTES.ADD_BOOK)
 	}
-	const isShowIcon = !!icon
-	const isShowListHeader = !!listTitle || !!resolvedListTotal || !!listButton
 
 	return (
-		<div className={`flex flex-col flex-1 h-full ${classNames}`}>
-			{isShowListHeader && (
-				<span className="flex flex-wrap justify-between items-center gap-2 mb-4">
-					{listTitle && (
-						<span className="flex items-center gap-2">
-							{isShowIcon && icon}
-							<Title titleType="h5">{listTitle}</Title>
-						</span>
-					)}
-					{resolvedListTotal && (
-						<span className="font-medium text-ink-muted text-sm">{resolvedListTotal}</span>
-					)}
-					{listButton && (
-						<Button buttonType="neutral" buttonSize="small">
-							{listButton}
-						</Button>
-					)}
-				</span>
-			)}
+		<div className={cn('flex flex-col flex-1 h-full', className)}>
+			<ListHeader title={listTitle} icon={icon} total={listTotal?.(books.length, total)} />
 			<ListState
 				isLoading={isInitialLoading}
-				isEmpty={isEmpty}
-				emptyConfig={{ ...emptyConfig, onButtonClick: handleEmptyButtonClick }}
+				isEmpty={isEmpty || (isError && books.length === 0)}
+				emptyConfig={emptyConfig}
+				onEmptyButtonClick={handleEmptyButtonClick}
 				variant={variant}
 			>
 				{children}

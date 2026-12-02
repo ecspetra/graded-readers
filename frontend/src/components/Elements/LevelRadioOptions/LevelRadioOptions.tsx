@@ -1,64 +1,50 @@
-import type { JSX } from 'react'
+import { type ReactNode, useId } from 'react'
 import {
 	LANGUAGE_LEVEL,
-	type LanguageLevel,
 	LANGUAGE_LEVEL_RADIO_OPTIONS,
+	type LanguageLevel,
 } from '../../../config/languageLevelFilters'
+import FieldLabel from '../FieldLabel/FieldLabel'
 import Label from '../Label/Label'
 import RadioOptions from '../RadioOptions/RadioOptions'
-import './LevelRadioOptions.scss'
 
 interface LevelRadioOptionsProps {
-	selectedLevel: LanguageLevel
-	value?: LanguageLevel
-	defaultValue?: LanguageLevel
-	onChange?: (value: LanguageLevel) => void
+	value: LanguageLevel
+	onChange: (value: LanguageLevel) => void
 	disabledOption?: LanguageLevel
 	label?: string
-	labelIcon?: JSX.Element
+	labelIcon?: ReactNode
 }
 
 const LevelRadioOptions = ({
-	selectedLevel,
 	value,
-	defaultValue,
 	onChange,
 	disabledOption,
-	label = '',
+	label,
 	labelIcon,
 }: LevelRadioOptionsProps) => {
+	const labelId = useId()
+
 	return (
 		<div className="mb-6 w-full">
-			<span className="flex justify-between items-center gap-2 mb-3 w-full">
+			<div className="flex flex-wrap justify-between items-center gap-2 mb-3 w-full">
 				{label && (
-					<span className="flex items-center gap-2 text-ink-muted">
-						{labelIcon && <span>{labelIcon}</span>}
-						<label className="font-semibold">{label}</label>
-					</span>
+					<FieldLabel id={labelId} icon={labelIcon} className="mb-0 w-auto">
+						{label}
+					</FieldLabel>
 				)}
-				{value && (
-					<Label labelType="conversionLevel">
-						{LANGUAGE_LEVEL[selectedLevel]} {selectedLevel}
-					</Label>
-				)}
-			</span>
+				<Label labelType="conversionLevel">
+					{LANGUAGE_LEVEL[value]} {value}
+				</Label>
+			</div>
 			<RadioOptions<LanguageLevel>
 				options={LANGUAGE_LEVEL_RADIO_OPTIONS}
-				defaultValue={defaultValue}
 				value={value}
 				onChange={onChange}
 				disabledOption={disabledOption}
-				classNames="flex justify-center items-center gap-2"
-				optionsClassNames={`level-radio-options
-                    flex items-center justify-center
-                    w-[stretch] h-10 rounded-lg
-                    text-sm font-bold
-                    cursor-pointer select-none
-                    transition-colors duration-300
-
-                    data-[state=checked]:text-ink
-                    data-[state=checked]:shadow-[0_4px_10px_0_color-mix(in_oklab,var(--palette-blush-pink)_15%,transparent)]
-                    data-[disabled]:text-ink-muted`}
+				ariaLabelledBy={label ? labelId : undefined}
+				className="gap-2 grid grid-cols-3 sm:grid-cols-6"
+				optionClassName="flex justify-center items-center rounded-lg h-11 sm:h-10 font-bold text-sm select-none transition-colors duration-300 gradient-outline data-[state=checked]:text-ink data-[state=checked]:shadow-[0_4px_10px_0_color-mix(in_oklab,var(--palette-blush-pink)_15%,transparent)] data-[disabled]:text-ink-muted"
 			/>
 		</div>
 	)

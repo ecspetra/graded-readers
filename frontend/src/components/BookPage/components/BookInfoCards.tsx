@@ -1,32 +1,33 @@
-import { useBookPageContext } from '../context/BookPageContext'
-import TagsList from '../../Elements/TagsList/TagsList'
+import type { ReactNode } from 'react'
+import { formatReadingTime } from '../../../handlers/bookHandlers'
+import Overline from '../../Elements/Overline/Overline'
 import ClockIcon from '../../Elements/SVGElements/ClockIcon'
 import GenresIcon from '../../Elements/SVGElements/GenresIcon'
+import TagsList from '../../Elements/TagsList/TagsList'
+import { useBookPageContext } from '../context/BookPageContext'
 
-const formatReadingTime = (minutes: number | null): string => {
-	if (!minutes) return '—'
-	if (minutes < 60) return `${minutes} min`
-	const hours = Math.floor(minutes / 60)
-	const rest = minutes % 60
-	return rest ? `${hours} h ${rest} min` : `${hours} h`
+interface InfoCard {
+	label: string
+	icon: ReactNode
+	content: ReactNode
 }
 
 const BookInfoCards = () => {
 	const book = useBookPageContext()
 
-	const cards = [
+	const cards: InfoCard[] = [
 		{
-			label: 'Genres:',
-			icon: <GenresIcon classNames="size-4 mr-2 text-ink-muted" />,
+			label: 'Genres',
+			icon: <GenresIcon className="size-4 text-ink-muted" />,
 			content: book.tags.length ? (
-				<TagsList tags={book.tags} classNames="gap-y-2 mt-auto" />
+				<TagsList tags={book.tags} className="gap-y-2 mt-auto" />
 			) : (
 				<span className="block mt-auto font-semibold text-lg">—</span>
 			),
 		},
 		{
-			label: 'Reading time:',
-			icon: <ClockIcon classNames="size-4 mr-2 text-ink-muted" />,
+			label: 'Reading time',
+			icon: <ClockIcon className="size-4 text-ink-muted" />,
 			content: (
 				<span className="block mt-auto font-semibold text-lg">
 					{formatReadingTime(book.readingTimeMinutes)}
@@ -36,14 +37,12 @@ const BookInfoCards = () => {
 	]
 
 	return (
-		<div className="flex sm:flex-row flex-col justify-between items-stretch gap-4 mb-12">
+		<div className="gap-4 grid sm:grid-cols-2 mb-12">
 			{cards.map(({ label, icon, content }) => (
-				<div key={label} className="flex flex-col p-6 w-full sm:max-w-[calc(100%/2)] card">
-					<div className="flex items-center mb-6">
+				<div key={label} className="flex flex-col p-5 sm:p-6 card">
+					<div className="flex items-center gap-2 mb-4 sm:mb-6">
 						{icon}
-						<span className="block font-extrabold text-ink-muted text-xs uppercase tracking-wider">
-							{label}
-						</span>
+						<Overline>{label}</Overline>
 					</div>
 					{content}
 				</div>

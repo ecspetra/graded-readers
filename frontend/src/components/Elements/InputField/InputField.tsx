@@ -1,5 +1,7 @@
-import { FormikContext, type FormikContextType } from 'formik'
-import { useContext, useState, type InputHTMLAttributes, type JSX, type Ref } from 'react'
+import { useField } from 'formik'
+import { type InputHTMLAttributes, type ReactNode, type Ref, useId, useState } from 'react'
+import { cn } from '../../../lib/cn'
+import FieldLabel from '../FieldLabel/FieldLabel'
 import EmailIcon from '../SVGElements/EmailIcon'
 import InvisibleIcon from '../SVGElements/InvisibleIcon'
 import PasswordIcon from '../SVGElements/PasswordIcon'
@@ -7,16 +9,25 @@ import VisibleIcon from '../SVGElements/VisibleIcon'
 
 export type InputType = 'text' | 'email' | 'password'
 
-export interface InputFieldProps extends InputHTMLAttributes<HTMLInputElement> {
+export interface InputFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
 	ref?: Ref<HTMLInputElement>
 	type: InputType
 	name: string
-	icon?: JSX.Element
-	id?: string
+	icon?: ReactNode
 	label?: string
-	placeholder?: string
-	classNames?: string
-	required?: boolean
+}
+
+const AUTO_COMPLETE: Partial<Record<string, string>> = {
+	email: 'email',
+	firstName: 'given-name',
+	lastName: 'family-name',
+	password: 'current-password',
+	currentPassword: 'current-password',
+}
+
+const DEFAULT_ICONS: Partial<Record<InputType, ReactNode>> = {
+	password: <PasswordIcon className="size-5" />,
+	email: <EmailIcon className="size-5" />,
 }
 
 const InputField = ({
@@ -27,79 +38,70 @@ const InputField = ({
 	id,
 	label,
 	placeholder,
-	classNames = '',
+	className,
 	required = false,
+	autoComplete,
 	...props
 }: InputFieldProps) => {
-	const formik = useContext(FormikContext) as FormikContextType<unknown> | undefined
-	const field = formik?.getFieldProps(name) ?? {}
-	const meta = formik?.getFieldMeta(name)
-	const inputId = id ?? name
-
+	const [field, meta] = useField(name)
+	const generatedId = useId()
+	const inputId = id ?? generatedId
+	const errorId = `${inputId}-error`
 	const [isPasswordVisible, setIsPasswordVisible] = useState(false)
+
 	const isPasswordInput = type === 'password'
-	const isShowIcon = type === 'password' || type === 'email' || icon
-
-	const handleTogglePassword = () => setIsPasswordVisible((prev) => !prev)
-
-	const inputType = isPasswordInput && isPasswordVisible ? 'text' : type
-	const error = meta?.touched ? meta.error : undefined
-
-	const getInputIcon = () => {
-		switch (type) {
-			case 'password':
-				return <PasswordIcon classNames="size-5" />
-			case 'email':
-				return <EmailIcon classNames="size-5" />
-			default:
-				return icon
-		}
-	}
+	const leadingIcon = icon ?? DEFAULT_ICONS[type]
+	const error = meta.touched ? meta.error : undefined
+	const placeholderText = placeholder && required ? `${placeholder} *` : placeholder
 
 	return (
-		<div className={`flex flex-col w-full ${classNames}`}>
-			{label && (
-				<label htmlFor={inputId} className="mb-1 w-full font-semibold text-ink-muted">
-					{label}
-				</label>
-			)}
+		<div className={cn('flex flex-col w-full min-w-0', className)}>
+			{label && <FieldLabel htmlFor={inputId}>{label}</FieldLabel>}
 			<div className="relative w-full">
-				{isShowIcon && (
-					<span className="top-1/2 left-3 absolute text-ink-muted -translate-y-1/2">
-						{getInputIcon()}
+				{leadingIcon && (
+					<span className="top-1/2 left-3 absolute text-ink-muted -translate-y-1/2 pointer-events-none">
+						{leadingIcon}
 					</span>
 				)}
 				<input
-					ref={ref}
-					type={inputType}
-					id={inputId}
-					placeholder={`${placeholder} ${required ? '*' : ''}`}
-					required={required}
-					aria-required={required}
 					{...field}
 					{...props}
-					className={`w-full h-11 font-semibold card-bg-color border ${
-						error ? 'border-danger' : 'input-border'
-					} duration-300 hover:border-accent rounded-xl px-3 ${
-						isShowIcon ? 'pl-10' : ''
-					} ${isPasswordInput ? 'pr-10' : ''}`}
+					ref={ref}
+					id={inputId}
+					type={isPasswordInput && isPasswordVisible ? 'text' : type}
+					placeholder={placeholderText}
+					required={required}
+					autoComplete={autoComplete ?? AUTO_COMPLETE[name]}
+					aria-invalid={Boolean(error)}
+					aria-describedby={error ? errorId : undefined}
+					className={cn(
+						'bg-card px-3 border rounded-xl w-full h-11 font-semibold text-base sm:text-[15px] transition-colors duration-300 hover:border-accent',
+						error ? 'border-danger' : 'border-line-strong',
+						leadingIcon && 'pl-10',
+						isPasswordInput && 'pr-11',
+					)}
 				/>
 				{isPasswordInput && (
 					<button
 						type="button"
-						onClick={handleTogglePassword}
-						className="top-1/2 right-3 absolute text-ink-muted -translate-y-1/2"
-						tabIndex={-1}
+						onClick={() => setIsPasswordVisible((visible) => !visible)}
+						aria-label={isPasswordVisible ? 'Hide password' : 'Show password'}
+						aria-pressed={isPasswordVisible}
+						className="top-1/2 right-1 absolute flex justify-center items-center rounded-lg size-9 text-ink-muted -translate-y-1/2"
 					>
 						{isPasswordVisible ? (
-							<InvisibleIcon classNames="size-5" />
+							<InvisibleIcon className="size-5" />
 						) : (
-							<VisibleIcon classNames="size-5" />
+							<VisibleIcon className="size-5" />
 						)}
 					</button>
 				)}
 			</div>
-			{error && <span className="mt-1 text-danger text-sm">{error}</span>}
+			{error && (
+				<span id={errorId} className="mt-1 text-danger text-sm">
+					{error}
+				</span>
+			)}
 		</div>
 	)
 }

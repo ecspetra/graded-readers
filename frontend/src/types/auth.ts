@@ -7,6 +7,8 @@ export interface SignupFormValues {
 	termsAndConditions?: boolean
 }
 
+export type SignupRequest = Pick<SignupFormValues, 'firstName' | 'lastName' | 'email' | 'password'>
+
 export interface LoginFormValues {
 	email: string
 	password: string

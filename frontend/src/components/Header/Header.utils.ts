@@ -1,15 +1,23 @@
 import { matchPath } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
-import { LIBRARY_LIST_TITLES } from './Header.constants'
+import { BOOKS_LISTS, parseListType } from '../../types/book'
 
-export const getRouteParamId = (pathname: string, routeTemplate: string): string | null => {
-	const prefix = routeTemplate.replace(/:[^/]+$/, '')
-	const match = new RegExp(`^${prefix}([^/]+)`).exec(pathname)
-	return match?.[1] ?? null
-}
+export const getRouteParam = (pathname: string, route: string, param = 'bookId') =>
+	matchPath(route, pathname)?.params[param] ?? null
 
-export const doesPathMatchRoute = (pathname: string, route: string): boolean =>
+export const doesPathMatchRoute = (pathname: string, route: string) =>
 	Boolean(matchPath(route, pathname))
+
+const STATIC_TITLES: Partial<Record<string, string>> = {
+	[ROUTES.VOCABULARY]: 'Vocabulary',
+	[ROUTES.AUTH]: 'Log in',
+	[ROUTES.SIGNUP]: 'Sign up',
+	[ROUTES.FORGOT_PASSWORD]: 'Forgot Password',
+	[ROUTES.ADD_BOOK]: 'Convert Book',
+	[ROUTES.PROFILE]: 'Profile',
+	[ROUTES.CONVERSIONS]: 'Free Conversions',
+	[ROUTES.VERIFY_EMAIL]: 'Verify Email',
+}
 
 interface GetActiveSectionTitleParams {
 	pathname: string
@@ -21,30 +29,8 @@ export const getActiveSectionTitle = ({
 	pathname,
 	libraryListParam,
 	bookPageTitle,
-}: GetActiveSectionTitleParams): string => {
-	switch (true) {
-		case pathname === ROUTES.LIBRARY:
-			return LIBRARY_LIST_TITLES[libraryListParam ?? ''] ?? 'Public Library'
-		case pathname === ROUTES.VOCABULARY:
-			return 'Vocabulary'
-		case pathname === ROUTES.AUTH:
-			return 'Log in'
-		case pathname === ROUTES.SIGNUP:
-			return 'Sign up'
-		case pathname === ROUTES.FORGOT_PASSWORD:
-			return 'Forgot Password'
-		case pathname === ROUTES.ADD_BOOK:
-			return 'Convert Book'
-		case pathname === ROUTES.PROFILE:
-			return 'Profile'
-		case pathname === ROUTES.CONVERSIONS:
-			return 'Free Conversions'
-		case pathname.startsWith(ROUTES.VERIFY_EMAIL):
-		case doesPathMatchRoute(pathname, ROUTES.VERIFY_EMAIL_CALLBACK):
-			return 'Verify Email'
-		case !!bookPageTitle:
-			return bookPageTitle
-		default:
-			return ''
-	}
+}: GetActiveSectionTitleParams) => {
+	if (pathname === ROUTES.LIBRARY) return BOOKS_LISTS[parseListType(libraryListParam)].label
+	if (doesPathMatchRoute(pathname, ROUTES.VERIFY_EMAIL_CALLBACK)) return 'Verify Email'
+	return STATIC_TITLES[pathname] ?? bookPageTitle ?? ''
 }

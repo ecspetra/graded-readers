@@ -1,17 +1,16 @@
-import { matchPath, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
+import { doesPathMatchRoute } from '../Header/Header.utils'
+
+const HIDDEN_ON = [ROUTES.RESET_PASSWORD, ROUTES.READER_PAGE]
 
 const Footer = () => {
-	const location = useLocation()
+	const { pathname } = useLocation()
 
-	const isHidden =
-		Boolean(matchPath(ROUTES.RESET_PASSWORD, location.pathname)) ||
-		Boolean(matchPath(ROUTES.READER_PAGE, location.pathname))
-
-	if (isHidden) return null
+	if (HIDDEN_ON.some((route) => doesPathMatchRoute(pathname, route))) return null
 
 	return (
-		<footer className="relative flex justify-center items-center px-4 py-2 w-full h-12">
+		<footer className="relative flex justify-center items-center px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] w-full h-12">
 			<span className="text-ink-muted text-xs">© {new Date().getFullYear()} Graded Readers</span>
 		</footer>
 	)

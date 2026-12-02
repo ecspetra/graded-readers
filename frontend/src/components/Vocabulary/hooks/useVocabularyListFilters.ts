@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { type VocabularyListFiltersState } from '../model/types'
+import type { VocabularyListFiltersState } from '../model/types'
 
 export const useVocabularyListFilters = (initialBookId = '') => {
 	const [filters, setFilters] = useState<VocabularyListFiltersState>({
@@ -7,7 +7,5 @@ export const useVocabularyListFilters = (initialBookId = '') => {
 		language: '',
 	})
 
-	const isFiltered = filters.bookId !== '' || filters.language !== ''
-
-	return { filters, setFilters, isFiltered }
+	return { filters, setFilters, isFiltered: Boolean(filters.bookId || filters.language) }
 }

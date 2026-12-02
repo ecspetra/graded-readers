@@ -1,23 +1,21 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { isAxiosError } from 'axios'
 import { useState } from 'react'
-import { getApiErrorMessages } from '../../../api/auth'
 import { deleteBookApi, requestGradedVersionApi, uploadBookApi } from '../../../api/books'
-import { useToastApi } from '../../../api/toast-api'
+import { getApiErrorCode, getApiErrorMessage } from '../../../api/errors'
+import { authQueryKeys, bookQueryKeys } from '../../../api/queryKeys'
 import {
+	DEFAULT_LANGUAGE_LEVEL,
 	getLevelLabel,
 	isLanguageLevel,
-	LANGUAGE_LEVEL_RADIO_OPTIONS,
+	LANGUAGE_LEVELS,
 	type LanguageLevel,
-	DEFAULT_LANGUAGE_LEVEL,
 } from '../../../config/languageLevelFilters'
+import { DEFAULT_TARGET_LANGUAGE } from '../../../config/languages'
 import {
-	compose,
-	requireAuth,
-	requireConversionsLeft,
-	requireVerifiedEmail,
+	requireAuthAndVerifiedEmail,
+	requireConversionAllowance,
 } from '../../../config/modalGuards'
-import { getConvertibleLanguageCodes, getLanguageName } from '../../../handlers/languageHandlers'
+import { CONVERTIBLE_LANGUAGE_CODES, getLanguageName } from '../../../handlers/languageHandlers'
 import { useAuth } from '../../../hooks/useAuth'
 import {
 	type BookLevelStatus,
@@ -25,74 +23,79 @@ import {
 	useBookLevel,
 } from '../../../hooks/useBookLevel'
 import { useGuardedAction } from '../../../hooks/useGuardedAction'
+import { useToastApi } from '../../../hooks/useToastApi'
 import { useModalStore } from '../../../store/useModalStore'
-import { type ApiBookDetail } from '../../../types/book'
+import type { ApiBookDetail } from '../../../types/book'
 import Button from '../../Elements/Button/Button'
 import ConversionsLeftNote from '../../Elements/ConversionsLeftNote/ConversionsLeftNote'
 import Dragger from '../../Elements/Dragger/Dragger'
+import FieldLabel from '../../Elements/FieldLabel/FieldLabel'
 import Label from '../../Elements/Label/Label'
 import LanguageSelect from '../../Elements/LanguageSelect/LanguageSelect'
 import LevelRadioOptions from '../../Elements/LevelRadioOptions/LevelRadioOptions'
 import BooksFinishedIcon from '../../Elements/SVGElements/BooksFinishedIcon'
 import DeleteIcon from '../../Elements/SVGElements/DeleteIcon'
+import IconTile from '../../Elements/SVGElements/IconTile'
 import LanguageIcon from '../../Elements/SVGElements/LanguageIcon'
 import LevelIcon from '../../Elements/SVGElements/LevelIcon'
 import Loader from '../../Elements/SVGElements/Loader'
 import MagicIcon from '../../Elements/SVGElements/MagicIcon'
-import MulticolorIcon from '../../Elements/SVGElements/MulticolorIcon'
 import TickIcon from '../../Elements/SVGElements/TickIcon'
 import Title from '../../Title/Title'
-import { authQueryKeys, bookQueryKeys } from '../../../api/queryKeys'
+import PanelCard from '../PanelCard'
 
 interface UploadBookFormProps {
 	existingBook?: ApiBookDetail | null
 	onNext: (bookId: string, gradedVersionId: string) => void
 }
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024
+const MAX_FILE_SIZE_MB = 10
+const MAX_FILE_SIZE = MAX_FILE_SIZE_MB * 1024 * 1024
+const EPUB_MIME_TYPE = 'application/epub+zip'
 
-const requireConversionAllowance = compose(
-	requireAuth,
-	requireVerifiedEmail,
-	requireConversionsLeft,
-)
-
-const getSourceLevelText = (status: BookLevelStatus, level: string): string => {
-	switch (status) {
-		case 'detecting':
-			return 'Detecting…'
-		case 'detected':
-			return getLevelLabel(level)
-		case 'too-short':
-			return `Not enough text (${MIN_WORDS_FOR_LEVEL}+ words needed)`
-		case 'failed':
-			return 'Not detected'
-	}
+const SOURCE_LEVEL_TEXT: Record<Exclude<BookLevelStatus, 'detected'>, string> = {
+	detecting: 'Detecting…',
+	'too-short': `Not enough text (${MIN_WORDS_FOR_LEVEL}+ words needed)`,
+	failed: 'Not detected',
 }
+
+const isEpubFile = (file: File) =>
+	file.type === EPUB_MIME_TYPE || file.name.toLowerCase().endsWith('.epub')
+
+const getFileError = (file: File) => {
+	if (!isEpubFile(file)) return `${file.name} is not an EPUB file.`
+	if (file.size > MAX_FILE_SIZE) return `${file.name} is larger than ${MAX_FILE_SIZE_MB} MB.`
+	return null
+}
+
+const resolveTargetLevel = (chosen: LanguageLevel, disabled: LanguageLevel | undefined) =>
+	chosen === disabled ? (LANGUAGE_LEVELS.find((level) => level !== disabled) ?? chosen) : chosen
 
 const UploadBookForm = ({ existingBook = null, onNext }: UploadBookFormProps) => {
 	const { toast } = useToastApi()
 	const queryClient = useQueryClient()
 	const runGuarded = useGuardedAction()
-	const openPropslessModal = useModalStore((s) => s.openPropslessModal)
+	const openPropslessModal = useModalStore((state) => state.openPropslessModal)
 	const { user } = useAuth()
 
 	const [uploadedBook, setUploadedBook] = useState<ApiBookDetail | null>(null)
-	const book = existingBook ?? uploadedBook
 	const [isUploading, setIsUploading] = useState(false)
 	const [isConverting, setIsConverting] = useState(false)
-	const { level: sourceLevel, status: sourceLevelStatus } = useBookLevel(book)
-
 	const [chosenLevel, setChosenLevel] = useState<LanguageLevel>(DEFAULT_LANGUAGE_LEVEL)
-	// The book's own level can't be a target: if it was chosen (e.g. the default
-	// A1 for an A1 book), the first other level is selected instead
+	const [targetLanguage, setTargetLanguage] = useState<string>(DEFAULT_TARGET_LANGUAGE)
+
+	const book = existingBook ?? uploadedBook
+	const { level: sourceLevel, status: sourceLevelStatus } = useBookLevel(book)
 	const disabledLevel = isLanguageLevel(sourceLevel) ? sourceLevel : undefined
-	const selectedLevel =
-		chosenLevel === disabledLevel
-			? (LANGUAGE_LEVEL_RADIO_OPTIONS.find(({ value }) => value !== disabledLevel)?.value ??
-				chosenLevel)
-			: chosenLevel
-	const [targetLanguage, setTargetLanguage] = useState('en')
+	const selectedLevel = resolveTargetLevel(chosenLevel, disabledLevel)
+
+	const invalidateAfterChange = (bookId?: string) => {
+		void queryClient.invalidateQueries({ queryKey: bookQueryKeys.lists })
+		if (bookId) {
+			void queryClient.invalidateQueries({ queryKey: authQueryKeys.account })
+			void queryClient.invalidateQueries({ queryKey: bookQueryKeys.detail(bookId) })
+		}
+	}
 
 	const handleConversion = async () => {
 		if (!book || !targetLanguage) return
@@ -103,56 +106,42 @@ const UploadBookForm = ({ existingBook = null, onNext }: UploadBookFormProps) =>
 				level: selectedLevel,
 				language: targetLanguage,
 			})
-			void queryClient.invalidateQueries({ queryKey: authQueryKeys.account })
-			void queryClient.invalidateQueries({ queryKey: bookQueryKeys.lists })
-			void queryClient.invalidateQueries({ queryKey: bookQueryKeys.detail(book.id) })
+			invalidateAfterChange(book.id)
 			onNext(book.id, gradedVersion.id)
 		} catch (error) {
-			if (
-				isAxiosError<{ code?: string } | undefined>(error) &&
-				error.response?.data?.code === 'conversion_limit_reached'
-			) {
+			if (getApiErrorCode(error) === 'conversion_limit_reached') {
 				void queryClient.invalidateQueries({ queryKey: authQueryKeys.account })
 				openPropslessModal('outOfCredits')
 			} else {
-				toast.error(getApiErrorMessages(error).join(' '))
+				toast.error(getApiErrorMessage(error))
 			}
 		} finally {
 			setIsConverting(false)
 		}
 	}
 
-	const handleConvertClick = () => runGuarded(requireConversionAllowance, handleConversion)
-
 	const uploadFile = async (file: File) => {
-		const isEpub = file.type === 'application/epub+zip' || file.name.toLowerCase().endsWith('.epub')
-		if (!isEpub) {
-			toast.error(`${file.name} is not an EPUB file.`)
-			return
-		}
-		if (file.size > MAX_FILE_SIZE) {
-			toast.error(`${file.name} is larger than 10 MB.`)
+		const fileError = getFileError(file)
+		if (fileError) {
+			toast.error(fileError)
 			return
 		}
 
 		setIsUploading(true)
 		try {
-			const book = await uploadBookApi(file)
-			setUploadedBook(book)
-			void queryClient.invalidateQueries({ queryKey: bookQueryKeys.lists })
+			const newBook = await uploadBookApi(file)
+			setUploadedBook(newBook)
+			invalidateAfterChange()
 			toast.success({
 				title: 'Upload complete',
-				description: `${book.title} was added to My Books.`,
+				description: `${newBook.title} was added to My Books.`,
 			})
 		} catch (error) {
-			toast.error(getApiErrorMessages(error).join(' '))
+			toast.error(getApiErrorMessage(error))
 		} finally {
 			setIsUploading(false)
 		}
 	}
-
-	const handleFileSelect = (file: File) =>
-		runGuarded(compose(requireAuth, requireVerifiedEmail), () => uploadFile(file))
 
 	const handleRemoveUploaded = async () => {
 		if (!uploadedBook) return
@@ -160,138 +149,147 @@ const UploadBookForm = ({ existingBook = null, onNext }: UploadBookFormProps) =>
 		setUploadedBook(null)
 		try {
 			await deleteBookApi(bookId)
-			void queryClient.invalidateQueries({ queryKey: bookQueryKeys.lists })
+			invalidateAfterChange()
 		} catch {
-			// The book stays in My Books and can be deleted there manually
+			toast.warning('The book could not be removed. You can delete it from My Books.')
 		}
 	}
 
 	return (
-		<div className="z-10 flex flex-col items-center w-full max-w-3xl">
-			<div className="flex flex-col w-full">
-				<div className="bg-card shadow-panel mb-8 card-border rounded-3xl">
-					<div className="flex items-center gap-4 bg-subtle/50 p-4 sm:p-6 border-line border-b rounded-t-3xl">
-						<MulticolorIcon icon={<MagicIcon />} />
-						<div>
-							<Title titleType="h5">Book Transformer</Title>
+		<div className="z-10 flex flex-col items-center gap-6 sm:gap-8 w-full max-w-3xl">
+			<PanelCard
+				header={
+					<>
+						<IconTile icon={<MagicIcon />} />
+						<div className="min-w-0">
+							<Title titleType="h5" as="h2">
+								Book Transformer
+							</Title>
 							<p className="font-medium text-ink-muted text-sm">
 								Upload a book and convert it to your target language level
 							</p>
 						</div>
+					</>
+				}
+			>
+				{!isUploading && book && (
+					<div className="flex flex-wrap justify-center items-center gap-2 mb-5 text-center">
+						<Title titleType="h4" as="h3" className="mb-0">
+							Source level
+						</Title>
+						<span className="bg-solid px-3 py-1 rounded-full font-extrabold text-on-solid text-sm">
+							{sourceLevelStatus === 'detected'
+								? getLevelLabel(sourceLevel)
+								: SOURCE_LEVEL_TEXT[sourceLevelStatus]}
+						</span>
 					</div>
-					<div className="p-4 sm:p-6">
-						{!isUploading && book && (
-							<div className="flex flex-wrap justify-center items-center gap-2 mb-5">
-								<Title titleType="h4" classNames="!mb-0">
-									Source level
-								</Title>
-								<span className="bg-solid px-3 py-1 rounded-full font-extrabold text-on-solid text-sm">
-									{getSourceLevelText(sourceLevelStatus, sourceLevel)}
-								</span>
-							</div>
-						)}
-						<Dragger
-							accept=".epub"
-							disabled={isUploading || !!book}
-							onFileSelect={handleFileSelect}
-							hasUploadedFiles={!!book}
-							classNames={book ? 'mb-8 sm:mb-12' : ''}
-						>
-							{isUploading ? (
-								<Loader text="Uploading your book. Please wait" loaderFinishColor="var(--accent)" />
-							) : book ? (
-								<div className="relative flex flex-col justify-center items-center bg-subtle p-4 rounded-xl">
-									<span className="relative mb-4">
-										<MulticolorIcon
-											icon={<BooksFinishedIcon />}
-											iconColor="var(--palette-sunset-glow)"
-											iconSize="large"
-										/>
-										<span className="-bottom-3 left-1/2 absolute flex flex-none justify-center items-center bg-solid rounded-full size-5 -translate-x-1/2">
-											<TickIcon classNames="size-3" color="white" />
-										</span>
-									</span>
-									<span className="px-8 font-medium text-ink-muted text-sm text-center break-words">
-										{book.title}
-									</span>
-									{uploadedBook && (
-										<Button
-											buttonType="transparent"
-											buttonIcon={<DeleteIcon color="var(--ink-muted)" />}
-											onClick={() => void handleRemoveUploaded()}
-											buttonSize="small"
-											classNames="absolute top-[8px] right-[8px]"
-											aria-label="Remove the uploaded book"
-										/>
-									)}
-								</div>
-							) : (
-								<div className="flex flex-col items-center text-center">
-									<MulticolorIcon
-										icon={<BooksFinishedIcon />}
-										backgroundColor="bg-subtle"
-										iconColor="var(--accent)"
-										iconSize="large"
-										classNames="mb-4"
-									/>
-									<Title titleType="h5">Drag & drop your book here</Title>
-									<span className="mb-4 font-medium text-ink-muted text-sm">
-										or click to browse local files
-									</span>
-									<span className="inline-flex flex-wrap justify-center items-center gap-1 font-medium text-ink-muted text-sm">
-										Support for <Label labelType="file">EPUB</Label> files up to 10MB
-									</span>
-								</div>
-							)}
-						</Dragger>
-						{book && (
-							<div className="flex flex-col items-center">
-								<div className="relative flex sm:flex-row flex-col justify-between sm:items-center gap-4 sm:gap-8 mb-7 p-4 border border-line rounded-2xl w-full">
-									<div className="flex flex-col w-full">
-										<div className="flex items-center gap-2 mb-1 w-full text-ink-muted">
-											<LanguageIcon classNames="size-5" />
-											<span className="font-semibold">Source Language</span>
-										</div>
-										<div className="flex flex-wrap items-center gap-x-1 min-h-10">
-											<span className="font-semibold">
-												{getLanguageName(book.language, [book.language])}
-											</span>
-											<span className="text-ink-muted text-sm">(Detected automatically)</span>
-										</div>
-									</div>
-									<span className="hidden sm:block top-1/2 left-1/2 absolute bg-line w-[1px] h-full -translate-x-1/2 -translate-y-1/2" />
-									<LanguageSelect
-										availableLanguages={getConvertibleLanguageCodes()}
-										selectedLanguage={targetLanguage}
-										onChange={setTargetLanguage}
-										placeholder=""
-										label="Target Language"
-										labelIcon={<LanguageIcon classNames="size-5" />}
-										allowClear={false}
-									/>
-								</div>
-								<LevelRadioOptions
-									selectedLevel={selectedLevel}
-									value={selectedLevel}
-									onChange={setChosenLevel}
-									disabledOption={disabledLevel}
-									label="Target Proficiency Level (CEFR)"
-									labelIcon={<LevelIcon classNames="size-5" />}
+				)}
+				<Dragger
+					accept=".epub,application/epub+zip"
+					label="Upload an EPUB book"
+					disabled={isUploading || Boolean(book)}
+					onFileSelect={(file) => runGuarded(requireAuthAndVerifiedEmail, () => uploadFile(file))}
+					hasUploadedFiles={Boolean(book)}
+					className={book ? 'mb-6 sm:mb-10' : undefined}
+				>
+					{isUploading ? (
+						<Loader text="Uploading your book. Please wait" loaderFinishColor="var(--accent)" />
+					) : book ? (
+						<div className="relative flex flex-col justify-center items-center bg-subtle p-4 rounded-xl">
+							<span className="relative mb-4">
+								<IconTile
+									icon={<BooksFinishedIcon />}
+									iconColor="var(--palette-sunset-glow)"
+									size="large"
 								/>
+								<span className="-bottom-3 left-1/2 absolute flex justify-center items-center bg-solid rounded-full size-5 -translate-x-1/2">
+									<TickIcon className="size-3" color="var(--on-solid)" />
+								</span>
+							</span>
+							<span className="px-10 font-medium text-ink-muted text-sm text-center break-words">
+								{book.title}
+							</span>
+							{uploadedBook && (
 								<Button
-									buttonType="primary"
-									onClick={handleConvertClick}
-									isDisabled={isUploading || isConverting || !targetLanguage}
-									isLoading={isConverting}
-								>
-									Convert book
-								</Button>
+									variant="transparent"
+									size="small"
+									icon={<DeleteIcon color="var(--ink-muted)" />}
+									onClick={(event) => {
+										event.stopPropagation()
+										void handleRemoveUploaded()
+									}}
+									className="top-2 right-2 absolute"
+									aria-label="Remove the uploaded book"
+								/>
+							)}
+						</div>
+					) : (
+						<div className="flex flex-col items-center text-center">
+							<IconTile
+								icon={<BooksFinishedIcon />}
+								variant="subtle"
+								size="large"
+								className="mb-4"
+							/>
+							<Title titleType="h5" as="p">
+								<span className="max-sm:hidden">Drag & drop your book here</span>
+								<span className="sm:hidden">Choose a book to upload</span>
+							</Title>
+							<span className="mb-4 font-medium text-ink-muted text-sm">
+								<span className="max-sm:hidden">or click to browse local files</span>
+								<span className="sm:hidden">Tap to browse your files</span>
+							</span>
+							<span className="inline-flex flex-wrap justify-center items-center gap-1 font-medium text-ink-muted text-sm">
+								Support for <Label labelType="file">EPUB</Label> files up to {MAX_FILE_SIZE_MB}MB
+							</span>
+						</div>
+					)}
+				</Dragger>
+				{book && (
+					<div className="flex flex-col items-center">
+						<div className="relative flex sm:flex-row flex-col justify-between sm:items-center gap-4 sm:gap-8 mb-7 p-4 border border-line rounded-2xl w-full">
+							<div className="flex flex-col w-full min-w-0">
+								<FieldLabel icon={<LanguageIcon className="size-5" />} className="mb-1">
+									Source Language
+								</FieldLabel>
+								<div className="flex flex-wrap items-center gap-x-1 min-h-10">
+									<span className="font-semibold">{getLanguageName(book.language)}</span>
+									<span className="text-ink-muted text-sm">(Detected automatically)</span>
+								</div>
 							</div>
-						)}
+							<span
+								aria-hidden="true"
+								className="max-sm:hidden top-1/2 left-1/2 absolute bg-line w-px h-full -translate-x-1/2 -translate-y-1/2"
+							/>
+							<LanguageSelect
+								languages={CONVERTIBLE_LANGUAGE_CODES}
+								value={targetLanguage}
+								onChange={setTargetLanguage}
+								label="Target Language"
+								labelIcon={<LanguageIcon className="size-5" />}
+								allowClear={false}
+							/>
+						</div>
+						<LevelRadioOptions
+							value={selectedLevel}
+							onChange={setChosenLevel}
+							disabledOption={disabledLevel}
+							label="Target Proficiency Level (CEFR)"
+							labelIcon={<LevelIcon className="size-5" />}
+						/>
+						<Button
+							variant="primary"
+							className="max-sm:w-full"
+							onClick={() => runGuarded(requireConversionAllowance, handleConversion)}
+							disabled={isUploading || !targetLanguage}
+							isLoading={isConverting}
+						>
+							Convert book
+						</Button>
 					</div>
-				</div>
-				{user && <ConversionsLeftNote classNames="mx-auto" />}
-			</div>
+				)}
+			</PanelCard>
+			{user && <ConversionsLeftNote className="mx-auto" />}
 		</div>
 	)
 }

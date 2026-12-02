@@ -1,4 +1,4 @@
-import { api } from './axios.ts'
+import { api } from './axios'
 
 export interface Account {
 	id: number
@@ -12,18 +12,16 @@ export interface Account {
 	wordsSaved: number
 }
 
-export const getAccountApi = async (): Promise<Account> => {
+export const getAccountApi = async () => {
 	const { data } = await api.get<Account>('/users/me/')
 	return data
 }
 
-export const updateAccountApi = async (
-	values: Pick<Account, 'firstName' | 'lastName'>,
-): Promise<Account> => {
+export const updateAccountApi = async (values: Pick<Account, 'firstName' | 'lastName'>) => {
 	const { data } = await api.patch<Account>('/users/me/', values)
 	return data
 }
 
-export const deleteAccountApi = async (): Promise<void> => {
+export const deleteAccountApi = async () => {
 	await api.delete('/users/me/')
 }

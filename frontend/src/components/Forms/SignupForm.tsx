@@ -1,15 +1,18 @@
 import { Form, Formik } from 'formik'
-import { useState } from 'react'
 import * as Yup from 'yup'
-import { getApiErrorMessages } from '../../api/auth'
+import {
+	emailField,
+	passwordConfirmationField,
+	passwordField,
+	requiredString,
+} from '../../config/validation'
+import { useFormSubmit } from '../../hooks/useFormSubmit'
 import type { SignupFormValues } from '../../types/auth'
-import type { FormMessageTypes } from '../../types/formMessage'
 import Button from '../Elements/Button/Button'
 import CheckboxField from '../Elements/CheckboxField/CheckboxField'
 import FormMessage from '../Elements/FormMessage/FormMessage'
 import InputField from '../Elements/InputField/InputField'
-import LogoIcon from '../Elements/SVGElements/LogoIcon'
-import Title from '../Title/Title'
+import FormHeader from './FormHeader'
 
 interface SignupFormProps {
 	onSubmit: (values: SignupFormValues) => Promise<void>
@@ -17,109 +20,66 @@ interface SignupFormProps {
 	isShowTitle?: boolean
 }
 
+const INITIAL_VALUES: SignupFormValues = {
+	firstName: '',
+	lastName: '',
+	email: '',
+	password: '',
+	passwordConfirmation: '',
+	termsAndConditions: false,
+}
+
+const SCHEMA = Yup.object({
+	firstName: requiredString(),
+	lastName: requiredString(),
+	email: emailField(),
+	password: passwordField(),
+	passwordConfirmation: passwordConfirmationField(),
+	termsAndConditions: Yup.boolean().oneOf([true], 'You must accept the terms and conditions'),
+})
+
 const SignupForm = ({ onSubmit, toggleForm, isShowTitle = true }: SignupFormProps) => {
-	const [formMessage, setFormMessage] = useState<FormMessageTypes | null>(null)
-	const [isLoading, setIsLoading] = useState<boolean>(false)
-	const initialValues: SignupFormValues = {
-		firstName: '',
-		lastName: '',
-		email: '',
-		password: '',
-		passwordConfirmation: '',
-		termsAndConditions: false,
-	}
-
-	const schema = Yup.object({
-		firstName: Yup.string().required('This field is required'),
-		lastName: Yup.string().required('This field is required'),
-		email: Yup.string().email('Please enter a valid email').required('This field is required'),
-		password: Yup.string()
-			.min(8, 'Password must be at least 8 characters')
-			.required('This field is required'),
-		passwordConfirmation: Yup.string()
-			.oneOf([Yup.ref('password')], 'Passwords do not match')
-			.required('This field is required'),
-		termsAndConditions: Yup.boolean()
-			.oneOf([true], 'You must accept the terms and conditions')
-			.required(),
-	})
-
-	const handleSubmit = async (values: SignupFormValues) => {
-		setIsLoading(true)
-		setFormMessage(null)
-
-		try {
-			await onSubmit(values)
-		} catch (error) {
-			setFormMessage({ type: 'error', messages: getApiErrorMessages(error) })
-		} finally {
-			setIsLoading(false)
-		}
-	}
+	const { formMessage, handleSubmit } = useFormSubmit((values: SignupFormValues) =>
+		onSubmit({ ...values, ...SCHEMA.cast(values) }),
+	)
 
 	return (
 		<div className="w-full">
 			{isShowTitle && (
-				<>
-					<div className="flex flex-col justify-center items-center mb-2">
-						<LogoIcon classNames="mb-2 w-12" />
-						<Title titleType="h3" classNames="text-center">
-							Sign up
-						</Title>
-					</div>
-					<p className="mb-8 text-ink-muted text-center">
-						Please fill in this form to create an account
-					</p>
-				</>
+				<FormHeader title="Sign up" description="Please fill in this form to create an account" />
 			)}
-			<Formik initialValues={initialValues} validationSchema={schema} onSubmit={handleSubmit}>
-				{() => (
-					<Form noValidate className="flex flex-col">
-						<div className="flex justify-between items-start gap-4 mb-4">
+			<Formik initialValues={INITIAL_VALUES} validationSchema={SCHEMA} onSubmit={handleSubmit}>
+				{({ isSubmitting }) => (
+					<Form noValidate className="flex flex-col gap-4">
+						<div className="flex sm:flex-row flex-col gap-4">
 							<InputField type="text" name="firstName" placeholder="First name" required />
 							<InputField type="text" name="lastName" placeholder="Last name" required />
 						</div>
-						<InputField type="email" name="email" placeholder="Email" classNames="mb-4" required />
+						<InputField type="email" name="email" placeholder="Email" required />
 						<InputField
 							type="password"
 							name="password"
 							placeholder="Password"
-							classNames="mb-4"
+							autoComplete="new-password"
 							required
 						/>
 						<InputField
 							type="password"
 							name="passwordConfirmation"
 							placeholder="Confirm Password"
-							classNames="mb-4"
+							autoComplete="new-password"
 							required
 						/>
-						<CheckboxField
-							name="termsAndConditions"
-							label="I accept terms and conditions"
-							classNames="mb-4"
-						/>
-						{formMessage && (
-							<FormMessage
-								type={formMessage.type}
-								message={formMessage.messages}
-								classNames="mb-4"
-							/>
-						)}
-						<Button
-							buttonType="primary"
-							classNames="w-full mb-4"
-							htmlType="submit"
-							isLoading={isLoading}
-						>
+						<CheckboxField name="termsAndConditions" label="I accept terms and conditions" />
+						{formMessage && <FormMessage type={formMessage.type} message={formMessage.messages} />}
+						<Button variant="primary" className="w-full" type="submit" isLoading={isSubmitting}>
 							Sign up
 						</Button>
 						<p className="mt-4 text-center">
 							Already have an account?{' '}
-							<Button buttonType="text" onClick={toggleForm} classNames="inline-flex">
+							<Button variant="text" onClick={toggleForm} className="inline-flex">
 								Log in
 							</Button>
-							.
 						</p>
 					</Form>
 				)}

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { getLevelLabel } from '../../../config/languageLevelFilters'
-import { type AnyBook } from '../../../types/book'
+import { getDownloadableVersions } from '../../../handlers/bookHandlers'
+import type { AnyBook } from '../../../types/book'
+import { openInNewTab } from '../../../utils/file'
 import Button from '../Button/Button'
 import LanguageSelect from '../LanguageSelect/LanguageSelect'
 import ModalWrap from '../Modal/ModalWrap'
@@ -12,65 +14,59 @@ interface DownloadBookModalProps {
 }
 
 const DownloadBookModal = ({ book, onClose }: DownloadBookModalProps) => {
-	const versions = book.gradedVersions.filter((v) => v.status === 'done' && v.file)
+	const versions = getDownloadableVersions(book.gradedVersions)
 	const [selectedLanguage, setSelectedLanguage] = useState(versions[0]?.language ?? '')
 	const [selectedLevel, setSelectedLevel] = useState<string>(versions[0]?.level ?? '')
 
-	const availableLanguages = [...new Set(versions.map((v) => v.language))]
+	const languages = [...new Set(versions.map((version) => version.language))]
 	const levelOptions = versions
-		.filter((v) => v.language === selectedLanguage)
-		.map((v) => ({ value: v.level, label: getLevelLabel(v.level) }))
+		.filter((version) => version.language === selectedLanguage)
+		.map((version) => ({ value: version.level, label: getLevelLabel(version.level) }))
 
 	const selectedVersion = versions.find(
-		(v) => v.language === selectedLanguage && v.level === selectedLevel,
+		(version) => version.language === selectedLanguage && version.level === selectedLevel,
 	)
 
 	const handleLanguageChange = (language: string) => {
 		setSelectedLanguage(language)
-		setSelectedLevel(versions.find((v) => v.language === language)?.level ?? '')
+		setSelectedLevel(versions.find((version) => version.language === language)?.level ?? '')
 	}
 
 	const handleConfirm = () => {
-		if (!selectedVersion?.file) return
-		window.open(selectedVersion.file, '_blank', 'noopener')
+		openInNewTab(selectedVersion?.file)
 		onClose()
 	}
 
 	return (
 		<ModalWrap
-			title={`Download "${book.title}"`}
-			onClose={onClose}
+			title={`Download “${book.title}”`}
 			footer={
 				<>
-					<Button buttonType="default" onClick={onClose}>
+					<Button variant="default" onClick={onClose}>
 						Cancel
 					</Button>
-					<Button buttonType="primary" onClick={handleConfirm} isDisabled={!selectedVersion}>
+					<Button variant="primary" onClick={handleConfirm} disabled={!selectedVersion}>
 						Download
 					</Button>
 				</>
 			}
 		>
 			{versions.length === 0 ? (
-				<div className="py-6 text-ink-muted text-center">
-					No downloadable versions available yet
-				</div>
+				<p className="py-6 text-ink-muted text-center">No downloadable versions available yet</p>
 			) : (
-				<div className="flex sm:flex-row flex-col gap-4 mb-6">
+				<div className="flex sm:flex-row flex-col gap-4">
 					<LanguageSelect
-						availableLanguages={availableLanguages}
-						selectedLanguage={selectedLanguage}
+						languages={languages}
+						value={selectedLanguage}
 						onChange={handleLanguageChange}
 						label="Language"
-						placeholder=""
 						allowClear={false}
 					/>
 					<SelectField
 						options={levelOptions}
 						label="Level"
-						placeholder=""
 						value={selectedLevel}
-						onChange={(level) => setSelectedLevel(String(level))}
+						onChange={setSelectedLevel}
 						allowClear={false}
 					/>
 				</div>

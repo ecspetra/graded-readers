@@ -1,28 +1,20 @@
-import type { ReactNode } from 'react'
-import { type BookListItem } from '../../../../../types/book'
 import BookCardParts from '../compound/BookCardParts'
-
-interface BookCardInCompactGridProps {
-	book: BookListItem
-	isShowLevelBadge?: boolean
-	children?: ReactNode
-}
+import type { BookCardLayoutProps } from '../types'
 
 const BookCardInCompactGrid = ({
 	book,
 	isShowLevelBadge = false,
+	fromList,
 	children,
-}: BookCardInCompactGridProps) => {
-	return (
-		<BookCardParts.Root book={book} isUseTransition linkClassNames="block w-full">
-			<BookCardParts.Cover>
-				<BookCardParts.CoverImage classNames="block card-shadow mb-2 rounded-2xl cursor-pointer duration-300 group-hover:shadow-[0_4px_14px_color-mix(in_oklab,var(--palette-dark-navy)_10%,transparent)]" />
-				{isShowLevelBadge && <BookCardParts.LevelBadge isAbsolutePositioned />}
-			</BookCardParts.Cover>
-			<BookCardParts.Title renderAs="paragraph" />
-			{children}
-		</BookCardParts.Root>
-	)
-}
+}: BookCardLayoutProps) => (
+	<BookCardParts.Root book={book} fromList={fromList} linkClassName="w-full">
+		<BookCardParts.Cover>
+			<BookCardParts.CoverImage className="shadow-card group-hover:shadow-[0_4px_14px_color-mix(in_oklab,var(--palette-dark-navy)_10%,transparent)] mb-2 rounded-2xl transition-shadow duration-300" />
+			{isShowLevelBadge && <BookCardParts.LevelBadge isOverlay />}
+		</BookCardParts.Cover>
+		<BookCardParts.Title isCompact />
+		{children}
+	</BookCardParts.Root>
+)
 
 export default BookCardInCompactGrid

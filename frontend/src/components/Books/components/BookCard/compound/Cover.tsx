@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react'
+import { cn } from '../../../../../lib/cn'
 
 interface BookCardCoverProps {
 	children: ReactNode
-	classNames?: string
+	className?: string
 }
 
-const BookCardCover = ({ children, classNames = 'block relative' }: BookCardCoverProps) => (
-	<span className={classNames}>{children}</span>
+const BookCardCover = ({ children, className }: BookCardCoverProps) => (
+	<span className={cn('block relative', className)}>{children}</span>
 )
 
 export default BookCardCover

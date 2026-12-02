@@ -1,15 +1,15 @@
 import emptyVocabularyListImageLight from '../../../assets/empty-vocabulary-list-image-light.svg'
 
 interface EmptyVocabularyListImageProps {
-	classNames?: string
+	className?: string
 }
 
-const EmptyVocabularyListImage = ({ classNames = '' }: EmptyVocabularyListImageProps) => {
+const EmptyVocabularyListImage = ({ className = '' }: EmptyVocabularyListImageProps) => {
 	return (
 		<img
 			src={emptyVocabularyListImageLight}
 			alt="empty-vocabulary-list-image"
-			className={classNames}
+			className={className}
 		/>
 	)
 }

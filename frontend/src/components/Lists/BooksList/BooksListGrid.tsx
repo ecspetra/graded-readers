@@ -1,5 +1,6 @@
 import { isBookInConversionProcess } from '../../../handlers/bookHandlers'
-import { BOOKS_LISTS, type BOOKS_LIST_TYPES } from '../../../types/book'
+import { cn } from '../../../lib/cn'
+import { BOOKS_LISTS, type BOOKS_LIST_LAYOUTS, type BOOKS_LIST_TYPES } from '../../../types/book'
 import BookCard from '../../Books/components/BookCard/BookCard'
 import { useBooksListContext } from './context'
 
@@ -8,46 +9,34 @@ const LEVEL_BADGE_LIST_TYPES: BOOKS_LIST_TYPES[] = [
 	BOOKS_LISTS.finished.value,
 ]
 
+const LAYOUT_CLASS_NAMES: Record<BOOKS_LIST_LAYOUTS, string> = {
+	largeGrid:
+		'grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-x-4 sm:gap-x-8 gap-y-8 sm:gap-y-14 items-stretch',
+	compactGrid: 'grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-4 items-stretch',
+	verticalList: 'p-4 sm:p-6 card',
+}
+
 const BooksListGrid = () => {
-	const { booksToRender, listType, layout } = useBooksListContext()
-
+	const { booksToRender, listType, layout, linkListParam } = useBooksListContext()
 	const isShowLevelBadge = LEVEL_BADGE_LIST_TYPES.includes(listType)
+	const isMyBooks = listType === BOOKS_LISTS.my_books.value
+	const isProgressCard = listType === BOOKS_LISTS.currently_reading.value
 
-	const getBookCards = () => {
-		return booksToRender.map((book) => {
-			const isInConversionProcess =
-				isBookInConversionProcess(book) && listType === BOOKS_LISTS.my_books.value
-			const isUserProgressListCard = listType === BOOKS_LISTS.currently_reading.value
-
-			return (
+	return (
+		<div className={cn('w-full', LAYOUT_CLASS_NAMES[layout])}>
+			{booksToRender.map((book) => (
 				<BookCard
 					key={book.id}
 					book={book}
-					isBookInConversionProcess={isInConversionProcess}
-					isUserProgressListCard={isUserProgressListCard}
-					isShowLevelBadge={isShowLevelBadge}
 					layout={layout}
+					fromList={linkListParam}
+					isInConversionProcess={isMyBooks && isBookInConversionProcess(book)}
+					isProgressCard={isProgressCard}
+					isShowLevelBadge={isShowLevelBadge}
 				/>
-			)
-		})
-	}
-
-	switch (layout) {
-		case 'largeGrid':
-			return (
-				<div className="left-1/2 relative items-stretch self-center gap-x-8 gap-y-14 grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] w-full -translate-x-1/2">
-					{getBookCards()}
-				</div>
-			)
-		case 'compactGrid':
-			return (
-				<div className="left-1/2 relative items-stretch self-center gap-4 grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] w-full -translate-x-1/2">
-					{getBookCards()}
-				</div>
-			)
-		case 'verticalList':
-			return <div className="p-4 sm:p-6 w-full card">{getBookCards()}</div>
-	}
+			))}
+		</div>
+	)
 }
 
 export default BooksListGrid

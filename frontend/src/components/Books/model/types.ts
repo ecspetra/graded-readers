@@ -4,3 +4,10 @@ export interface BooksListFiltersState {
 	genre: string
 	search: string
 }
+
+export const EMPTY_BOOKS_FILTERS: BooksListFiltersState = {
+	language: '',
+	level: '',
+	genre: '',
+	search: '',
+}

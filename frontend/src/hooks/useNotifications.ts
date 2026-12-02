@@ -4,32 +4,29 @@ import {
 	markAllNotificationsReadApi,
 	markNotificationReadApi,
 } from '../api/notifications'
+import { notificationQueryKeys } from '../api/queryKeys'
 
 export const useNotifications = () => {
 	const queryClient = useQueryClient()
 
 	const { data: notifications = [], isLoading } = useQuery({
-		queryKey: ['notifications'],
+		queryKey: notificationQueryKeys.all,
 		queryFn: getNotificationsApi,
 	})
 
-	const unreadCount = notifications.filter((n) => !n.isRead).length
+	const invalidate = () => queryClient.invalidateQueries({ queryKey: notificationQueryKeys.all })
 
-	const markRead = useMutation({
-		mutationFn: markNotificationReadApi,
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
-	})
-
+	const markRead = useMutation({ mutationFn: markNotificationReadApi, onSuccess: invalidate })
 	const markAllRead = useMutation({
 		mutationFn: markAllNotificationsReadApi,
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+		onSuccess: invalidate,
 	})
 
 	return {
 		notifications,
-		unreadCount,
+		unreadCount: notifications.filter((notification) => !notification.isRead).length,
 		isLoading,
 		markRead: markRead.mutate,
-		markAllRead: markAllRead.mutate,
+		markAllRead: () => markAllRead.mutate(),
 	}
 }

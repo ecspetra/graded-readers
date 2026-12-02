@@ -1,12 +1,10 @@
-import { BrowserRouter as Router } from 'react-router-dom'
+import { BrowserRouter } from 'react-router-dom'
 import AppContent from './components/AppContent/AppContent'
 
-const App = () => {
-	return (
-		<Router>
-			<AppContent />
-		</Router>
-	)
-}
+const App = () => (
+	<BrowserRouter>
+		<AppContent />
+	</BrowserRouter>
+)
 
 export default App

@@ -12,7 +12,7 @@ const LargeGridBooksList = ({
 	isShowFilters = false,
 	layout = 'largeGrid',
 }: LargeGridBooksListProps) => (
-	<BooksList.Root listType={listType} layout={layout}>
+	<BooksList.Root listType={listType} layout={layout} linkListParam={listType}>
 		{isShowFilters && <BooksList.Filters />}
 		<BooksList.State>
 			<BooksList.Grid />

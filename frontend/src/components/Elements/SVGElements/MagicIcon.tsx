@@ -16,7 +16,7 @@ const MagicIcon = ({
 	gradientColorOne = 'var(--palette-light-blue)',
 	gradientColorTwo = 'var(--accent)',
 	gradientColorThree = 'var(--palette-sunset-glow)',
-	classNames = '',
+	className = '',
 }: MagicIconProps) => {
 	const id = useId()
 	const gradientId = `magicGradient-${id}`
@@ -34,7 +34,7 @@ const MagicIcon = ({
 			strokeLinejoin="round"
 			strokeWidth={1.7}
 			viewBox="0 0 24 24"
-			className={classNames}
+			className={className}
 		>
 			{useGradient && (
 				<defs>

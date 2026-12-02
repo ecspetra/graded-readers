@@ -1,110 +1,90 @@
-import { useMemo } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
 import { useAuth } from '../../hooks/useAuth'
 import { useBookQuery } from '../../hooks/useBookQuery'
 import { useIsDesktop } from '../../hooks/useIsDesktop'
 import { useIsScrolledPastTop } from '../../hooks/useIsScrolledPastTop'
+import { cn } from '../../lib/cn'
 import Button from '../Elements/Button/Button'
 import Dropdown from '../Elements/Dropdown/Dropdown'
 import NotificationsPopover from '../Elements/NotificationsPopover/NotificationsPopover'
 import Loader from '../Elements/SVGElements/Loader'
 import MagicIcon from '../Elements/SVGElements/MagicIcon'
-import UserIcon from '../Elements/UserIcon/UserIcon'
-import { doesPathMatchRoute, getActiveSectionTitle, getRouteParamId } from './Header.utils'
+import { UserIconButton } from '../Elements/UserIcon/UserAvatar'
+import { doesPathMatchRoute, getActiveSectionTitle, getRouteParam } from './Header.utils'
 import MobileMenuButton from './MobileMenuButton'
+import { useHeaderStyle } from './useHeaderStyle'
 import { useUserMenuItems } from './useUserMenuItems'
 
-const FIXED_HEADER_ROUTES = [
-	ROUTES.LIBRARY,
-	ROUTES.VOCABULARY,
-	ROUTES.PROFILE,
-	ROUTES.BOOK_PAGE,
-	ROUTES.READER_PAGE,
-]
+const FIXED_HEADER_ROUTES = [ROUTES.LIBRARY, ROUTES.VOCABULARY, ROUTES.PROFILE, ROUTES.BOOK_PAGE]
 
-interface DefaultHeaderProps {
-	sidebarWidth: number
-}
-
-const DefaultHeader = ({ sidebarWidth }: DefaultHeaderProps) => {
+const DefaultHeader = () => {
 	const { isLoading, user, conversionsLeft } = useAuth()
 	const navigate = useNavigate()
-	const location = useLocation()
+	const { pathname } = useLocation()
 	const [searchParams] = useSearchParams()
 	const isScrolled = useIsScrolledPastTop()
-
-	const isHeaderFixed = FIXED_HEADER_ROUTES.some((route) =>
-		doesPathMatchRoute(location.pathname, route),
-	)
-	const isHeaderBackgroundActive = isHeaderFixed && isScrolled
-
-	const bookPageId = getRouteParamId(location.pathname, ROUTES.BOOK_PAGE)
-	const { data: bookPageBook } = useBookQuery(bookPageId)
-
-	const activeSectionTitle = useMemo(
-		() =>
-			getActiveSectionTitle({
-				pathname: location.pathname,
-				libraryListParam: searchParams.get('list'),
-				bookPageTitle: bookPageBook?.title,
-			}),
-		[location.pathname, searchParams, bookPageBook],
-	)
-
+	const isDesktop = useIsDesktop()
+	const headerStyle = useHeaderStyle()
 	const menuItems = useUserMenuItems({ user, conversionsLeft })
 
-	const isDesktop = useIsDesktop()
-	const headerPositionClassNames = isHeaderFixed
-		? 'fixed top-2 lg:top-4 right-2 lg:right-4'
-		: 'absolute right-2 lg:right-4 mt-2 lg:mt-4'
-	const headerBackgroundClassNames =
-		isHeaderBackgroundActive || (!isDesktop && isHeaderFixed)
-			? 'card card--top-mask'
-			: 'bg-transparent'
-	const headerWidth = isDesktop ? `calc(100% - ${sidebarWidth}px - 48px)` : 'calc(100% - 16px)'
+	const bookPageId = getRouteParam(pathname, ROUTES.BOOK_PAGE)
+	const { data: bookPageBook } = useBookQuery(bookPageId)
+
+	const isFixed = FIXED_HEADER_ROUTES.some((route) => doesPathMatchRoute(pathname, route))
+	const hasBackground = isFixed && (isScrolled || !isDesktop)
+	const sectionTitle = getActiveSectionTitle({
+		pathname,
+		libraryListParam: searchParams.get('list'),
+		bookPageTitle: bookPageBook?.title,
+	})
 
 	return (
 		<header
-			className={`flex justify-between items-center gap-3 px-3 lg:px-6 h-[60px] lg:h-[70px] border border-transparent rounded-[1.5rem] ${headerPositionClassNames} ${headerBackgroundClassNames}`}
-			style={{ width: headerWidth, zIndex: 30 }}
+			style={headerStyle}
+			className={cn(
+				'right-2 lg:right-4 z-30 flex justify-between items-center gap-2 sm:gap-3 px-2 sm:px-3 lg:px-6 border border-transparent rounded-3xl w-[calc(100%-1rem)] h-[60px] lg:h-[70px]',
+				isFixed ? 'fixed top-2 lg:top-4' : 'absolute mt-2 lg:mt-4',
+				hasBackground ? 'card card-top-mask' : 'bg-transparent',
+			)}
 		>
-			<div className="flex items-center gap-3 min-w-0">
+			<div className="flex items-center gap-2 sm:gap-3 min-w-0">
 				<MobileMenuButton />
 				<span
-					className={`font-headline font-bold text-ink text-base lg:text-lg truncate transition-opacity duration-300 ${
-						(isHeaderBackgroundActive || !isDesktop) && activeSectionTitle
-							? 'opacity-100'
-							: 'opacity-0'
-					}`}
+					aria-hidden={!hasBackground}
+					className={cn(
+						'font-headline font-bold text-ink text-base lg:text-lg truncate transition-opacity duration-300',
+						hasBackground && sectionTitle ? 'opacity-100' : 'opacity-0',
+					)}
 				>
-					{activeSectionTitle}
+					{sectionTitle}
 				</span>
 			</div>
-			<div className="flex flex-none justify-end items-center gap-2 lg:gap-4 h-full">
+			<div className="flex flex-none justify-end items-center gap-1 sm:gap-2 lg:gap-4 h-full">
 				<Button
-					buttonType="primary"
-					buttonSize={isDesktop ? 'regular' : 'small'}
-					buttonIcon={<MagicIcon classNames="size-5 lg:size-6" />}
+					variant="primary"
+					size={isDesktop ? 'regular' : 'small'}
+					icon={<MagicIcon className="lg:size-6" />}
 					onClick={() => void navigate(ROUTES.ADD_BOOK)}
 					aria-label="Convert book"
+					className="max-sm:px-0 max-sm:w-[38px]"
 				>
-					<span className="hidden sm:inline">Convert book</span>
+					<span className="max-sm:hidden">Convert book</span>
 				</Button>
 				{isLoading ? (
-					<Loader classNames="size-[32px]" isSmallLoader />
+					<Loader className="size-8" isSmallLoader />
 				) : user ? (
 					<>
 						<NotificationsPopover />
 						<Dropdown
-							trigger={<UserIcon classNames="rounded-full cursor-pointer duration-300" />}
+							trigger={<UserIconButton />}
 							items={menuItems}
-							sideOffset={6}
-							dropdownClassNames="p-6 min-w-[260px] max-w-[calc(100vw-1rem)] !mt-5"
+							sideOffset={16}
+							className="p-4 sm:p-6 min-w-[260px]"
 						/>
 					</>
 				) : (
-					<Link to={ROUTES.AUTH} className="font-semibold whitespace-nowrap">
+					<Link to={ROUTES.AUTH} className="px-2 font-semibold whitespace-nowrap">
 						Log in
 					</Link>
 				)}

@@ -10,56 +10,48 @@ import type {
 	ReadingStateUpdate,
 	RequestGradedVersionParams,
 } from '../types/book'
-import { api } from './axios.ts'
+import { api } from './axios'
+import type { DrfPaginatedResponse } from './pagination'
 
-export interface DrfPaginatedResponse<T> {
-	count: number
-	next: string | null
-	previous: string | null
-	results: T[]
-}
+const withoutEmptyValues = (params: object) =>
+	Object.fromEntries(Object.entries(params).filter(([, value]) => value !== '' && value != null))
 
-// GET /api/books/?list=&search=&language=&level=&tag=&page=&page_size=
-export const getBooksApi = async (
-	params: GetBooksParams = {},
-): Promise<DrfPaginatedResponse<ApiBook>> => {
-	const query = Object.fromEntries(Object.entries(params).filter(([, value]) => value !== ''))
-	const { data } = await api.get<DrfPaginatedResponse<ApiBook>>('/books/', { params: query })
+export const getBooksApi = async (params: GetBooksParams = {}) => {
+	const { data } = await api.get<DrfPaginatedResponse<ApiBook>>('/books/', {
+		params: withoutEmptyValues(params),
+	})
 	return data
 }
 
-export const uploadBookApi = async (document: File): Promise<ApiBookDetail> => {
+export const uploadBookApi = async (file: File) => {
 	const formData = new FormData()
-	formData.append('original_file', document)
+	formData.append('original_file', file)
 	const { data } = await api.post<ApiBookDetail>('/books/', formData)
 	return data
 }
 
-export const getBookApi = async (bookId: string): Promise<ApiBookDetail> => {
+export const getBookApi = async (bookId: string) => {
 	const { data } = await api.get<ApiBookDetail>(`/books/${bookId}/`)
 	return data
 }
 
-export const deleteBookApi = async (bookId: string): Promise<void> => {
+export const deleteBookApi = async (bookId: string) => {
 	await api.delete(`/books/${bookId}/`)
 }
 
 export const requestGradedVersionApi = async (
 	bookId: string,
 	params: RequestGradedVersionParams,
-): Promise<GradedVersion> => {
+) => {
 	const { data } = await api.post<GradedVersion>(`/books/${bookId}/graded-versions/`, params)
 	return data
 }
 
-export const deleteGradedVersionApi = async (versionId: string): Promise<void> => {
+export const deleteGradedVersionApi = async (versionId: string) => {
 	await api.delete(`/graded-versions/${versionId}/`)
 }
 
-export const updateReadingStateApi = async (
-	bookId: string,
-	update: ReadingStateUpdate,
-): Promise<ReadingState> => {
+export const updateReadingStateApi = async (bookId: string, update: ReadingStateUpdate) => {
 	const { data } = await api.patch<ReadingState>(`/books/${bookId}/reading-state/`, update)
 	return data
 }
@@ -67,15 +59,12 @@ export const updateReadingStateApi = async (
 const contentBasePath = ({ bookId, versionId }: BookTextSource) =>
 	versionId ? `/graded-versions/${versionId}/content` : `/books/${bookId}/content`
 
-export const getBookContentApi = async (source: BookTextSource): Promise<BookContentMeta> => {
+export const getBookContentApi = async (source: BookTextSource) => {
 	const { data } = await api.get<BookContentMeta>(`${contentBasePath(source)}/`)
 	return data
 }
 
-export const getBookTextPageApi = async (
-	source: BookTextSource,
-	pageNumber: number,
-): Promise<BookTextPage> => {
+export const getBookTextPageApi = async (source: BookTextSource, pageNumber: number) => {
 	const { data } = await api.get<BookTextPage>(`${contentBasePath(source)}/pages/${pageNumber}/`)
 	return data
 }

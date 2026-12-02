@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
 import { getVocabularyStatsApi } from '../../../api/vocabulary'
+import type { VocabularyStats } from '../model/types'
 import { vocabularyQueryKeys } from './vocabularyQueryKeys'
 
 export const useVocabularyStats = () => {
@@ -8,14 +10,19 @@ export const useVocabularyStats = () => {
 		queryFn: getVocabularyStatsApi,
 	})
 
-	return {
-		books: data?.books ?? [],
-		languages: data?.languages ?? [],
-		stats: {
+	return useMemo(() => {
+		const books = data?.books ?? []
+		const languages = data?.languages ?? []
+		const stats: VocabularyStats = {
 			totalWords: data?.totalWords ?? 0,
-			booksWithWords: data?.books.length ?? 0,
-			uniqueLanguages: data?.languages.length ?? 0,
-		},
-		isLoading,
-	}
+			booksWithWords: books.length,
+			uniqueLanguages: languages.length,
+		}
+		return {
+			languages,
+			bookOptions: books.map(({ id, title }) => ({ value: id, label: title })),
+			stats,
+			isLoading,
+		}
+	}, [data, isLoading])
 }

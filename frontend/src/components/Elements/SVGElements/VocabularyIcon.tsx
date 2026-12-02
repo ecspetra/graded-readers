@@ -1,10 +1,10 @@
 import type { IconProps } from './types'
 
-const VocabularyIcon = ({ color = 'currentColor', classNames = '' }: IconProps) => {
+const VocabularyIcon = ({ color = 'currentColor', className = '' }: IconProps) => {
 	return (
 		<svg
 			xmlns="http://www.w3.org/2000/svg"
-			className={classNames}
+			className={className}
 			width={512}
 			height={512}
 			viewBox="-1 -1 16 16"

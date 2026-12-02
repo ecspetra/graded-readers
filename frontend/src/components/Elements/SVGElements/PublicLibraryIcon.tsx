@@ -1,6 +1,6 @@
 import type { IconProps } from './types'
 
-const PublicLibraryIcon = ({ color = 'currentColor', classNames = '' }: IconProps) => (
+const PublicLibraryIcon = ({ color = 'currentColor', className = '' }: IconProps) => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
 		width={800}
@@ -11,7 +11,7 @@ const PublicLibraryIcon = ({ color = 'currentColor', classNames = '' }: IconProp
 		strokeLinejoin="round"
 		strokeWidth={1.5}
 		viewBox="0 0 24 24"
-		className={classNames}
+		className={className}
 	>
 		<path
 			strokeLinecap="round"

@@ -30,7 +30,6 @@ const DEFAULT_LIST_TYPE = BOOKS_LISTS.public_library.value
 const isBooksListType = (value: string | null): value is BOOKS_LIST_TYPES =>
 	Object.values(BOOKS_LISTS).some((item) => item.value === value)
 
-// The library page shows the Public Library when ?list= is missing or unknown
 export const parseListType = (value: string | null): BOOKS_LIST_TYPES =>
 	isBooksListType(value) ? value : DEFAULT_LIST_TYPE
 
@@ -66,7 +65,6 @@ export interface ApiBook {
 	createdAt: string
 }
 
-// GET /api/books/{id}/ (BookDetailSerializer)
 export interface ApiBookDetail extends ApiBook {
 	description: string
 	publisher: string
