@@ -5,10 +5,15 @@ from __future__ import annotations
 from functools import cached_property
 from pathlib import Path
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings
 from pydantic_settings import SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Values of SECRET_KEY published in this repository: anyone could sign with them
+PLACEHOLDER_SECRET_KEYS = {"", "change-me", "change-me-in-production"}
+MIN_SECRET_KEY_LENGTH = 32
 
 
 class Settings(BaseSettings):
@@ -86,6 +91,20 @@ class Settings(BaseSettings):
     free_conversions_limit: int = 2
     # Conversions the whole server starts in any 24 hours: caps the OpenAI spending
     daily_conversions_limit: int = 10
+
+    @model_validator(mode="after")
+    def _require_real_secret_key_over_https(self) -> Settings:
+        # COOKIE_SECURE=true means the site is public over HTTPS: a known or short
+        # key would let anyone forge sessions and email links
+        key = self.secret_key
+        weak = key in PLACEHOLDER_SECRET_KEYS or len(key) < MIN_SECRET_KEY_LENGTH
+        if self.cookie_secure and weak:
+            raise ValueError(
+                f"SECRET_KEY must be a random value of at least {MIN_SECRET_KEY_LENGTH} characters "
+                "when COOKIE_SECURE=true, for example: "
+                'python -c "import secrets; print(secrets.token_urlsafe(50))"'
+            )
+        return self
 
     @cached_property
     def sqlalchemy_url(self) -> str:
