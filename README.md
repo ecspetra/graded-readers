@@ -71,7 +71,7 @@ See [`.env.example`](.env.example) for the full list and
 
 | Variable | Description | Default |
 |---|---|---|
-| `SECRET_KEY` | Signs sessions and email links. Use a long random value in production | `change-me-in-production` |
+| `SECRET_KEY` | Signs sessions and email links. Use a long random value in production: with `COOKIE_SECURE=true` the app refuses to start with a placeholder or a key shorter than 32 characters | `change-me-in-production` |
 | `COOKIE_SECURE` | Set to `true` when the site is served over HTTPS | `false` |
 | `FRONTEND_URL` | Public site address used in email links | `http://localhost:8080` |
 | `OPENAI_API_KEY` | OpenAI API key for graded versions | |
