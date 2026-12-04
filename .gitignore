@@ -11,9 +11,3 @@ frontend/dist/
 .idea/
 .vscode/
 .DS_Store
-
-# Local caches of the Impeccable design tool (absolute paths, session ids)
-.impeccable/hook.cache.json
-.impeccable/hook.pending.json
-.impeccable/config.local.json
-.impeccable/live/
