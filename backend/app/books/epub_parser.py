@@ -122,6 +122,15 @@ PRINT_PAGE_HEADING = re.compile(
     r"^(?:page|pg\.?|p\.|pages?|página|pagina|seite|страница|стр\.?)\s*[\divxlcdm]+\.?$",
     re.IGNORECASE,
 )
+# Standard Ebooks adds the same pages about itself to every book. They are CC0, so
+# they may be dropped; copyright pages of other publishers are always kept.
+STANDARD_EBOOKS_ID = "standardebooks.org/ebooks/"
+STANDARD_EBOOKS_PAGES = {
+    "titlepage.xhtml",
+    "imprint.xhtml",
+    "colophon.xhtml",
+    "uncopyright.xhtml",
+}
 DOUBLE_BREAK = re.compile(r"(?:<br\s*/?>\s*){2,}", re.IGNORECASE)
 WHITESPACE = re.compile(r"\s+")
 SENTENCE = re.compile(r"[^.!?…]+(?:[.!?…]+[\"'”’»)\]]*|$)\s*")  # noqa: RUF001
@@ -297,6 +306,13 @@ def _local_name(element: etree._Element) -> str:
     return etree.QName(tag).localname if isinstance(tag, str) else ""
 
 
+def _is_standard_ebooks(package: etree._Element) -> bool:
+    return any(
+        _local_name(element) == "identifier" and STANDARD_EBOOKS_ID in "".join(element.itertext())
+        for element in package.iter()
+    )
+
+
 # ── Reader ───────────────────────────────────────────────────────────────────
 
 
@@ -396,6 +412,8 @@ class _EpubReader:
                 for item in self.manifest.values()
                 if item.media_type in DOCUMENT_TYPES and "nav" not in item.properties
             ]
+        if _is_standard_ebooks(package):
+            spine = [p for p in spine if posixpath.basename(p) not in STANDARD_EBOOKS_PAGES]
 
         nav_path = next(
             (item.path for item in self.manifest.values() if "nav" in item.properties),

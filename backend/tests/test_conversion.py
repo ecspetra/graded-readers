@@ -29,6 +29,7 @@ from .conftest import make_book
 from .conftest import reload
 from .epub_factory import make_epub
 from .epub_factory import make_simple_epub
+from .epub_factory import make_standard_ebooks_epub
 from .epub_factory import xhtml
 
 CONVERSION = "app.books.conversion"
@@ -249,6 +250,22 @@ class TestEpubConverter:
         convert(data, adapter)
 
         assert adapter.calls[0][0] == ["Text."]
+
+    def test_standard_ebooks_own_pages_are_not_adapted(self):
+        adapter = FakeAdapter()
+
+        output = convert(make_standard_ebooks_epub(), adapter)
+
+        adapted = [text for call in adapter.calls for text in call[0]]
+        assert adapted == ["I", "The Time Traveller spoke.", "Endnotes", "A note."]
+        # The graded version is parsed for the reader too: they stay hidden there
+        blocks = parse_epub(io.BytesIO(output)).blocks
+        assert [block.html for block in blocks] == [
+            "<h2>I</h2>",
+            "<p>THE TIME TRAVELLER SPOKE.</p>",
+            "<h2>ENDNOTES</h2>",
+            "<p>A NOTE.</p>",
+        ]
 
     def test_html_entities_are_not_lost(self):
         data = make_epub([("ch.xhtml", xhtml("<p>A&nbsp;B &mdash; C &amp; D</p>"))])

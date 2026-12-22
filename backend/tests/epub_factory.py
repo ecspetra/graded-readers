@@ -129,3 +129,34 @@ def make_simple_epub() -> bytes:
         ),
         images={"images/cover.png": PNG_BYTES},
     )
+
+
+def make_standard_ebooks_epub(
+    identifier: str = "https://standardebooks.org/ebooks/h-g-wells/the-time-machine",
+) -> bytes:
+    """Laid out like a Standard Ebooks file: its own pages surround the story."""
+    documents = [
+        ("text/titlepage.xhtml", '<h1>The Time Machine</h1><img src="../images/titlepage.png"/>'),
+        ("text/imprint.xhtml", "<h2>Imprint</h2><p>Produced by volunteers.</p>"),
+        ("text/chapter-1.xhtml", "<h2>I</h2><p>The Time Traveller spoke.</p>"),
+        ("text/endnotes.xhtml", "<h2>Endnotes</h2><p>A note.</p>"),
+        ("text/colophon.xhtml", "<h2>Colophon</h2><p>Published in 1895.</p>"),
+        ("text/uncopyright.xhtml", "<h2>Uncopyright</h2><p>May you do good.</p>"),
+    ]
+    links = "".join(
+        f'<li><a href="{name}">{title}</a></li>'
+        for (name, _), title in zip(
+            documents,
+            ["Titlepage", "Imprint", "I", "Endnotes", "Colophon", "Uncopyright"],
+            strict=True,
+        )
+    )
+    return make_epub(
+        [(name, xhtml(body)) for name, body in documents],
+        nav=xhtml(f'<nav epub:type="toc"><ol>{links}</ol></nav>'),
+        images={"images/titlepage.png": PNG_BYTES},
+        metadata=(
+            f'<dc:identifier id="id">{identifier}</dc:identifier>'
+            "<dc:title>The Time Machine</dc:title><dc:language>en-GB</dc:language>"
+        ),
+    )

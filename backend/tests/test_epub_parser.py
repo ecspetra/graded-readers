@@ -14,6 +14,7 @@ from app.books.epub_parser import parse_epub
 from .epub_factory import PNG_BYTES
 from .epub_factory import make_epub
 from .epub_factory import make_simple_epub
+from .epub_factory import make_standard_ebooks_epub
 from .epub_factory import xhtml
 
 
@@ -289,6 +290,37 @@ class TestSanitising:
         book = parse(make_epub([("a.xhtml", xhtml(body))]))
 
         assert [block.type for block in book.blocks] == [PARAGRAPH]
+
+
+class TestStandardEbooks:
+    @pytest.mark.parametrize("prefix", ["", "url:"])
+    def test_its_own_pages_are_skipped(self, prefix):
+        book = parse(
+            make_standard_ebooks_epub(f"{prefix}https://standardebooks.org/ebooks/a/b"),
+        )
+
+        assert texts(book) == [
+            "<h2>I</h2>",
+            "<p>The Time Traveller spoke.</p>",
+            "<h2>Endnotes</h2>",
+            "<p>A note.</p>",
+        ]
+        assert toc(book) == [("I", 1, 0), ("Endnotes", 1, 2)]
+        assert book.images == {}
+
+    def test_same_pages_of_other_publishers_are_kept(self):
+        book = parse(make_standard_ebooks_epub("urn:uuid:another-publisher"))
+
+        assert "<p>Produced by volunteers.</p>" in texts(book)
+        assert "<p>May you do good.</p>" in texts(book)
+        assert [entry.title for entry in book.toc] == [
+            "Titlepage",
+            "Imprint",
+            "I",
+            "Endnotes",
+            "Colophon",
+            "Uncopyright",
+        ]
 
 
 class TestErrors:
