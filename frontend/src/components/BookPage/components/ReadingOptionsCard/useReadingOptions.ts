@@ -19,7 +19,7 @@ const getReadingOptions = (book: BookDetailItem): ReadingOption[] => [
 		versionId: null,
 		language: book.language,
 		level: ORIGINAL_LEVEL,
-		label: 'Original',
+		label: book.level ? `Original · ${book.level}` : 'Original',
 		file: book.originalFile,
 	},
 	...book.gradedVersions

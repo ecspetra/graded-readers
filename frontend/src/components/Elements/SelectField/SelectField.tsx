@@ -27,6 +27,7 @@ export interface SelectFieldProps {
 	error?: string
 	className?: string
 	labelIcon?: ReactNode
+	labelHint?: ReactNode
 	allowClear?: boolean
 }
 
@@ -46,6 +47,7 @@ const SelectField = ({
 	error,
 	className,
 	labelIcon,
+	labelHint,
 	allowClear = true,
 }: SelectFieldProps) => {
 	const id = useId()
@@ -153,9 +155,12 @@ const SelectField = ({
 	return (
 		<div className={cn('relative flex flex-col w-full min-w-0', className)}>
 			{label && (
-				<FieldLabel id={labelId} icon={labelIcon}>
-					{label}
-				</FieldLabel>
+				<div className="flex items-center gap-1 mb-1">
+					<FieldLabel id={labelId} icon={labelIcon} className="mb-0 w-auto">
+						{label}
+					</FieldLabel>
+					{labelHint}
+				</div>
 			)}
 			<Popover.Root open={isOpen} onOpenChange={handleOpenChange}>
 				<Popover.Trigger asChild>
