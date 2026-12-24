@@ -179,6 +179,17 @@ class TestUpload:
         # The EPUB has a cover: no lookup in public catalogs
         assert queued.names() == ["app.books.tasks.parse_book_content"]
 
+    def test_genres_come_from_the_subjects_of_the_epub(self, client):
+        epub = epub_bytes(
+            "<dc:title>T</dc:title><dc:language>en</dc:language>"
+            "<dc:subject>Pirates--Fiction</dc:subject><dc:subject>Sea stories</dc:subject>"
+        )
+
+        response = upload(client, epub)
+
+        assert response.status_code == 201, response.json()
+        assert response.json()["tags"] == ["adventure", "sea", "fiction"]
+
     def test_detail_shows_the_detected_level(self, client):
         book = make_book(level="B2")
 

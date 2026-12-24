@@ -9,7 +9,12 @@ score adds up:
   ranks come from the wordfreq lists, so the rule works for every supported language);
 - the average sentence length.
 
-The level thresholds were calibrated on the same story graded to A1, A2, B1, C1 and C2.
+The A1, A2 and C1 thresholds were calibrated on the same story graded to several levels.
+B1 and B2 were set on 29 unabridged classics. Published Lexile measures put 20 of them at
+about 840L-1170L, which is where graded readers are labelled B2 to C1, not B1 (MetaMetrics,
+"CEFR & The Lexile Framework for Reading", table 2). Knowing 95% of their words also takes
+9,500 or more word forms. The easiest of them score 0.19 (The Railway Children), the
+hardest 0.31 (Frankenstein).
 """
 
 from __future__ import annotations
@@ -24,8 +29,6 @@ from wordfreq import zipf_frequency
 
 from .enums import Level
 
-# Enough text to be representative; going through whole novels word by word is slow
-MAX_WORDS = 30_000
 # Below this the estimate is noise
 MIN_WORDS = 200
 
@@ -38,8 +41,8 @@ SENTENCE_LENGTH_WEIGHT = 1 / 200
 LEVEL_THRESHOLDS = (
     (Level.A1, 0.118),
     (Level.A2, 0.17),
-    (Level.B1, 0.22),
-    (Level.B2, 0.238),
+    (Level.B1, 0.185),
+    (Level.B2, 0.22),
     (Level.C1, 0.272),
 )
 
@@ -70,8 +73,7 @@ def _min_known_zipf(language: str, vocabulary_size: int) -> float:
 
 
 def text_metrics(text: str, language: str) -> TextMetrics:
-    text = text[: MAX_WORDS * 10]
-    words = [w for w in tokenize(text, language) if _LETTERS.search(w)][:MAX_WORDS]
+    words = [w for w in tokenize(text, language) if _LETTERS.search(w)]
     # Names are not vocabulary: a word never written in lower case is taken for one
     lowercase_words = {w for w in _WORD.findall(text) if w.islower()}
 
