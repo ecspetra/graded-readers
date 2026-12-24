@@ -6,6 +6,7 @@ from app.books.content import get_or_create_content
 from app.books.content import parse_content
 from app.books.enums import Level
 from app.books.level_detection import detect_level
+from app.books.level_detection import text_metrics
 from app.models import Book
 
 from .conftest import make_book
@@ -29,6 +30,35 @@ HARD = (
     "the conference with a mixture of trepidation and unacknowledged relief. "
 ) * 10
 
+# "The Hound of the Baskervilles", chapter I
+NOVEL = (
+    "Mr. Sherlock Holmes, who was usually very late in the mornings, save upon those not "
+    "infrequent occasions when he was up all night, was seated at the breakfast table. I "
+    "stood upon the hearthrug and picked up the stick which our visitor had left behind him "
+    "the night before. It was a fine, thick piece of wood, bulbous-headed, of the sort "
+    "which is known as a “Penang lawyer.” Just under the head was a broad silver band "
+    "nearly an inch across. “To James Mortimer, M.R.C.S., from his friends of the C.C.H.,” "
+    "was engraved upon it, with the date “1884.” It was just such a stick as the "
+    "old-fashioned family practitioner used to carry—dignified, solid, and reassuring.\n"
+    "“Well, Watson, what do you make of it?”\n"
+    "Holmes was sitting with his back to me, and I had given him no sign of my occupation.\n"
+    "“How did you know what I was doing? I believe you have eyes in the back of your head.”\n"
+    "“I have, at least, a well-polished, silver-plated coffeepot in front of me,” said he. "
+    "“But, tell me, Watson, what do you make of our visitor’s stick? Since we have been so "  # noqa: RUF001
+    "unfortunate as to miss him and have no notion of his errand, this accidental souvenir "
+    "becomes of importance. Let me hear you reconstruct the man by an examination of it.”\n"
+    "“I think,” said I, following as far as I could the methods of my companion, “that Dr. "
+    "Mortimer is a successful, elderly medical man, well-esteemed since those who know him "
+    "give him this mark of their appreciation.”\n"
+    "“Good!” said Holmes. “Excellent!”\n"
+    "“I think also that the probability is in favour of his being a country practitioner "
+    "who does a great deal of his visiting on foot.”\n"
+    "“Why so?”\n"
+    "“Because this stick, though originally a very handsome one has been so knocked about "
+    "that I can hardly imagine a town practitioner carrying it. The thick-iron ferrule is "
+    "worn down, so it is evident that he has done a great amount of walking with it.”"
+)
+
 
 class TestDetectLevel:
     def test_simple_text_is_a_low_level(self):
@@ -36,6 +66,17 @@ class TestDetectLevel:
 
     def test_dense_literary_text_is_a_high_level(self):
         assert detect_level(HARD, "en") in {Level.C1, Level.C2}
+
+    def test_unabridged_novel_is_above_intermediate(self):
+        assert detect_level(NOVEL, "en") in {Level.B2, Level.C1}
+
+    def test_length_does_not_change_the_difficulty(self):
+        short = text_metrics(EASY, "en")
+        long = text_metrics(EASY * 50, "en")
+
+        assert long.words > 30_000
+        assert long.avg_sentence_words == short.avg_sentence_words
+        assert long.difficulty == short.difficulty
 
     def test_too_little_text_is_not_judged(self):
         assert detect_level("Tom has a red ball.", "en") == ""
