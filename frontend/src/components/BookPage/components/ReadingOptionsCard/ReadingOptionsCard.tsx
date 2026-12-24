@@ -7,6 +7,7 @@ import { openInNewTab } from '../../../../utils/file'
 import { toPercent } from '../../../../utils/number'
 import Button from '../../../Elements/Button/Button'
 import CustomProgress from '../../../Elements/CustomProgress/CustomProgress'
+import InfoHint from '../../../Elements/InfoHint/InfoHint'
 import LanguageSelect from '../../../Elements/LanguageSelect/LanguageSelect'
 import SelectField from '../../../Elements/SelectField/SelectField'
 import CurrentlyReadingIcon from '../../../Elements/SVGElements/CurrentlyReadingIcon'
@@ -35,6 +36,7 @@ const ReadingOptionsCard = () => {
 		pendingVersionsCount,
 	} = useReadingOptions(book, bookProgress.source)
 
+	const isEstimatedLevel = !selectedOption.versionId && Boolean(book.level)
 	const progress = Math.max(
 		getSourcePosition(bookProgress, selectedSource).progress,
 		book.sourceProgress[selectedSource] ?? 0,
@@ -67,6 +69,14 @@ const ReadingOptionsCard = () => {
 					value={selectedLevel}
 					onChange={setSelectedLevel}
 					allowClear={false}
+					labelHint={
+						isEstimatedLevel && (
+							<InfoHint label="How the level is estimated">
+								We estimate the level of original books automatically, from how common their words
+								are and how long their sentences are.
+							</InfoHint>
+						)
+					}
 				/>
 			</div>
 			<CustomProgress percent={toPercent(progress)} variant="readingOnBookPage" />

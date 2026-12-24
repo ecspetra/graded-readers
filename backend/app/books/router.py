@@ -31,6 +31,7 @@ from fastapi import UploadFile
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlalchemy import Select
+from sqlalchemy import and_
 from sqlalchemy import exists
 from sqlalchemy import func
 from sqlalchemy import or_
@@ -213,21 +214,21 @@ def _filter_list(query: Select, request: Request, user: User | None) -> Select |
         )
     if tag := params.get("tag"):
         query = query.where(Book.tags.contains([tag]))
+    # The original or a finished version must match both the language and the level.
     # Versions are checked with EXISTS, not a join: a join returns the book
     # once per matching version, so it would show up several times in a list
-    done_versions = select(GradedVersion.id).where(
+    original_matches = []
+    matching_versions = select(GradedVersion.id).where(
         GradedVersion.book_id == Book.id, GradedVersion.status == ConversionStatus.DONE
     )
     if language := params.get("language"):
-        # The original language or a finished version in it
-        query = query.where(
-            or_(
-                Book.language == language,
-                done_versions.where(GradedVersion.language == language).exists(),
-            ),
-        )
+        original_matches.append(Book.language == language)
+        matching_versions = matching_versions.where(GradedVersion.language == language)
     if level := params.get("level"):
-        query = query.where(done_versions.where(GradedVersion.level == level).exists())
+        original_matches.append(Book.level == level)
+        matching_versions = matching_versions.where(GradedVersion.level == level)
+    if original_matches:
+        query = query.where(or_(and_(*original_matches), matching_versions.exists()))
     return query.order_by(Book.id)
 
 
