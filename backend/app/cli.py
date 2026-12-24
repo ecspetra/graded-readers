@@ -1,7 +1,8 @@
 """Management commands.
 
 python -m app.cli create-superuser --email admin@example.com
-python -m app.cli import-book path/to/book.epub [--owner user@example.com]
+python -m app.cli import-book path/to/book.epub [--levels A2 B1 | --owner user@example.com]
+python -m app.cli convert-book "Book title" --levels A2 B1 [--language es]
 python -m app.cli parse-texts [--force] [--sync]
 """
 
@@ -9,24 +10,36 @@ from __future__ import annotations
 
 import argparse
 import getpass
+import hashlib
+import io
 import os
 import sys
 from pathlib import Path
 
 from sqlalchemy import func
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from .auth.security import hash_password
 from .auth.security import password_errors
 from .books.content import get_or_create_content
+from .books.content import original_level
 from .books.content import parse_content
 from .books.content import schedule_content_parsing
+from .books.enums import ConversionStatus
+from .books.enums import Language
+from .books.enums import Level
+from .books.epub_parser import EpubParseError
+from .books.epub_parser import read_epub_metadata
 from .books.services import create_book
+from .books.services import request_graded_version
 from .books.services import validate_epub_upload
+from .config import settings
 from .db import SessionLocal
 from .errors import APIError
 from .importer import import_from_django
 from .models import Book
+from .models import BookContent
 from .models import GradedVersion
 from .models import User
 
@@ -50,10 +63,91 @@ def create_superuser(args: argparse.Namespace) -> int:
     return 0
 
 
+def _conversion_staff(db: Session) -> User | None:
+    """The staff account that requests conversions; None (and a message) if impossible."""
+    if not settings.openai_api_key:
+        print("OPENAI_API_KEY is not set.", file=sys.stderr)
+        return None
+    staff = db.scalar(
+        select(User).where(User.is_staff, User.is_active).order_by(User.id).limit(1),
+    )
+    if staff is None:
+        print("Create a staff account first: create-superuser.", file=sys.stderr)
+    return staff
+
+
+def _queue_levels(db: Session, staff: User, book: Book, language: str, levels: list[str]) -> int:
+    """Request a graded version per level; failed ones are queued again.
+
+    Only levels below the original are made, or the same one in another language.
+    This rule is for the catalog: users may request any level on the site.
+    """
+    print(f"{book.title} ({language})")
+    try:
+        original = original_level(book)
+    except (EpubParseError, OSError) as error:
+        print(f"Can't read the text of the book: {error}", file=sys.stderr)
+        return 1
+    for level in dict.fromkeys(levels):
+        # Level codes sort from the easiest to the hardest
+        is_same = level == original and language == book.language
+        if original and (is_same or level > original):
+            print(f"  {level}: skipped, the original is {original}")
+            continue
+        try:
+            version, is_new = request_graded_version(db, staff, book, language, level)
+        except APIError as error:
+            print(f"  {level}: {error.body['detail']}", file=sys.stderr)
+            return 1
+        if is_new:
+            print(f"  {level}: queued")
+        elif version.status == ConversionStatus.DONE:
+            print(f"  {level}: already done")
+        else:
+            print(f"  {level}: already {version.status} ({version.progress}%)")
+    return 0
+
+
+def _plain(text: str) -> str:
+    """For comparing titles and names: no case, no typographic apostrophes."""
+    return " ".join(text.replace("\u2019", "'").casefold().split())
+
+
+def _find_in_catalog(db: Session, path: Path, data: bytes) -> Book | None:
+    """The catalog's copy of this EPUB: the same file, ISBN, or title and authors.
+
+    Many public domain EPUBs have no ISBN, so the unique index can't catch them.
+    """
+    try:
+        metadata = read_epub_metadata(io.BytesIO(data))
+    except EpubParseError:
+        return None  # create_book reports it
+    catalog = select(Book).where(Book.user_id.is_(None)).order_by(Book.created_at)
+    file_hash = hashlib.sha256(data).hexdigest()
+    same_file = catalog.join(BookContent, BookContent.book_id == Book.id).where(
+        BookContent.source_hash == file_hash,
+    )
+    if book := db.scalars(same_file).first():
+        return book
+
+    title = _plain(metadata.title or path.stem)
+    authors = sorted(map(_plain, metadata.authors))
+    for book in db.scalars(catalog.where(Book.language == metadata.language)):
+        if metadata.isbn and book.isbn == metadata.isbn:
+            return book
+        if _plain(book.title) == title and sorted(map(_plain, book.authors)) == authors:
+            return book
+    return None
+
+
 def import_book(args: argparse.Namespace) -> int:
     path = Path(args.path)
     data = path.read_bytes()
     with SessionLocal() as db:
+        # Checked first: a book must not be imported if its levels can't be made
+        staff = _conversion_staff(db) if args.levels else None
+        if args.levels and staff is None:
+            return 1
         owner = None
         if args.owner:
             owner = db.scalar(select(User).where(func.lower(User.email) == args.owner.lower()))
@@ -62,15 +156,52 @@ def import_book(args: argparse.Namespace) -> int:
                 return 1
         try:
             validate_epub_upload(path.name, len(data))
-            book = create_book(db, owner, path.name, data)
-            db.commit()
+            book = None if owner else _find_in_catalog(db, path, data)
+            is_new = book is None
+            if book is None:
+                book = create_book(db, owner, path.name, data)
+                db.commit()
         except APIError as error:
             db.rollback()
             print(error.body, file=sys.stderr)
             return 1
         where = f"for {args.owner}" if owner else "to the catalog"
-        print(f"Imported {book.title!r} ({book.id}) {where}.")
+        if is_new:
+            print(f"Imported {book.title!r} ({book.id}) {where}.")
+        else:
+            print(f"Already in the catalog, not imported again: {book.title!r} ({book.id}).")
+        if staff is not None:
+            return _queue_levels(db, staff, book, book.language, args.levels)
     return 0
+
+
+def convert_book(args: argparse.Namespace) -> int:
+    """Queue graded versions of a book that is already in the catalog."""
+    with SessionLocal() as db:
+        staff = _conversion_staff(db)
+        if staff is None:
+            return 1
+        # Titles have typographic apostrophes, keyboards don't
+        title = func.replace(Book.title, "\u2019", "'")
+        books = db.scalars(
+            select(Book)
+            .where(
+                Book.user_id.is_(None),
+                title.icontains(args.title.replace("\u2019", "'"), autoescape=True),
+            )
+            .order_by(Book.title),
+        ).all()
+        # "Emma" is that book even if "Emma and Other Stories" is there too
+        books = [book for book in books if _plain(book.title) == _plain(args.title)] or books
+        if len(books) != 1:
+            print(
+                f"{len(books)} catalog books match {args.title!r}, expected one.",
+                *(f"  {book.title}" for book in books),
+                sep="\n",
+                file=sys.stderr,
+            )
+            return 1
+        return _queue_levels(db, staff, books[0], args.language or books[0].language, args.levels)
 
 
 def parse_texts(args: argparse.Namespace) -> int:
@@ -123,8 +254,35 @@ def main(argv: list[str] | None = None) -> int:
 
     command = commands.add_parser("import-book", help="Add an EPUB to the public catalog.")
     command.add_argument("path")
-    command.add_argument("--owner", help="Email of a user: their book instead of a catalog one")
+    target = command.add_mutually_exclusive_group()
+    target.add_argument("--owner", help="Email of a user: their book instead of a catalog one")
+    target.add_argument(
+        "--levels",
+        nargs="+",
+        type=str.upper,
+        choices=Level.values(),
+        help="Also create graded versions for these levels with OpenAI",
+    )
     command.set_defaults(handler=import_book)
+
+    command = commands.add_parser(
+        "convert-book",
+        help="Create graded versions of a catalog book with OpenAI, or retry failed ones.",
+    )
+    command.add_argument("title", help="The title or a part of it that only one book has")
+    command.add_argument(
+        "--levels",
+        nargs="+",
+        required=True,
+        type=str.upper,
+        choices=Level.values(),
+    )
+    command.add_argument(
+        "--language",
+        choices=Language.values(),
+        help="Translate into this language (default: the book's own)",
+    )
+    command.set_defaults(handler=convert_book)
 
     command = commands.add_parser(
         "parse-texts",

@@ -60,8 +60,14 @@ Once the containers are up:
 
 ```bash
 docker compose exec api python -m app.cli create-superuser --email you@example.com
-docker compose exec api python -m app.cli import-book /path/in/container/book.epub
+docker compose exec api python -m app.cli import-book /path/in/container/book.epub --levels A2 B1
+docker compose exec api python -m app.cli convert-book "Book title" --levels A2 B1 B2
 ```
+
+Without `--levels`, `import-book` adds only the original text. Running it again is safe: a book
+that is already in the catalog is not added twice, and only missing or failed levels are queued.
+`convert-book` does the same for a book that is already there, by its title. Both skip levels that
+are not easier than the original. Levels use OpenAI credit.
 
 ## Configuration
 
@@ -149,7 +155,7 @@ backend/
       epub_parser.py, paginator.py, level_detection.py, cover_lookup.py
     vocabulary/router.py /api/vocabulary/
     admin.py             sqladmin views
-    cli.py               create-superuser, import-book, parse-texts
+    cli.py               create-superuser, import-book, convert-book, parse-texts
   alembic/               database migrations
   tests/
 frontend/                React + Vite app

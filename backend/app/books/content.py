@@ -268,6 +268,16 @@ def _update_book_level(
     db.commit()
 
 
+def original_level(book: Book) -> str:
+    """Level of the original text; detected now if the text was not parsed yet."""
+    if book.level:
+        return book.level
+    with storage.open_file(book.original_file) as source:
+        parsed = parse_epub(source)
+    text = "\n".join(_page_text(block.html) for block in parsed.blocks)
+    return detect_level(text, book.language)
+
+
 def _page_text(markup: str) -> str:
     if not markup.strip():
         return ""
