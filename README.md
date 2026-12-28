@@ -147,11 +147,16 @@ backend/
     users/router.py      /api/users/me/
     books/
       router.py          /api/books/, /api/graded-versions/
+      catalog.py         public catalog: duplicates, titles, levels to make
+      library.py         library sections and filters
+      reading_state.py   favorite, finished, reading progress
       content_router.py  reader content (pages, blocks, ETag)
       services.py        upload, conversion limits, deletion with files
       content.py         EPUB -> blocks and pages
+      book_level.py      CEFR level of the original text
       conversion/        text adaptation with OpenAI
       tasks.py           Celery tasks
+      epub/              the parts of the EPUB parser
       epub_parser.py, paginator.py, level_detection.py, cover_lookup.py
     vocabulary/router.py /api/vocabulary/
     admin.py             sqladmin views

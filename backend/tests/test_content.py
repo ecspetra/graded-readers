@@ -17,6 +17,7 @@ from app.models import GradedVersion
 
 from .conftest import create
 from .conftest import make_book
+from .epub_factory import PNG_BYTES
 from .epub_factory import make_epub
 from .epub_factory import make_simple_epub
 from .epub_factory import xhtml
@@ -108,6 +109,38 @@ class TestParseContent:
         assert 'alt="Cover"' in image.clean_html
         name = image.clean_html.split('src="/media/')[1].split('"')[0]
         assert storage.exists(name)
+
+    def test_reparsing_replaces_the_stored_images(self, db):
+        content = parse_content(db, book_content(db))
+        directory = f"books/{content.book_id}/content/{content.id}/images"
+        assert storage.list_files(directory) == ["0-cover.png"]
+
+        parse_content(db, content, force=True)
+
+        assert storage.list_files(directory) == ["0-cover.png"]
+
+    def test_repeated_image_is_stored_once_and_its_alt_is_escaped(self, db):
+        image = '<img src="a.png" alt="&quot;A&quot; &lt;b&gt;"/>'
+        epub = make_epub(
+            [("a.xhtml", xhtml(f"<p>Text.</p>{image}{image}"))],
+            images={"a.png": PNG_BYTES},
+        )
+
+        content = parse_content(db, book_content(db, epub))
+
+        first, second = blocks(db, content)[1:]
+        assert first.clean_html == second.clean_html
+        assert first.clean_html.endswith('0-a.png" alt="&quot;A&quot; &lt;b&gt;">')
+        assert first.text_length == 0
+
+    def test_missing_file_marks_failed(self, db):
+        content = book_content(db)
+        storage.delete(content.source_file)
+
+        parse_content(db, content)
+
+        assert content.status == ConversionStatus.FAILED
+        assert content.error == "No EPUB file is attached."
 
     def test_is_idempotent_and_skips_unchanged_file(self, db):
         content = book_content(db)

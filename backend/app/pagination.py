@@ -12,6 +12,8 @@ from sqlalchemy.orm import Session
 
 from .errors import not_found
 
+EMPTY_PAGE: dict[str, Any] = {"count": 0, "next": None, "previous": None, "results": []}
+
 
 def _page_number(request: Request) -> int:
     raw = request.query_params.get("page", "1")

@@ -245,3 +245,201 @@ def test_password_similarity_like_django():
     # A name inside a longer password is fine; the password being the name is not
     assert similar not in password_errors("smoke-Test-pass-91", ["a@example.com", "Smoke", "Test"])
     assert similar in password_errors("annalee1", ["annalee@example.com"])
+
+
+def error(message: str, code: str, param: str | None = None) -> dict:
+    return {"message": message, "code": code, **({"param": param} if param else {})}
+
+
+class TestErrorResponses:
+    @pytest.mark.parametrize("path", ["auth/login", "auth/signup"])
+    def test_already_signed_in(self, client, path):
+        response = client.post(f"{AUTH}/{path}", json={})
+
+        assert response.status_code == 409
+        assert response.json() == {
+            "status": 409,
+            "errors": [error("You are already signed in.", "conflict")],
+        }
+
+    def test_signup_closed(self, guest, monkeypatch):
+        monkeypatch.setattr(settings, "allow_registration", False)
+
+        response = guest.post(f"{AUTH}/auth/signup", json={})
+
+        assert response.status_code == 403
+        assert response.json() == {
+            "status": 403,
+            "errors": [error("Sign up is closed.", "signup_closed")],
+        }
+
+    @pytest.mark.parametrize(
+        ("path", "missing"),
+        [
+            ("auth/login", ["email", "password"]),
+            ("auth/signup", ["email", "password"]),
+            ("auth/email/verify", ["key"]),
+            ("auth/password/request", ["email"]),
+            ("auth/password/reset", ["key", "password"]),
+        ],
+    )
+    def test_missing_fields(self, guest, path, missing):
+        response = guest.post(f"{AUTH}/{path}", json={})
+
+        assert response.status_code == 400
+        assert response.json() == {
+            "status": 400,
+            "errors": [error("This field is required.", "invalid", field) for field in missing],
+        }
+
+    def test_invalid_fields(self, guest):
+        response = guest.post(f"{AUTH}/auth/login", json={"email": "nope", "password": 1})
+
+        assert response.json()["errors"] == [
+            error("Enter a valid email address.", "invalid", "email"),
+            error("Input should be a valid string", "invalid", "password"),
+        ]
+
+    @pytest.mark.parametrize(
+        ("path", "body", "expected"),
+        [
+            (
+                "auth/login",
+                {"email": "a@example.com", "password": "x"},
+                error(
+                    "The email address and/or password you specified are not correct.",
+                    "email_password_mismatch",
+                    "password",
+                ),
+            ),
+            (
+                "auth/email/verify",
+                {"key": "nope"},
+                error("Invalid or expired key.", "invalid", "key"),
+            ),
+            (
+                "auth/password/reset",
+                {"key": "nope", "password": PASSWORD},
+                error("The password reset token was invalid.", "invalid_password_reset", "key"),
+            ),
+        ],
+    )
+    def test_messages_and_codes(self, guest, path, body, expected):
+        response = guest.post(f"{AUTH}/{path}", json=body)
+
+        assert response.status_code == 400
+        assert response.json()["errors"] == [expected]
+
+    def test_email_taken(self, guest, user):
+        response = guest.post(
+            f"{AUTH}/auth/signup",
+            json={"email": user.email, "password": PASSWORD},
+        )
+
+        assert response.json()["errors"] == [
+            error("A user is already registered with this email address.", "email_taken", "email"),
+        ]
+
+    def test_every_problem_of_a_weak_password_is_reported(self, guest, user):
+        signup = {"email": "a@example.com", "password": "123"}
+        reset = {"key": make_password_reset_key(user), "password": "123"}
+
+        for path, body in (("auth/signup", signup), ("auth/password/reset", reset)):
+            response = guest.post(f"{AUTH}/{path}", json=body)
+            assert response.json()["errors"] == [
+                error(
+                    "This password is too short. It must contain at least 8 characters.",
+                    "invalid",
+                    "password",
+                ),
+                error("This password is entirely numeric.", "invalid", "password"),
+            ]
+
+
+class TestAccountRules:
+    def test_unverified_login_sends_the_email_again(self, guest, emailing):
+        user = make_user(email_verified=False)
+
+        response = guest.post(
+            f"{AUTH}/auth/login",
+            json={"email": user.email, "password": PASSWORD},
+        )
+
+        assert response.status_code == 401
+        assert response.json()["data"]["flows"] == [
+            {"id": "login"},
+            {"id": "signup"},
+            {"id": "verify_email", "is_pending": True},
+        ]
+        assert [email["to"] for email in emailing] == [user.email]
+        cookie = response.headers["set-cookie"]
+        assert cookie.startswith("pending_login=")
+        assert "HttpOnly" in cookie and "SameSite=lax" in cookie
+
+    def test_inactive_user_cannot_login_or_reset(self, guest, emailing):
+        user = make_user(is_active=False)
+
+        login = guest.post(
+            f"{AUTH}/auth/login",
+            json={"email": user.email, "password": PASSWORD},
+        )
+        guest.post(f"{AUTH}/auth/password/request", json={"email": user.email})
+
+        assert login.json()["errors"][0]["code"] == "email_password_mismatch"
+        assert "do not have any record" in emailing[0]["body"]
+
+    def test_login_sets_a_private_cookie_and_forgets_the_pending_login(self, guest, user):
+        response = guest.post(
+            f"{AUTH}/auth/login",
+            json={"email": user.email, "password": PASSWORD},
+        )
+
+        session, pending = [
+            cookie
+            for cookie in response.headers.get_list("set-cookie")
+            if not cookie.startswith(settings.csrf_cookie_name)
+        ]
+        assert session.startswith(f"{settings.session_cookie_name}=")
+        assert "HttpOnly" in session and f"Max-Age={settings.session_max_age_seconds}" in session
+        assert pending.startswith('pending_login=""')
+
+    def test_guest_cannot_change_password(self, guest):
+        response = guest.post(f"{AUTH}/account/password/change", json={})
+
+        assert response.status_code == 401
+        assert response.json()["meta"] == {"is_authenticated": False}
+
+    def test_change_password_errors(self, client):
+        def change(**body: str) -> list[dict]:
+            response = client.post(f"{AUTH}/account/password/change", json=body)
+            assert response.status_code == 400
+            return response.json()["errors"]
+
+        assert change(new_password="brand-New-pass-7") == [
+            error(
+                "Please type your current password.", "enter_current_password", "current_password"
+            ),
+        ]
+        assert change(current_password=PASSWORD, new_password="password") == [
+            error("This password is too common.", "invalid", "new_password"),
+        ]
+
+    def test_password_change_signs_out_other_browsers(self, client, user):
+        other_browser = ApiClient(user)
+
+        client.post(
+            f"{AUTH}/account/password/change",
+            json={"current_password": PASSWORD, "new_password": "brand-New-pass-7"},
+        )
+
+        assert other_browser.get("/api/users/me/").status_code == 403
+
+    def test_reset_confirms_the_email(self, guest):
+        user = make_user(email_verified=False)
+
+        guest.post(
+            f"{AUTH}/auth/password/reset",
+            json={"key": make_password_reset_key(user), "password": "brand-New-pass-7"},
+        )
+
+        assert reload(User, user.id).email_verified
