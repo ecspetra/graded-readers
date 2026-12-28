@@ -2,6 +2,7 @@ import datetime
 import io
 from unittest import mock
 
+import pytest
 from sqlalchemy import func
 from sqlalchemy import select
 
@@ -114,6 +115,35 @@ class TestVisibility:
 
         assert len(response.json()["results"]) == 5
         assert len(statements) <= 6
+
+    @pytest.mark.parametrize("section", ["my_books", "favorites", "finished", "unknown"])
+    def test_sections_a_guest_cannot_have_are_empty_pages(self, guest, section):
+        make_book()
+
+        response = guest.get(URL, params={"list": section, "page": 5})
+
+        assert response.json() == {"count": 0, "next": None, "previous": None, "results": []}
+
+    def test_sections_are_ordered_from_the_latest(self, client):
+        first, second = make_book(title="First"), make_book(title="Second")
+        for book in (second, first):
+            url = f"{URL}{book.id}/reading-state/"
+            client.patch(url, json={"progress": 0.1, "is_favorite": True})
+
+        def titles(section: str) -> list[str]:
+            books = client.get(URL, params={"list": section}).json()["results"]
+            return [book["title"] for book in books]
+
+        assert titles("public_library") == ["Second", "First"]
+        assert titles("currently_reading") == ["First", "Second"]
+        assert titles("favorites") == ["First", "Second"]
+
+    def test_empty_page_loads_nothing_about_books(self, client, count_queries):
+        with count_queries() as statements:
+            client.get(URL, params={"list": "favorites"})
+
+        assert not [s for s in statements if "graded_versions.level" in s]
+        assert len(statements) <= 3
 
     def test_pagination(self, client):
         for number in range(3):
@@ -504,6 +534,43 @@ class TestReadingLists:
 
         assert response.status_code == 400
         assert "progress" in response.json()
+
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [("true", True), ("True", True), ("1", True), (1, True), ("0", False), (0, False)],
+    )
+    def test_booleans_may_be_sent_as_text_or_numbers(self, client, value, expected):
+        response = client.patch(self.state_url(make_book()), json={"is_favorite": value})
+
+        assert response.json()["is_favorite"] is expected
+
+    def test_all_invalid_fields_are_reported_together(self, client):
+        response = client.patch(
+            self.state_url(make_book()),
+            json={"is_favorite": "yes", "is_finished": [], "progress": None, "source": "x"},
+        )
+
+        assert response.status_code == 400
+        assert response.json() == {
+            "is_favorite": ["Must be a valid boolean."],
+            "is_finished": ["Must be a valid boolean."],
+            "progress": ["A valid number is required."],
+        }
+
+    @pytest.mark.parametrize(
+        ("body", "errors"),
+        [
+            ({"progress": -1}, {"progress": ["Ensure this value is greater than or equal to 0."]}),
+            ({"progress": 1.5}, {"progress": ["Ensure this value is less than or equal to 1."]}),
+            ({"source": "original"}, {"progress": ["Required with source."]}),
+            ({"source": "x"}, {"source": ["Unknown text of this book."]}),
+        ],
+    )
+    def test_invalid_progress_and_source(self, client, body, errors):
+        response = client.patch(self.state_url(make_book()), json=body)
+
+        assert response.status_code == 400
+        assert response.json() == errors
 
     def test_cannot_touch_foreign_private_book(self, client):
         foreign = make_book(make_user())

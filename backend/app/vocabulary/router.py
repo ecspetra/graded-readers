@@ -29,6 +29,7 @@ from app.errors import not_found
 from app.errors import validation_error
 from app.models import Book
 from app.models import VocabularyItem
+from app.pagination import EMPTY_PAGE
 from app.pagination import paginate
 
 router = APIRouter(prefix="/api/vocabulary", tags=["vocabulary"])
@@ -65,7 +66,7 @@ def list_words(request: Request, db: DB, user: CurrentUser) -> dict[str, Any]:
         try:
             query = query.where(VocabularyItem.book_id == uuid.UUID(book))
         except ValueError:
-            return {"count": 0, "next": None, "previous": None, "results": []}
+            return EMPTY_PAGE
     items, page = paginate(db, request, query, default_size=VOCABULARY_PAGE_SIZE)
     return {**page, "results": [_item(item) for item in items]}
 

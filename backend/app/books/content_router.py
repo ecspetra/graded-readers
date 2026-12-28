@@ -29,8 +29,8 @@ from app.models import BookTextPage
 
 from . import serializers
 from .enums import ConversionStatus
-from .router import get_visible_book
-from .router import get_visible_version
+from .queries import get_visible_book
+from .queries import get_visible_version
 
 router = APIRouter(tags=["reader"])
 

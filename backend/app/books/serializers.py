@@ -16,8 +16,6 @@ from app.models import User
 from .enums import ConversionStatus
 
 WORDS_PER_MINUTE = 200
-# Key of the book's own (not graded) text in ReadingState.source_progress
-ORIGINAL_SOURCE = "original"
 
 
 def graded_version(version: GradedVersion) -> dict[str, Any]:
