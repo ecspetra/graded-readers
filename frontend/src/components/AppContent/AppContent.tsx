@@ -1,8 +1,9 @@
 import { TooltipProvider } from '@radix-ui/react-tooltip'
 import { lazy, Suspense, useEffect } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
 import { useAuth } from '../../hooks/useAuth'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import Library from '../../pages/Library'
 import NotFound from '../../pages/NotFound'
 import { useReaderStore } from '../../store/useReaderStore'
@@ -20,10 +21,13 @@ import SidebarMenu from '../SidebarMenu/SidebarMenu'
 import { useSyncLegacyVocabulary } from '../Vocabulary/hooks/useSyncLegacyVocabulary'
 import LayoutProvider from './LayoutProvider'
 
+const About = lazy(() => import('../../pages/About'))
 const AddBook = lazy(() => import('../../pages/AddBook'))
 const Auth = lazy(() => import('../../pages/Auth'))
 const BookPage = lazy(() => import('../../pages/BookPage'))
 const Conversions = lazy(() => import('../../pages/Conversions'))
+const Home = lazy(() => import('../../pages/Home'))
+const LevelBooks = lazy(() => import('../../pages/LevelBooks'))
 const Profile = lazy(() => import('../../pages/Profile'))
 const ReaderPage = lazy(() => import('../../pages/ReaderPage'))
 const ResetPassword = lazy(() => import('../../pages/ResetPassword'))
@@ -33,7 +37,8 @@ const Vocabulary = lazy(() => import('../../pages/Vocabulary'))
 
 const AppRoutes = () => (
 	<Routes>
-		<Route path={ROUTES.HOME} element={<Navigate to={ROUTES.LIBRARY} replace />} />
+		<Route path={ROUTES.HOME} element={<Home />} />
+		<Route path={ROUTES.ABOUT} element={<About />} />
 		<Route path={ROUTES.LIBRARY} element={<Library />} />
 		<Route path={ROUTES.AUTH} element={<Auth />} />
 		<Route path={ROUTES.SIGNUP} element={<Auth />} />
@@ -43,6 +48,7 @@ const AppRoutes = () => (
 		<Route path={ROUTES.VERIFY_EMAIL_CALLBACK} element={<VerifyEmailCallback />} />
 		<Route path={ROUTES.ADD_BOOK} element={<AddBook />} />
 		<Route path={ROUTES.BOOK_PAGE} element={<BookPage />} />
+		<Route path={ROUTES.LEVEL_BOOKS} element={<LevelBooks />} />
 		<Route element={<ProtectedVerifiedRoute />}>
 			<Route path={ROUTES.VOCABULARY} element={<Vocabulary />} />
 			<Route path={ROUTES.PROFILE} element={<Profile />} />
@@ -70,6 +76,7 @@ const useSyncReaderUser = () => {
 
 const AppContent = () => {
 	useSyncReaderUser()
+	useDocumentTitle()
 
 	return (
 		<LayoutProvider>

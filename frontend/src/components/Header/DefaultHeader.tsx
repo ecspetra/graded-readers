@@ -16,7 +16,15 @@ import MobileMenuButton from './MobileMenuButton'
 import { useHeaderStyle } from './useHeaderStyle'
 import { useUserMenuItems } from './useUserMenuItems'
 
-const FIXED_HEADER_ROUTES = [ROUTES.LIBRARY, ROUTES.VOCABULARY, ROUTES.PROFILE, ROUTES.BOOK_PAGE]
+const FIXED_HEADER_ROUTES = [
+	ROUTES.HOME,
+	ROUTES.ABOUT,
+	ROUTES.LIBRARY,
+	ROUTES.LEVEL_BOOKS,
+	ROUTES.VOCABULARY,
+	ROUTES.PROFILE,
+	ROUTES.BOOK_PAGE,
+]
 
 const DefaultHeader = () => {
 	const { isLoading, user, conversionsLeft } = useAuth()

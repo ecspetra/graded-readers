@@ -4,6 +4,7 @@ import { useExpandableList } from '../../../hooks/useExpandableList'
 import { cn } from '../../../lib/cn'
 import type { BOOKS_LIST_LAYOUTS, BOOKS_LIST_TYPES } from '../../../types/book'
 import { useBooksListFilters } from '../../Books/hooks/useBooksListFilters'
+import type { BooksListFiltersState } from '../../Books/model/types'
 import { BooksListContext, type BooksListContextValue } from './context'
 
 interface BooksListRootProps {
@@ -12,6 +13,9 @@ interface BooksListRootProps {
 	layout?: BOOKS_LIST_LAYOUTS
 	booksToRenderCount?: number
 	linkListParam?: string | null
+	initialFilters?: Partial<BooksListFiltersState>
+	startPage?: number
+	getPagePath?: (page: number) => string
 	className?: string
 }
 
@@ -21,11 +25,16 @@ const BooksListRoot = ({
 	layout = 'largeGrid',
 	booksToRenderCount,
 	linkListParam = null,
+	initialFilters,
+	startPage = 1,
+	getPagePath,
 	className,
 }: BooksListRootProps) => {
-	const { filters, setFilters, isFiltered } = useBooksListFilters()
-	const { books, total, isLoading, isError, hasNextPage, loadMore } = useBooksQuery({
+	const { filters, setFilters, isFiltered } = useBooksListFilters(initialFilters)
+	const firstPage = isFiltered ? 1 : startPage
+	const { books, total, isLoading, isError, hasNextPage, nextPage, loadMore } = useBooksQuery({
 		listType,
+		startPage: firstPage,
 		...filters,
 	})
 	const {
@@ -49,6 +58,8 @@ const BooksListRoot = ({
 		canExpand,
 		expand,
 		hasNextPage,
+		previousPagePath: getPagePath && firstPage > 1 ? getPagePath(firstPage - 1) : null,
+		nextPagePath: getPagePath && !isFiltered ? getPagePath(nextPage) : null,
 		loadMore,
 		filters,
 		setFilters,
