@@ -2,6 +2,7 @@
 
 GET    /api/books/?list=&search=&language=&level=&tag=&page=&page_size=
 GET    /api/books/{id}/
+GET    /api/catalog/levels/              languages and levels the catalog has books for
 POST   /api/books/                       multipart {original_file}
 DELETE /api/books/{id}/                  owner (catalog books: staff)
 POST   /api/books/{id}/graded-versions/  {language, level}
@@ -43,6 +44,7 @@ from app.pagination import paginate
 
 from . import reading_state
 from . import serializers
+from .catalog import catalog_levels
 from .enums import Language
 from .enums import Level
 from .library import library_query
@@ -96,6 +98,13 @@ def upload_book(
 @router.get("/api/books/{book_id}/")
 def get_book(book_id: str, db: DB, user: OptionalUser) -> dict[str, Any]:
     return _book_detail(db, user, get_visible_book(db, user, book_id))
+
+
+@router.get("/api/catalog/levels/")
+def list_catalog_levels(db: DB) -> list[dict[str, str]]:
+    return [
+        {"language": language.value, "level": level.value} for language, level in catalog_levels(db)
+    ]
 
 
 @router.delete("/api/books/{book_id}/", status_code=204)

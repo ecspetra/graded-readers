@@ -1,0 +1,18 @@
+{% macro book_list(books) %}
+<ul>
+{% for book in books %}
+<li><a href="{{ urls.book(book) }}">{{ book.title }}</a>{% if book.authors %} by {{ book.authors | join(", ") }}{% endif %}</li>
+{% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro level_list(levels) %}
+{% if levels %}
+<h2>Browse by level</h2>
+<ul>
+{% for language, level in levels %}
+<li><a href="{{ urls.level(language, level) }}">{{ language.label }} {{ level }}</a></li>
+{% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}

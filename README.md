@@ -79,7 +79,7 @@ See [`.env.example`](.env.example) for the full list and
 |---|---|---|
 | `SECRET_KEY` | Signs sessions and email links. Use a long random value in production: with `COOKIE_SECURE=true` the app refuses to start with a placeholder or a key shorter than 32 characters | `change-me-in-production` |
 | `COOKIE_SECURE` | Set to `true` when the site is served over HTTPS | `false` |
-| `FRONTEND_URL` | Public site address used in email links | `http://localhost:8080` |
+| `FRONTEND_URL` | Public site address used in email links, canonical URLs and the sitemap | `http://localhost:8080` |
 | `OPENAI_API_KEY` | OpenAI API key for graded versions | |
 | `OPENAI_MODEL` | Model used for text adaptation | `gpt-5-nano` |
 | `GOOGLE_BOOKS_API_KEY` | Optional, improves cover lookup | |
@@ -132,6 +132,10 @@ Services defined in `docker-compose.yml`:
 - **frontend**: production React build served by nginx.
 - **postgres**, **redis**, **mailpit**: supporting services.
 
+nginx sends the public pages (`/`, `/about`, `/books...`) to the API, which adds their metadata and
+content to the built `index.html`, so crawlers don't need JavaScript. React then takes over. The
+Vite dev server skips this step.
+
 Uploaded files are stored in the `media` volume, shared by `api` and `worker`.
 
 ### Project structure
@@ -159,6 +163,7 @@ backend/
       epub/              the parts of the EPUB parser
       epub_parser.py, paginator.py, level_detection.py, cover_lookup.py
     vocabulary/router.py /api/vocabulary/
+    seo/                 HTML of public pages for crawlers, robots.txt, sitemap.xml, llms.txt
     admin.py             sqladmin views
     cli.py               create-superuser, import-book, convert-book, parse-texts
   alembic/               database migrations

@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>{{ book.title }}</h1>
+{% if book.authors %}
+<p>by {{ book.authors | join(", ") }}</p>
+{% endif %}
+{% if book.cover %}
+<img src="{{ media_url(book.cover) }}" alt="Cover of {{ book.title }}" width="200" />
+{% endif %}
+<h2>About this book</h2>
+<p style="white-space: pre-line">{{ book.description or "No description yet" }}</p>
+<ul>
+<li>Language: {{ language_names.get(book.language, book.language) }}</li>
+{% if book.level %}
+<li>Level of the original: {{ level_names[book.level] }}</li>
+{% endif %}
+{% if book.tags %}
+<li>Genres: {% for tag in book.tags %}{{ tag_names.get(tag, tag) }}{% if not loop.last %}, {% endif %}{% endfor %}</li>
+{% endif %}
+</ul>
+{% if versions %}
+<h2>Graded versions</h2>
+<ul>
+{% for version in versions %}
+<li>{{ language_names[version.language] }}, {{ level_names[version.level] }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "layout.html" %}
+{% from "lists.html" import book_list with context %}
+{% block content %}
+<h1>{{ heading }}</h1>
+{{ book_list(books) }}
+{% endblock %}

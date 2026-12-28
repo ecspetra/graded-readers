@@ -1,0 +1,17 @@
+# {{ site_name }}
+
+> Books in a foreign language with the text adapted to the reader's CEFR level, from A1 to C2. Readers can browse a public library or upload an EPUB and have it rewritten for their level.
+
+## Pages
+
+- [About]({{ urls.absolute(urls.ABOUT) }}): what the site is for, how it works and its limitations
+- [Public Library]({{ urls.absolute(urls.LIBRARY) }}): every book of the catalog
+- [Sitemap]({{ urls.absolute(urls.SITEMAP) }}): addresses of all public pages
+{% if levels %}
+
+## Books by language and level
+
+{% for language, level in levels %}
+- [{{ language.label }} {{ level }}]({{ urls.absolute(urls.level(language, level)) }})
+{% endfor %}
+{% endif %}
