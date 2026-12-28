@@ -32,9 +32,9 @@ const BookCardInConversionProcess = ({ book, isShowLevelBadge = false }: BookCar
 			</BookCardParts.Cover>
 			<BookCardParts.Body>
 				<span className="mb-8">
-					<BookCardParts.Tags />
 					<BookCardParts.Title />
 					<BookCardParts.Authors />
+					<BookCardParts.Tags />
 				</span>
 				<BookCardParts.Progress
 					percent={displayedProgress}

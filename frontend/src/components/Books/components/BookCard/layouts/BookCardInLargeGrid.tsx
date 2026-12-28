@@ -68,9 +68,9 @@ const BookCardInLargeGrid = ({
 				</div>
 			</BookCardParts.Cover>
 			<BookCardParts.Body>
-				<BookCardParts.Tags />
 				<BookCardParts.Title />
 				<BookCardParts.Authors />
+				<BookCardParts.Tags />
 				{children}
 			</BookCardParts.Body>
 		</BookCardParts.Root>
