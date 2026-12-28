@@ -103,7 +103,7 @@ class TestLevelOnParse:
         db.commit()
         db.expire_all()
 
-        with mock.patch("app.books.content.detect_level") as detect:
+        with mock.patch("app.books.book_level.detect_level") as detect:
             parse_content(db, content, force=True)
 
         detect.assert_not_called()
@@ -120,7 +120,7 @@ class TestLevelOnParse:
         assert reload(Book, book.id).level in {Level.A1, Level.A2}
 
     def test_detection_error_does_not_fail_parsing(self, db):
-        with mock.patch("app.books.content.detect_level", side_effect=RuntimeError):
+        with mock.patch("app.books.book_level.detect_level", side_effect=RuntimeError):
             book, content = self.parse(db, make_simple_epub())
 
         assert content.status == "done"

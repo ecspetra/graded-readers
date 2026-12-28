@@ -22,8 +22,8 @@ from sqlalchemy.orm import Session
 
 from .auth.security import hash_password
 from .auth.security import password_errors
+from .books.book_level import original_level
 from .books.content import get_or_create_content
-from .books.content import original_level
 from .books.content import parse_content
 from .books.content import schedule_content_parsing
 from .books.enums import ConversionStatus
