@@ -152,6 +152,7 @@ backend/
       content.py         EPUB -> blocks and pages
       conversion/        text adaptation with OpenAI
       tasks.py           Celery tasks
+      epub/              the parts of the EPUB parser
       epub_parser.py, paginator.py, level_detection.py, cover_lookup.py
     vocabulary/router.py /api/vocabulary/
     admin.py             sqladmin views

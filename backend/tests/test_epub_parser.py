@@ -1,15 +1,15 @@
 # ruff: noqa: E501 - expected values and EPUB markup fixtures
 import io
+import zipfile
 
 import pytest
 
-from app.books.epub_parser import DIVIDER
-from app.books.epub_parser import HEADING
-from app.books.epub_parser import IMAGE
-from app.books.epub_parser import MAX_BLOCK_LENGTH
-from app.books.epub_parser import PARAGRAPH
+from app.books.enums import BlockType
+from app.books.epub.markup import MAX_BLOCK_LENGTH
 from app.books.epub_parser import EpubParseError
 from app.books.epub_parser import parse_epub
+from app.books.epub_parser import read_epub_metadata
+from app.books.epub_parser import spine_documents
 
 from .epub_factory import PNG_BYTES
 from .epub_factory import make_epub
@@ -19,6 +19,29 @@ from .epub_factory import xhtml
 
 def parse(data: bytes):
     return parse_epub(io.BytesIO(data))
+
+
+def make_archive(files: dict[str, str | bytes]) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for name, content in files.items():
+            archive.writestr(name, content)
+    return buffer.getvalue()
+
+
+def package(manifest: str, spine: str = "", metadata: str = "") -> str:
+    return (
+        '<package xmlns="http://www.idpf.org/2007/opf">'
+        f"<metadata>{metadata}</metadata><manifest>{manifest}</manifest><spine>{spine}</spine>"
+        "</package>"
+    )
+
+
+def document_item(item_id: str, href: str, properties: str = "") -> str:
+    return (
+        f'<item id="{item_id}" href="{href}" media-type="application/xhtml+xml" '
+        f'properties="{properties}"/>'
+    )
 
 
 def texts(book) -> list[str]:
@@ -34,12 +57,12 @@ class TestStructures:
         book = parse(make_simple_epub())
 
         assert [block.type for block in book.blocks] == [
-            IMAGE,
-            HEADING,
-            PARAGRAPH,
-            PARAGRAPH,
-            HEADING,
-            PARAGRAPH,
+            BlockType.IMAGE,
+            BlockType.HEADING,
+            BlockType.PARAGRAPH,
+            BlockType.PARAGRAPH,
+            BlockType.HEADING,
+            BlockType.PARAGRAPH,
         ]
         assert toc(book) == [("Chapter One", 1, 1), ("Chapter Two", 1, 4)]
         assert list(book.images) == ["OEBPS/images/cover.png"]
@@ -160,7 +183,11 @@ class TestNormalisation:
         body = "<hr/><p> </p><p>&#160;</p><p>Text.</p><hr/><hr/><p>More.</p><hr/>"
         book = parse(make_epub([("a.xhtml", xhtml(body)), ("empty.xhtml", xhtml(""))]))
 
-        assert [block.type for block in book.blocks] == [PARAGRAPH, DIVIDER, PARAGRAPH]
+        assert [block.type for block in book.blocks] == [
+            BlockType.PARAGRAPH,
+            BlockType.DIVIDER,
+            BlockType.PARAGRAPH,
+        ]
 
     def test_html_entities_are_kept(self):
         book = parse(make_epub([("a.xhtml", xhtml("<p>Wait &mdash; what&#8230;</p>"))]))
@@ -209,7 +236,7 @@ class TestPrintLeftovers:
             ),
         )
 
-        assert [b.type for b in book.blocks].count(HEADING) == 3
+        assert [b.type for b in book.blocks].count(BlockType.HEADING) == 3
 
     def test_repeated_heading_inside_the_text_is_kept(self):
         body = "<p>Intro.</p><h3>Notes</h3><p>Note.</p>"
@@ -267,7 +294,7 @@ class TestSanitising:
             ),
         )
 
-        assert [block.type for block in book.blocks] == [PARAGRAPH, IMAGE]
+        assert [block.type for block in book.blocks] == [BlockType.PARAGRAPH, BlockType.IMAGE]
         assert list(book.images) == ["OEBPS/pic.png"]
 
     def test_svg_cover_wrapper_uses_inner_raster_image(self):
@@ -282,13 +309,13 @@ class TestSanitising:
             ),
         )
 
-        assert [block.type for block in book.blocks] == [IMAGE, PARAGRAPH]
+        assert [block.type for block in book.blocks] == [BlockType.IMAGE, BlockType.PARAGRAPH]
 
     def test_missing_image_file_is_ignored(self):
         body = '<p>Text.</p><img src="nowhere.png"/>'
         book = parse(make_epub([("a.xhtml", xhtml(body))]))
 
-        assert [block.type for block in book.blocks] == [PARAGRAPH]
+        assert [block.type for block in book.blocks] == [BlockType.PARAGRAPH]
 
 
 class TestErrors:
@@ -301,10 +328,211 @@ class TestErrors:
             parse(make_epub([("a.xhtml", xhtml("<p>   </p>"))]))
 
     def test_no_package_document(self):
-        import zipfile
-
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w") as archive:
             archive.writestr("mimetype", "application/epub+zip")
         with pytest.raises(EpubParseError, match="package document"):
             parse(buffer.getvalue())
+
+    @pytest.mark.parametrize("read", [parse_epub, read_epub_metadata])
+    def test_unreadable_package_document(self, read):
+        with pytest.raises(EpubParseError, match="package document could not be read"):
+            read(io.BytesIO(make_archive({"content.opf": ""})))
+
+
+class TestPackage:
+    def test_files_are_found_despite_different_case_and_percent_encoding(self):
+        data = make_archive(
+            {
+                "content.opf": package(
+                    document_item("a", "Text/One%20A.xhtml") + document_item("b", "two.XHTML"),
+                    '<itemref idref="a"/><itemref idref="b"/>',
+                ),
+                "text/one a.xhtml": xhtml("<p>One.</p>"),
+                "two.xhtml": xhtml("<p>Two.</p>"),
+            },
+        )
+
+        assert texts(parse(data)) == ["<p>One.</p>", "<p>Two.</p>"]
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            assert spine_documents(archive) == ["text/one a.xhtml", "two.xhtml"]
+
+    def test_missing_spine_documents_are_skipped(self):
+        data = make_archive(
+            {
+                "content.opf": package(
+                    document_item("gone", "gone.xhtml") + document_item("a", "a.xhtml"),
+                    '<itemref idref="gone"/><itemref idref="unknown"/><itemref idref="a"/>',
+                ),
+                "a.xhtml": xhtml("<p>Text.</p>"),
+            },
+        )
+
+        assert texts(parse(data)) == ["<p>Text.</p>"]
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            assert spine_documents(archive) == ["a.xhtml"]
+
+    def test_empty_spine_falls_back_to_manifest_documents(self):
+        data = make_archive(
+            {
+                "content.opf": package(
+                    document_item("b", "b.xhtml")
+                    + document_item("nav", "nav.xhtml", "nav")
+                    + document_item("a", "a.xhtml"),
+                ),
+                "a.xhtml": xhtml("<p>A.</p>"),
+                "b.xhtml": xhtml("<p>B.</p>"),
+                "nav.xhtml": xhtml("<p>Contents.</p>"),
+            },
+        )
+
+        assert texts(parse(data)) == ["<p>B.</p>", "<p>A.</p>"]
+
+    def test_repeated_spine_document_is_read_once(self):
+        data = make_archive(
+            {
+                "content.opf": package(
+                    document_item("a", "a.xhtml"),
+                    '<itemref idref="a"/><itemref idref="a" linear="no"/>',
+                ),
+                "a.xhtml": xhtml("<p>A.</p>"),
+            },
+        )
+
+        assert texts(parse(data)) == ["<p>A.</p>"]
+
+
+class TestToc:
+    def test_nav_without_usable_links_falls_back_to_ncx(self):
+        nav = xhtml('<nav epub:type="toc"><a href="gone.xhtml">Gone</a></nav>')
+        ncx = (
+            "<ncx><navMap><navPoint><navLabel><text>From  NCX</text></navLabel>"
+            '<content src="a.xhtml"/></navPoint></navMap></ncx>'
+        )
+        document = ("a.xhtml", xhtml("<h1>Heading</h1><p>Text.</p>"))
+
+        assert toc(parse(make_epub([document], nav=nav, ncx=ncx))) == [("From NCX", 1, 0)]
+
+    @pytest.mark.parametrize("contents", [{"nav": xhtml("<p>No nav</p>")}, {"ncx": ""}])
+    def test_unusable_toc_documents_fall_back_to_headings(self, contents):
+        document = ("a.xhtml", xhtml("<p>Text.</p><h3>Heading</h3>"))
+
+        assert toc(parse(make_epub([document], **contents))) == [("Heading", 3, 1)]
+
+    def test_toc_documents_missing_from_the_archive_fall_back_to_headings(self):
+        ncx = '<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>'
+        data = make_archive(
+            {
+                "content.opf": package(
+                    document_item("nav", "nav.xhtml", "nav") + document_item("a", "a.xhtml") + ncx,
+                    '<itemref idref="a"/>',
+                ),
+                "a.xhtml": xhtml("<h2>Heading</h2><p>Text.</p>"),
+            },
+        )
+
+        assert toc(parse(data)) == [("Heading", 2, 0)]
+
+    def test_toc_nav_is_preferred_and_duplicates_are_dropped(self):
+        nav = xhtml(
+            '<nav epub:type="landmarks"><a href="a.xhtml">Start</a></nav>'
+            '<nav epub:type="toc"><a href="a.xhtml">One</a><a href="a.xhtml">One</a>'
+            '<a href="a.xhtml#unknown">Two</a></nav>',
+        )
+        book = parse(make_epub([("a.xhtml", xhtml("<p>Text.</p>"))], nav=nav))
+
+        assert toc(book) == [("One", 1, 0), ("Two", 1, 0)]
+
+
+class TestBlockDetails:
+    def test_sentence_longer_than_a_block_is_split_between_words(self):
+        body = f"<blockquote>Short. {'word ' * 500}<b>end &lt;</b>.</blockquote>"
+        book = parse(make_epub([("a.xhtml", xhtml(body))]))
+
+        assert [block.text_length for block in book.blocks] == [6, 1799, 706]
+        assert book.blocks[0].html == "<blockquote>Short.</blockquote>"
+        assert book.blocks[2].html.endswith("word end &lt;.</blockquote>")
+
+    def test_text_without_spaces_is_cut_at_the_limit(self):
+        book = parse(make_epub([("a.xhtml", xhtml(f"<p>{'x' * 2000}</p>"))]))
+
+        assert [block.text_length for block in book.blocks] == [MAX_BLOCK_LENGTH, 200]
+
+    def test_blocks_inside_an_inline_wrapper(self):
+        body = "Before<span>inside<p>Block.</p></span><!-- comment -->after &amp; more"
+        book = parse(make_epub([("a.xhtml", xhtml(body))]))
+
+        assert texts(book) == [
+            "<p>Before</p>",
+            "<p>inside</p>",
+            "<p>Block.</p>",
+            "<p>after &amp; more</p>",
+        ]
+
+    def test_image_type_comes_from_the_extension_when_not_in_the_manifest(self):
+        body = '<p>Text.</p><img src="a.JPEG"/><img src="b.bmp"/><img src="data:image/png,x"/>'
+        book = parse(
+            make_epub(
+                [("a.xhtml", xhtml(body))],
+                extra_files={"OEBPS/a.JPEG": b"jpeg", "OEBPS/b.bmp": b"bmp"},
+            ),
+        )
+
+        assert book.images == {"OEBPS/a.JPEG": (b"jpeg", "jpg")}
+
+
+class TestMetadata:
+    def test_all_fields(self):
+        metadata = read_epub_metadata(
+            io.BytesIO(
+                make_epub(
+                    [("a.xhtml", xhtml("<p>Text.</p>"))],
+                    metadata=(
+                        "<dc:title> The\n Book </dc:title><dc:title>Subtitle</dc:title>"
+                        "<dc:creator>First Author</dc:creator><dc:creator/>"
+                        "<dc:creator>Second Author</dc:creator>"
+                        "<dc:language>PT_br</dc:language>"
+                        "<dc:identifier>uuid</dc:identifier>"
+                        "<dc:identifier>ISBN 0-8044-2957-x</dc:identifier>"
+                        "<dc:description>&lt;p&gt;A &amp;amp; B&lt;/p&gt;</dc:description>"
+                        "<dc:publisher>Publisher</dc:publisher><dc:date>1925</dc:date>"
+                        "<dc:rights>Public domain</dc:rights>"
+                        "<dc:subject>Dogs--Fiction</dc:subject><dc:subject>Love</dc:subject>"
+                    ),
+                ),
+            ),
+        )
+
+        assert metadata.title == "The Book"
+        assert metadata.authors == ["First Author", "Second Author"]
+        assert metadata.language == "pt"
+        assert metadata.isbn == "080442957X"
+        assert metadata.description == "A & B"
+        assert metadata.publisher == "Publisher"
+        assert metadata.date == "1925"
+        assert metadata.rights == "Public domain"
+        assert metadata.subjects == ["Dogs--Fiction", "Love"]
+        assert metadata.cover is None
+
+    def test_comments_in_the_package_document_are_ignored(self):
+        data = make_archive(
+            {"content.opf": package("", metadata="<!-- Made by hand --><title>Book</title><?x?>")},
+        )
+
+        assert read_epub_metadata(io.BytesIO(data)).title == "Book"
+
+    @pytest.mark.parametrize(
+        ("href", "media_type", "expected"),
+        [
+            ("cover.png", "image/png", (PNG_BYTES, "png")),
+            ("cover.svg", "image/svg+xml", None),
+            ("gone.png", "image/png", None),
+        ],
+    )
+    def test_epub3_cover(self, href, media_type, expected):
+        cover = f'<item id="c" href="{href}" media-type="{media_type}" properties="cover-image"/>'
+        data = make_archive(
+            {"content.opf": package(cover), "cover.png": PNG_BYTES, "cover.svg": b"<svg/>"},
+        )
+
+        assert read_epub_metadata(io.BytesIO(data)).cover == expected
