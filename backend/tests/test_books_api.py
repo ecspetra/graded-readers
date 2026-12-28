@@ -143,6 +143,18 @@ class TestFilters:
         assert ids(client.get(URL, params={"language": "es"})) == {str(a.id)}
         assert ids(client.get(URL, params={"language": "fr"})) == {str(b.id)}
 
+    def test_level_of_the_original_matches_too(self, client):
+        book = make_book(language="en", level="B2")
+        version(book, language="es", level="A2", status="done")
+        make_book(language="en", level="C1")
+
+        assert ids(client.get(URL, params={"level": "B2"})) == {str(book.id)}
+        assert ids(client.get(URL, params={"level": "A2"})) == {str(book.id)}
+        assert ids(client.get(URL, params={"level": "B1"})) == set()
+        assert ids(client.get(URL, params={"language": "en", "level": "B2"})) == {str(book.id)}
+        # B2 is the English original, the Spanish version is A2
+        assert ids(client.get(URL, params={"language": "es", "level": "B2"})) == set()
+
     def test_book_with_many_matching_versions_is_listed_once(self, client):
         book = make_book()
         for level in ("A1", "A2", "B1"):
@@ -178,6 +190,17 @@ class TestUpload:
         assert data["text_status"] == "pending"
         # The EPUB has a cover: no lookup in public catalogs
         assert queued.names() == ["app.books.tasks.parse_book_content"]
+
+    def test_genres_come_from_the_subjects_of_the_epub(self, client):
+        epub = epub_bytes(
+            "<dc:title>T</dc:title><dc:language>en</dc:language>"
+            "<dc:subject>Pirates--Fiction</dc:subject><dc:subject>Sea stories</dc:subject>"
+        )
+
+        response = upload(client, epub)
+
+        assert response.status_code == 201, response.json()
+        assert response.json()["tags"] == ["adventure", "sea", "fiction"]
 
     def test_detail_shows_the_detected_level(self, client):
         book = make_book(level="B2")

@@ -29,6 +29,7 @@ from .enums import ConversionStatus
 from .enums import Language
 from .epub_parser import EpubParseError
 from .epub_parser import read_epub_metadata
+from .genres import detect_tags
 
 TITLE_MAX_LENGTH = 255
 MAX_EPUB_SIZE = 10 * 1024 * 1024
@@ -109,6 +110,7 @@ def create_book(db: Session, user: User | None, filename: str, data: bytes) -> B
         publish_date=_publish_date(metadata.date),
         copyright=metadata.rights[:255],
         isbn=isbn,
+        tags=detect_tags(metadata.subjects),
     )
     db.add(book)
     try:

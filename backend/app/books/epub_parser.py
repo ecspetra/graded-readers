@@ -181,6 +181,8 @@ class EpubMetadata:
     date: str = ""
     isbn: str = ""
     rights: str = ""
+    # Library subject headings or genres as written: "Dogs--Fiction", "Love stories", ...
+    subjects: list[str] = field(default_factory=list)
     # Raster cover image: (bytes, extension) or None
     cover: tuple[bytes, str] | None = None
 
@@ -436,6 +438,8 @@ class _EpubReader:
                 metadata.date = text
             elif name == "rights" and not metadata.rights:
                 metadata.rights = text
+            elif name == "subject" and text:
+                metadata.subjects.append(text)
             elif name == "identifier" and not metadata.isbn:
                 metadata.isbn = _isbn(text)
             elif name == "meta" and element.get("name") == "cover":
