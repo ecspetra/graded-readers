@@ -147,6 +147,7 @@ backend/
     users/router.py      /api/users/me/
     books/
       router.py          /api/books/, /api/graded-versions/
+      catalog.py         public catalog: duplicates, titles, levels to make
       library.py         library sections and filters
       reading_state.py   favorite, finished, reading progress
       content_router.py  reader content (pages, blocks, ETag)

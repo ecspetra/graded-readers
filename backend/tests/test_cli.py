@@ -5,12 +5,14 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy import update
 
+from app.auth.security import verify_password
 from app.books.enums import ConversionStatus
 from app.cli import main
 from app.config import settings
 from app.models import Book
 from app.models import BookContent
 from app.models import GradedVersion
+from app.models import User
 
 from .conftest import make_book
 from .conftest import make_user
@@ -125,6 +127,56 @@ class TestImportBook:
 
         assert len(db.scalars(select(Book)).all()) == 1
 
+    def test_same_isbn_is_a_duplicate(self, db, tmp_path, capsys):
+        book = make_book(title="Another title", isbn="9780141439518")
+        path = tmp_path / "book.epub"
+        metadata = (
+            "<dc:identifier>9780141439518</dc:identifier><dc:title>Title</dc:title>"
+            "<dc:language>en</dc:language>"
+        )
+        path.write_bytes(make_epub([("a.xhtml", xhtml("<p>Text.</p>"))], metadata=metadata))
+
+        assert main(["import-book", str(path)]) == 0
+
+        assert capsys.readouterr().out == (
+            f"Already in the catalog, not imported again: 'Another title' ({book.id}).\n"
+        )
+
+    def test_reports_what_was_imported_and_for_whom(self, db, user, path, capsys):
+        main(["import-book", path])
+        main(["import-book", path, "--owner", user.email.upper()])
+
+        catalog, private = db.scalars(select(Book).order_by(Book.created_at))
+        assert capsys.readouterr().out == (
+            f"Imported 'Test' ({catalog.id}) to the catalog.\n"
+            f"Imported 'Test' ({private.id}) for {user.email.upper()}.\n"
+        )
+
+    def test_unknown_owner(self, db, path, capsys):
+        assert main(["import-book", path, "--owner", "no@example.com"]) == 1
+
+        assert capsys.readouterr().err == "No user no@example.com\n"
+        assert db.scalars(select(Book)).all() == []
+
+    @pytest.mark.parametrize(
+        ("name", "content", "message"),
+        [
+            (
+                "book.txt",
+                b"x",
+                "File extension “txt” is not allowed. Allowed extensions are: epub.",
+            ),
+            ("book.epub", b"x", "The file is not a valid EPUB (ZIP) archive."),
+        ],
+    )
+    def test_invalid_file(self, db, tmp_path, capsys, name, content, message):
+        path = tmp_path / name
+        path.write_bytes(content)
+
+        assert main(["import-book", str(path)]) == 1
+
+        assert capsys.readouterr().err == str({"original_file": [message]}) + "\n"
+
     def test_private_copy_of_a_user_is_not_a_duplicate(self, db, user, path):
         assert main(["import-book", path, "--owner", user.email]) == 0
         assert main(["import-book", path]) == 0
@@ -223,3 +275,79 @@ class TestConvertBook:
 
         assert versions(db) == []
         assert "OPENAI_API_KEY" in capsys.readouterr().err
+
+    def test_reports_ambiguous_titles_and_each_level(self, db, capsys):
+        book = make_book(title="Emma", level="B1")
+        make_book(title="Emma and Other Stories", level="C1")
+        done = GradedVersion(book_id=book.id, language="en", level="A1", status="done")
+        db.add(done)
+        db.commit()
+
+        main(["convert-book", "Emm", "--levels", "A2"])
+        main(["convert-book", "Emma", "--levels", "A1", "A2", "B1"])
+        main(["convert-book", "Emma", "--levels", "A2"])
+
+        output = capsys.readouterr()
+        assert output.err == (
+            "2 catalog books match 'Emm', expected one.\n  Emma\n  Emma and Other Stories\n"
+        )
+        assert output.out == (
+            "Emma (en)\n"
+            "  A1: already done\n"
+            "  A2: queued\n"
+            "  B1: skipped, the original is B1\n"
+            "Emma (en)\n"
+            "  A2: already pending (0%)\n"
+        )
+
+    def test_needs_a_staff_account(self, db, capsys):
+        db.execute(update(User).values(is_staff=False))
+        db.commit()
+
+        assert main(["convert-book", "Dracula", "--levels", "A2"]) == 1
+
+        assert capsys.readouterr().err == "Create a staff account first: create-superuser.\n"
+
+
+class TestCreateSuperuser:
+    def test_creates_and_updates_an_account(self, db, capsys):
+        command = ["create-superuser", "--email", " Boss@Example.com ", "--password"]
+        assert main([*command, "a-Secret-pass-42"]) == 0
+        assert main([*command, "another-Pass-77"]) == 0
+
+        boss = db.scalars(select(User).where(User.email == "boss@example.com")).one()
+        assert boss.is_staff and boss.is_superuser and boss.is_active and boss.email_verified
+        assert verify_password("another-Pass-77", boss.password)
+        assert capsys.readouterr().out == "Superuser boss@example.com is ready.\n" * 2
+
+    def test_weak_password_is_refused_only_when_typed_in(self, db, monkeypatch, capsys):
+        monkeypatch.setattr("getpass.getpass", lambda _: "password")
+        command = ["create-superuser", "--email", "boss@example.com"]
+        boss = select(User).where(User.email == "boss@example.com")
+
+        assert main(command) == 1
+        assert db.scalar(boss) is None
+
+        assert main([*command, "--password", "password"]) == 0
+        assert db.scalar(boss) is not None
+        assert capsys.readouterr().err == "This password is too common.\n" * 2
+
+
+def test_parse_texts_queues_every_text(db, queued, capsys):
+    book = make_book()
+    db.add(GradedVersion(book_id=book.id, language="en", level="A1", file="a.epub"))
+    db.add(GradedVersion(book_id=book.id, language="en", level="A2"))
+    db.commit()
+
+    assert main(["parse-texts", "--force"]) == 0
+
+    assert capsys.readouterr().out == "Queued 2 texts for parsing.\n"
+    assert [kwargs for _, kwargs in queued.of("parse_book_content")] == [{"force": True}] * 2
+
+
+def test_import_django_needs_a_source(monkeypatch, capsys):
+    monkeypatch.delenv("SOURCE_DATABASE_URL", raising=False)
+
+    assert main(["import-django", "--source-media", "/tmp"]) == 1
+
+    assert capsys.readouterr().err == "Set SOURCE_DATABASE_URL to the old Django database.\n"
