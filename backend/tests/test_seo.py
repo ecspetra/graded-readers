@@ -212,7 +212,9 @@ class TestOtherPages:
         assert about["intro"] in html
         for section in about["sections"]:
             assert section["title"] in html
-            assert all(paragraph in html for paragraph in section["paragraphs"])
+            assert section["intro"] in html
+            assert all(point["title"] in html for point in section["points"])
+            assert all(point["text"] in html for point in section["points"])
 
     @pytest.mark.parametrize("path", ["/", "/about", "/books", "/robots.txt", "/sitemap.xml"])
     def test_answers_head_requests(self, guest, path):
