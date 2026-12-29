@@ -7,8 +7,11 @@ export interface DrfPaginatedResponse<T> {
 
 export const MAX_PAGE_SIZE = 100
 
-export const getNextPageParam = <T>(lastPage: DrfPaginatedResponse<T>, pages: unknown[]) =>
-	lastPage.next ? pages.length + 1 : undefined
+export const getNextPageParam = <T>(
+	lastPage: DrfPaginatedResponse<T>,
+	_pages: unknown[],
+	lastPageParam: number,
+) => (lastPage.next ? lastPageParam + 1 : undefined)
 
 export const fetchAllPages = async <T>(
 	fetchPage: (page: number) => Promise<DrfPaginatedResponse<T>>,

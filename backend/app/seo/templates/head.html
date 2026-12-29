@@ -1,0 +1,17 @@
+<title>{{ title }}</title>
+{% if page.path is none %}
+<meta name="robots" content="noindex" />
+{% else %}
+<meta name="description" content="{{ page.description }}" />
+<link rel="canonical" href="{{ urls.absolute(page.path) }}" />
+<meta property="og:site_name" content="{{ site_name }}" />
+<meta property="og:type" content="{{ page.type }}" />
+<meta property="og:title" content="{{ page.title }}" />
+<meta property="og:description" content="{{ page.description }}" />
+<meta property="og:url" content="{{ urls.absolute(page.path) }}" />
+<meta property="og:image" content="{{ urls.absolute(media_url(page.image) or '/android-chrome-512x512.png') }}" />
+<meta name="twitter:card" content="summary" />
+{% for item in page.structured_data %}
+<script type="application/ld+json">{{ item | tojson }}</script>
+{% endfor %}
+{% endif %}

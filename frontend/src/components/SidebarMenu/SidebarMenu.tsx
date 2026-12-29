@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
+import { parseLevelBooksPath } from '../../handlers/levelBooks'
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock'
 import { useIsDesktop } from '../../hooks/useIsDesktop'
 import { useKeyDown } from '../../hooks/useKeyDown'
 import { useLayoutContext } from '../../hooks/useLayoutContext'
 import { cn } from '../../lib/cn'
-import { parseListType } from '../../types/book'
+import { BOOKS_LISTS, parseListType } from '../../types/book'
 import { SIDEBAR_WIDTH } from '../../constants/layout'
 import Button from '../Elements/Button/Button'
 import CreditsIndicator from '../Elements/CreditsIndicator/CreditsIndicator'
@@ -102,6 +103,7 @@ const SidebarMenu = () => {
 	const isItemActive = (item: SidebarItem) => {
 		if (item.list) {
 			if (pathname === ROUTES.LIBRARY) return parseListType(listParam) === item.list
+			if (parseLevelBooksPath(pathname)) return item.list === BOOKS_LISTS.public_library.value
 			return isOnBookPage && listParam === item.list
 		}
 		return !isOnBookPage && pathname === item.route

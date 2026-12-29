@@ -12,6 +12,7 @@ dependencies = [
   "email-validator",
   "fastapi",
   "itsdangerous",
+  "jinja2",
   "lxml",
   "nh3",
   "openai",

@@ -17,6 +17,8 @@ export interface BooksListContextValue {
 	canExpand: boolean
 	expand: () => void
 	hasNextPage: boolean
+	previousPagePath: string | null
+	nextPagePath: string | null
 	loadMore: () => void
 	filters: BooksListFiltersState
 	setFilters: (next: BooksListFiltersState) => void

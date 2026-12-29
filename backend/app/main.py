@@ -18,6 +18,7 @@ from .auth.router import router as auth_router
 from .books.content_router import router as content_router
 from .books.router import router as books_router
 from .config import settings
+from .seo.router import router as seo_router
 from .users.router import router as users_router
 from .vocabulary.router import router as vocabulary_router
 
@@ -56,6 +57,7 @@ def create_app() -> FastAPI:
     app.include_router(content_router)
     app.include_router(books_router)
     app.include_router(vocabulary_router)
+    app.include_router(seo_router)
 
     @app.get("/api/health/", include_in_schema=False)
     def health() -> dict[str, str]:

@@ -1,0 +1,14 @@
+{% extends "layout.html" %}
+{% from "lists.html" import book_list, level_list with context %}
+{% block content %}
+<h1>Public Library</h1>
+<p>Discover books adapted to your language level</p>
+{{ book_list(books) }}
+{% if previous_page %}
+<a href="{{ previous_page }}">Previous page</a>
+{% endif %}
+{% if next_page %}
+<a href="{{ next_page }}">Next page</a>
+{% endif %}
+{{ level_list(levels) }}
+{% endblock %}

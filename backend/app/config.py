@@ -48,6 +48,8 @@ class Settings(BaseSettings):
 
     # Accounts
     frontend_url: str = "http://localhost:5173"
+    # Where the API gets the built index.html it fills in for public pages (see app.seo)
+    frontend_internal_url: str = "http://frontend"
     allow_registration: bool = True
     email_verification_max_age_seconds: int = 3 * 24 * 60 * 60
     password_reset_max_age_seconds: int = 3 * 24 * 60 * 60

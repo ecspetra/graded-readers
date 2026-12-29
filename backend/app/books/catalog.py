@@ -11,7 +11,11 @@ from sqlalchemy.orm import Session
 
 from app.models import Book
 from app.models import BookContent
+from app.models import GradedVersion
 
+from .enums import ConversionStatus
+from .enums import Language
+from .enums import Level
 from .epub_parser import read_epub_metadata
 
 IN_CATALOG = Book.user_id.is_(None)
@@ -86,3 +90,17 @@ def is_level_offered(book: Book, original_level: str, language: str, level: str)
         return language != book.language
     # Level codes sort from the easiest to the hardest
     return level < original_level
+
+
+def catalog_levels(db: Session) -> list[tuple[Language, Level]]:
+    """Each language and level that at least one original or finished version has."""
+    originals = select(Book.language, Book.level).where(IN_CATALOG)
+    versions = (
+        select(GradedVersion.language, GradedVersion.level)
+        .join(Book, GradedVersion.book_id == Book.id)
+        .where(IN_CATALOG, GradedVersion.status == ConversionStatus.DONE)
+    )
+    found = {(language, level) for language, level in db.execute(originals.union(versions))}
+    return [
+        (language, level) for language in Language for level in Level if (language, level) in found
+    ]

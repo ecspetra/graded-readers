@@ -1,5 +1,6 @@
 export const ROUTES = {
 	HOME: '/',
+	ABOUT: '/about',
 	LIBRARY: '/books',
 	VOCABULARY: '/vocabulary',
 	AUTH: '/auth',
@@ -9,6 +10,7 @@ export const ROUTES = {
 	ADD_BOOK: '/add-book',
 	PROFILE: '/profile',
 	BOOK_PAGE: '/books/:bookId',
+	LEVEL_BOOKS: '/books/:language/:level',
 	READER_PAGE: '/reader/:bookId',
 	VERIFY_EMAIL: '/verify-email',
 	VERIFY_EMAIL_CALLBACK: '/account/verify-email/:key',
@@ -27,6 +29,10 @@ const withQuery = (path: string, params: Record<string, string | null | undefine
 
 export const ROUTE_PATHS = {
 	library: (list?: string | null) => withQuery(ROUTES.LIBRARY, { list }),
+	publicLibraryPage: (page: number) =>
+		withQuery(ROUTES.LIBRARY, { page: page > 1 ? String(page) : null }),
+	levelBooks: (languageName: string, level: string) =>
+		`/books/${languageName}/${level}`.toLowerCase(),
 	bookPage: (bookId: string | number, fromList?: string | null) =>
 		withQuery(`/books/${bookId}`, { list: fromList }),
 	readerPage: (bookId: string | number, versionId?: string | null) =>

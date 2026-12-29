@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>About Graded Readers</h1>
+<p>{{ intro }}</p>
+{% for section in sections %}
+<h2>{{ section.title }}</h2>
+{% if section.intro %}
+<p>{{ section.intro }}</p>
+{% endif %}
+{% for point in section.points %}
+<h3>{{ point.title }}</h3>
+<p>{{ point.text }}</p>
+{% endfor %}
+{% endfor %}
+{% endblock %}

@@ -11,10 +11,12 @@ const SEARCH_DEBOUNCE_MS = 300
 
 interface UseBooksQueryParams extends BooksListFiltersState {
 	listType: BOOKS_LIST_TYPES
+	startPage: number
 }
 
 export const useBooksQuery = ({
 	listType,
+	startPage,
 	language,
 	level,
 	genre,
@@ -25,9 +27,9 @@ export const useBooksQuery = ({
 
 	const { data, isLoading, isFetchingNextPage, isError, hasNextPage, fetchNextPage } =
 		useInfiniteQuery({
-			queryKey: bookQueryKeys.list(params),
+			queryKey: bookQueryKeys.list(params, startPage),
 			queryFn: ({ pageParam }) => getBooksApi({ ...params, page: pageParam, pageSize: PAGE_SIZE }),
-			initialPageParam: 1,
+			initialPageParam: startPage,
 			getNextPageParam,
 			placeholderData: keepPreviousData,
 		})
@@ -42,6 +44,7 @@ export const useBooksQuery = ({
 		isLoading: isLoading || isFetchingNextPage,
 		isError,
 		hasNextPage,
+		nextPage: startPage + (data?.pages.length ?? 1),
 		loadMore,
 	}
 }

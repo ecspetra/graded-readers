@@ -1,0 +1,11 @@
+{% extends "layout.html" %}
+{% from "lists.html" import book_list, level_list with context %}
+{% block content %}
+<h1>Read books at your language level</h1>
+<p>Pick a book from the library or upload your own, and read it in a version adapted to your level, from A1 to C2.</p>
+{% if books %}
+<h2>From the library</h2>
+{{ book_list(books) }}
+{% endif %}
+{{ level_list(levels) }}
+{% endblock %}
